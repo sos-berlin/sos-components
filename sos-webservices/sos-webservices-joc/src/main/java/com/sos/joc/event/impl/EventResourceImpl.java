@@ -127,7 +127,14 @@ public class EventResourceImpl extends JOCResourceImpl implements IEventResource
             if (evt.getEventsFromSystemMonitoring() != null && evt.getEventsFromSystemMonitoring().size() > 10) {
                 evt.getEventsFromSystemMonitoring().subList(10, evt.getEventsFromSystemMonitoring().size() - 1).clear();
             }
-            // TODO same sublist for getEventsFromOrderMonitoring?
+            if (evt.getEventsFromOrderMonitoring() != null) {
+                AuthFolders orderFolders = detailedPermission.getPermittedFoldersByControllerPermissions(controllerId,
+                        getControllerPermissionsPredicate().getOrders().getView());
+                evt.setEventsFromOrderMonitoring(evt.getEventsFromOrderMonitoring()
+                    .stream()
+                    .filter(eom -> canAdd(WorkflowPaths.getPath(eom.getWorkflowName()), orderFolders))
+                    .toList());
+            }
             if (evt.getEventSnapshots() != null && !evt.getEventSnapshots().isEmpty()) {
 
                 connection = Globals.createSosHibernateStatelessConnection(API_CALL);
@@ -167,7 +174,7 @@ public class EventResourceImpl extends JOCResourceImpl implements IEventResource
                         .getPermittedFoldersByControllerPermissions(controllerId, getControllerPermissionsPredicate().getNoticeBoards().getView());
                 AuthFolders permittedWorkflowFolders = (evt.getEventSnapshots().stream().anyMatch(e -> EventType.WORKFLOW.equals(e.getObjectType())
                         || e.getWorkflow() != null)) ? detailedPermission.getPermittedFoldersByControllerPermissions(controllerId,
-                                getControllerPermissionsPredicate().getWorkflows().getView()) : null;
+                                getControllerPermissionsPredicate().getOrders().getView()) : null;
                 AuthFolders permittedDocuFolders = (evt.getEventSnapshots().stream().anyMatch(e -> EventType.FOLDER.equals(e.getObjectType()) && e
                         .getEventType().toLowerCase().contains("documentation"))) ? detailedPermission.getPermittedFoldersByJocPermissions(
                                 getJocPermissionsPredicate().getDocumentations().getView()) : null;
