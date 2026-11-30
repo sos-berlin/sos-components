@@ -166,8 +166,7 @@ public class RevokeImpl extends JOCResourceImpl implements IRevoke {
                             if(!mappedFutures.get(true).isEmpty()) {
                                 // post exception if futures with errors exist
                                 ProblemHelper.postExceptionsIfExist(mappedFutures.get(true), xAccessToken, getJocError());
-                            } 
-                            if(!mappedFutures.get(false).isEmpty()) {
+                            } else { 
                                 //      STORE optimistically and send commands to controllers where no errors occurred, if no orders are still attached
                                 JControllerProxy proxy;
                                 try {
