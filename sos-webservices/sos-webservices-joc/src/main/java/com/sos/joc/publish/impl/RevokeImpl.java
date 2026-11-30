@@ -168,35 +168,34 @@ public class RevokeImpl extends JOCResourceImpl implements IRevoke {
                             if(!mappedFutures.get(true).isEmpty()) {
                                 // post exception if futures with errors exist
                                 ProblemHelper.postExceptionsIfExist(mappedFutures.get(true), xAccessToken, getJocError());
-                            } else { 
-                                //      STORE optimistically and send commands to controllers where no errors occurred, if no orders are still attached
-                                JControllerProxy proxy;
-                                try {
-                                    proxy = Proxy.of(controllerId);
-                                } catch (ExecutionException e) {
-                                    throw new ProxyNotCoupledException(e);
-                                }
-                                Map<Boolean, List<DBItemDeploymentHistory>> allItemsToDelete = filteredDepHistoryItemsToRevoke.stream().collect(Collectors.groupingBy(
-                                        fos -> DeployType.FILEORDERSOURCE.equals(fos.getTypeAsEnum())));
-                                DeleteDeployments.storeNewDepHistoryEntriesForRevoke(dbLayer, allItemsToDelete.get(true), commitIdForRevokeFileOrderSources,
-                                        controllerId, dbAuditlog.getId(), account);
-                                DeleteDeployments.storeNewDepHistoryEntriesForRevoke(dbLayer, allItemsToDelete.get(false), commitIdForRevoke, controllerId, dbAuditlog
-                                        .getId(), account);
-                                if(allItemsToDelete.get(true) != null && !allItemsToDelete.get(true).isEmpty()) {
-                                    UpdateItemUtils.updateItemsDelete(commitIdForRevokeFileOrderSources, allItemsToDelete.get(true), proxy)
-                                    .thenAccept(either -> {
-                                        DeleteDeployments.processAfterRevoke(either, controllerId, account, commitIdForRevokeFileOrderSources, xAccessToken, 
-                                                getJocError(), allItemsToDelete.get(false), commitIdForRevoke, 
-                                                allItemsToDelete.get(true).stream().map(DBItemDeploymentHistory::getName).collect(Collectors.toSet()));
-                                    });
-                                    
-                                } else if(allItemsToDelete.get(false) != null && !allItemsToDelete.get(false).isEmpty()) {
-                                    UpdateItemUtils.updateItemsDelete(commitIdForRevoke, allItemsToDelete.get(false), proxy)
-                                    .thenAccept(either -> {
-                                        DeleteDeployments.processAfterRevoke(either, controllerId, account, commitIdForRevoke, getAccessToken(), getJocError());
-                                    });
-                                    
-                                }
+                            } 
+                            //      STORE optimistically and send commands to controllers where no errors occurred, if no orders are still attached
+                            JControllerProxy proxy;
+                            try {
+                                proxy = Proxy.of(controllerId);
+                            } catch (ExecutionException e) {
+                                throw new ProxyNotCoupledException(e);
+                            }
+                            Map<Boolean, List<DBItemDeploymentHistory>> allItemsToDelete = filteredDepHistoryItemsToRevoke.stream().collect(Collectors.groupingBy(
+                                    fos -> DeployType.FILEORDERSOURCE.equals(fos.getTypeAsEnum())));
+                            DeleteDeployments.storeNewDepHistoryEntriesForRevoke(dbLayer, allItemsToDelete.get(true), commitIdForRevokeFileOrderSources,
+                                    controllerId, dbAuditlog.getId(), account);
+                            DeleteDeployments.storeNewDepHistoryEntriesForRevoke(dbLayer, allItemsToDelete.get(false), commitIdForRevoke, controllerId, dbAuditlog
+                                    .getId(), account);
+                            if(allItemsToDelete.get(true) != null && !allItemsToDelete.get(true).isEmpty()) {
+                                UpdateItemUtils.updateItemsDelete(commitIdForRevokeFileOrderSources, allItemsToDelete.get(true), proxy)
+                                .thenAccept(either -> {
+                                    DeleteDeployments.processAfterRevoke(either, controllerId, account, commitIdForRevokeFileOrderSources, xAccessToken, 
+                                            getJocError(), allItemsToDelete.get(false), commitIdForRevoke, 
+                                            allItemsToDelete.get(true).stream().map(DBItemDeploymentHistory::getName).collect(Collectors.toSet()));
+                                });
+                                
+                            } else if(allItemsToDelete.get(false) != null && !allItemsToDelete.get(false).isEmpty()) {
+                                UpdateItemUtils.updateItemsDelete(commitIdForRevoke, allItemsToDelete.get(false), proxy)
+                                .thenAccept(either -> {
+                                    DeleteDeployments.processAfterRevoke(either, controllerId, account, commitIdForRevoke, getAccessToken(), getJocError());
+                                });
+                                
                             }
                         });
                     }
