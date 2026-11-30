@@ -25,18 +25,18 @@ public class WebdavFragmentRefsUpdater extends AProtocolOrProfileFragmentRefsUpd
     }
 
     @Override
-    protected WebdavFragment readAlternativeFragment(DBItemInventoryConfiguration c) throws Exception {
+    protected WebdavFragment readAlternative(DBItemInventoryConfiguration c) throws Exception {
         return Globals.objectMapper.readValue(c.getContent(), WebdavFragment.class);
     }
 
     @Override
     protected String getAlternativeName(WebdavFragment f) {
-        return f.getAlternativeWebdavFragmentName();
+        return f.getAlternativeFragmentName();
     }
 
     @Override
     protected void setAlternativeName(WebdavFragment f, String newName) {
-        f.setAlternativeWebdavFragmentName(newName);
+        f.setAlternativeFragmentName(newName);
     }
 
     @Override

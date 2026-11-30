@@ -25,18 +25,18 @@ public class HttpFragmentRefsUpdater extends AProtocolOrProfileFragmentRefsUpdat
     }
 
     @Override
-    protected HttpFragment readAlternativeFragment(DBItemInventoryConfiguration c) throws Exception {
+    protected HttpFragment readAlternative(DBItemInventoryConfiguration c) throws Exception {
         return Globals.objectMapper.readValue(c.getContent(), HttpFragment.class);
     }
 
     @Override
     protected String getAlternativeName(HttpFragment f) {
-        return f.getAlternativeHttpFragmentName();
+        return f.getAlternativeFragmentName();
     }
 
     @Override
     protected void setAlternativeName(HttpFragment f, String newName) {
-        f.setAlternativeHttpFragmentName(newName);
+        f.setAlternativeFragmentName(newName);
     }
 
     @Override

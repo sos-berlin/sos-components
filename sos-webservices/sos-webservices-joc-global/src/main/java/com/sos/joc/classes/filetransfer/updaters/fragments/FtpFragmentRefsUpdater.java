@@ -25,18 +25,18 @@ public class FtpFragmentRefsUpdater extends AProtocolOrProfileFragmentRefsUpdate
     }
 
     @Override
-    protected FtpFragment readAlternativeFragment(DBItemInventoryConfiguration c) throws Exception {
+    protected FtpFragment readAlternative(DBItemInventoryConfiguration c) throws Exception {
         return Globals.objectMapper.readValue(c.getContent(), FtpFragment.class);
     }
 
     @Override
     protected String getAlternativeName(FtpFragment f) {
-        return f.getAlternativeFtpFragmentName();
+        return f.getAlternativeFragmentName();
     }
 
     @Override
     protected void setAlternativeName(FtpFragment f, String newName) {
-        f.setAlternativeFtpFragmentName(newName);
+        f.setAlternativeFragmentName(newName);
     }
 
     @Override

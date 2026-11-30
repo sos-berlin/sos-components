@@ -25,18 +25,18 @@ public class SmbFragmentRefsUpdater extends AProtocolOrProfileFragmentRefsUpdate
     }
 
     @Override
-    protected SmbFragment readAlternativeFragment(DBItemInventoryConfiguration c) throws Exception {
+    protected SmbFragment readAlternative(DBItemInventoryConfiguration c) throws Exception {
         return Globals.objectMapper.readValue(c.getContent(), SmbFragment.class);
     }
 
     @Override
     protected String getAlternativeName(SmbFragment f) {
-        return f.getAlternativeSmbFragmentName();
+        return f.getAlternativeFragmentName();
     }
 
     @Override
     protected void setAlternativeName(SmbFragment f, String newName) {
-        f.setAlternativeSmbFragmentName(newName);
+        f.setAlternativeFragmentName(newName);
     }
 
     @Override

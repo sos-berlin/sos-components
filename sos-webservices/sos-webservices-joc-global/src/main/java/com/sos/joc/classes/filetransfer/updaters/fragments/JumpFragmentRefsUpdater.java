@@ -23,18 +23,18 @@ public class JumpFragmentRefsUpdater extends AProtocolOrProfileFragmentRefsUpdat
     }
 
     @Override
-    protected JumpFragment readAlternativeFragment(DBItemInventoryConfiguration c) throws Exception {
+    protected JumpFragment readAlternative(DBItemInventoryConfiguration c) throws Exception {
         return Globals.objectMapper.readValue(c.getContent(), JumpFragment.class);
     }
 
     @Override
     protected String getAlternativeName(JumpFragment f) {
-        return f.getAlternativeJumpFragmentName();
+        return f.getAlternativeFragmentName();
     }
 
     @Override
     protected void setAlternativeName(JumpFragment f, String newName) {
-        f.setAlternativeJumpFragmentName(newName);
+        f.setAlternativeFragmentName(newName);
     }
 
     @Override

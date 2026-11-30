@@ -26,18 +26,18 @@ public class AzureBlobStorageFragmentRefsUpdater extends
     }
 
     @Override
-    protected AzureBlobStorageFragment readAlternativeFragment(DBItemInventoryConfiguration c) throws Exception {
+    protected AzureBlobStorageFragment readAlternative(DBItemInventoryConfiguration c) throws Exception {
         return Globals.objectMapper.readValue(c.getContent(), AzureBlobStorageFragment.class);
     }
 
     @Override
     protected String getAlternativeName(AzureBlobStorageFragment f) {
-        return f.getAlternativeAzureBlobStorageFragmentName();
+        return f.getAlternativeFragmentName();
     }
 
     @Override
     protected void setAlternativeName(AzureBlobStorageFragment f, String newName) {
-        f.setAlternativeAzureBlobStorageFragmentName(newName);
+        f.setAlternativeFragmentName(newName);
     }
 
     @Override

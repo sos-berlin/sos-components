@@ -25,18 +25,18 @@ public class SftpFragmentRefsUpdater extends AProtocolOrProfileFragmentRefsUpdat
     }
 
     @Override
-    protected SftpFragment readAlternativeFragment(DBItemInventoryConfiguration c) throws Exception {
+    protected SftpFragment readAlternative(DBItemInventoryConfiguration c) throws Exception {
         return Globals.objectMapper.readValue(c.getContent(), SftpFragment.class);
     }
 
     @Override
     protected String getAlternativeName(SftpFragment f) {
-        return f.getAlternativeSftpFragmentName();
+        return f.getAlternativeFragmentName();
     }
 
     @Override
     protected void setAlternativeName(SftpFragment f, String newName) {
-        f.setAlternativeSftpFragmentName(newName);
+        f.setAlternativeFragmentName(newName);
     }
 
     @Override
