@@ -75,9 +75,11 @@ public class WorkflowsTimeConsumption extends JOCResourceImpl implements IWorkfl
     record CycleDuration(Duration workflowDuration, long cycleSteps) {
     };
 
+    record OrderDuration(String orderId, long logId, Instant start, Instant end) {
+    };
+
     @Override
     public JOCDefaultResponse postTimeConsumption(String accessToken, byte[] filterBytes) {
-        SOSHibernateSession session = null;
         try {
             filterBytes = initLogging(API_CALL, filterBytes, accessToken, CategoryType.DAILYPLAN);
             JsonValidator.validateFailFast(filterBytes, WorkflowIdsFilter.class);
@@ -90,16 +92,14 @@ public class WorkflowsTimeConsumption extends JOCResourceImpl implements IWorkfl
             AuthFolders authFolders = getPermittedFoldersByControllerPermissions(controllerId, getControllerPermissionsPredicate().getWorkflows()
                 .getView());
 
-            return responseStatus200(Globals.objectMapper.writeValueAsBytes(getResponse(in, authFolders, session)));
+            return responseStatus200(Globals.objectMapper.writeValueAsBytes(getResponse(in, authFolders)));
 
         } catch (Exception e) {
             return responseStatusJSError(e);
-        } finally {
-            Globals.disconnect(session);
         }
     }
 
-    private static WorkflowTimeConsumptions getResponse(WorkflowIdsFilter in, AuthFolders authFolders, SOSHibernateSession session) throws Exception {
+    private static WorkflowTimeConsumptions getResponse(WorkflowIdsFilter in, AuthFolders authFolders) throws Exception {
 
         final String controllerId = in.getControllerId();
         final JControllerState currentstate = Proxy.of(controllerId).currentState();
@@ -129,35 +129,60 @@ public class WorkflowsTimeConsumption extends JOCResourceImpl implements IWorkfl
         dbFilter.setMainOrder(true);
         dbFilter.setState(HistoryStateText.SUCCESSFUL);
         dbFilter.setLimit(WebserviceConstants.HISTORY_RESULTSET_LIMIT);
-        session = Globals.createSosHibernateStatelessConnection(API_CALL);
-        JobHistoryDBLayer dbLayer = new JobHistoryDBLayer(session, dbFilter);
+        Map<CycleWorkflowId, List<OrderDuration>> oDurationsPerWorkflow;
+        Map<CycleWorkflowId, List<CycleDuration>> cDurationsPerWorkflow;
 
-        Map<CycleWorkflowId, List<CycleDuration>> durationsPerWorkflow = new HashMap<>();
+        SOSHibernateSession session = null;
+        try {
+            session = Globals.createSosHibernateStatelessConnection(API_CALL);
+            JobHistoryDBLayer dbLayer = new JobHistoryDBLayer(session, dbFilter);
 
-        try (ScrollableResults<DBItemHistoryOrder> sr = dbLayer.getMainOrders()) {
-            while (sr.next()) {
-                DBItemHistoryOrder item = sr.get();
-                JWorkflowId wId = JWorkflowId.of(item.getWorkflowName(), item.getWorkflowVersionId());
-                Optional<CycleWorkflowId> cwo = Optional.ofNullable(wIds.get(item.getWorkflowName()))
-                    .flatMap(cws -> cws.stream().filter(cw -> cw.id().equals(wId)).findAny());
-                if (cwo.isEmpty()) {
-                    continue;
+            oDurationsPerWorkflow = new HashMap<>();
+            cDurationsPerWorkflow = new HashMap<>();
+
+            try (ScrollableResults<DBItemHistoryOrder> sr = dbLayer.getMainOrders()) {
+                while (sr.next()) {
+                    DBItemHistoryOrder item = sr.get();
+                    JWorkflowId wId = JWorkflowId.of(item.getWorkflowName(), item.getWorkflowVersionId());
+                    Optional<CycleWorkflowId> cwo = Optional.ofNullable(wIds.get(item.getWorkflowName()))
+                        .flatMap(cws -> cws.stream().filter(cw -> cw.id().equals(wId)).findAny());
+                    if (cwo.isEmpty()) {
+                        continue;
+                    }
+                    CycleWorkflowId cw = cwo.get();
+                    // TODO Maybe continue if order is not dailyplan order?
+                    Either<Exception, OrderDuration> d = getPreDuration(item, cw);
+                    if (d.isRight()) {
+                        oDurationsPerWorkflow.putIfAbsent(cw, new ArrayList<>());
+                        oDurationsPerWorkflow.get(cw).add(d.get());
+                    }
                 }
-                CycleWorkflowId cw = cwo.get();
-                // TODO Maybe continue if order is not dailyplan order?
-                Either<Exception, CycleDuration> d = getDuration(item, cw, session);
-                if (d.isRight()) {
-                    durationsPerWorkflow.putIfAbsent(cw, new ArrayList<>());
-                    durationsPerWorkflow.get(cw).add(d.get());
+            }
+        } finally {
+            Globals.disconnect(session);
+        }
+
+        for (Map.Entry<CycleWorkflowId, List<OrderDuration>> entry : oDurationsPerWorkflow.entrySet()) {
+            try {
+                session = Globals.createSosHibernateStatelessConnection(API_CALL);
+                List<CycleDuration> cds = new ArrayList<>();
+                for (OrderDuration od : entry.getValue()) {
+                    Either<Exception, CycleDuration> d = getDuration(od, entry.getKey(), session);
+                    if (d.isRight()) {
+                        cds.add(d.get());
+                    }
                 }
+                cDurationsPerWorkflow.put(entry.getKey(), cds);
+            } finally {
+                Globals.disconnect(session);
             }
         }
 
-        wIds.values().stream().flatMap(Set::stream).forEach(cw -> durationsPerWorkflow.putIfAbsent(cw, Collections.emptyList()));
+        wIds.values().stream().flatMap(Set::stream).forEach(cw -> cDurationsPerWorkflow.putIfAbsent(cw, Collections.emptyList()));
 
         WorkflowTimeConsumptions response = new WorkflowTimeConsumptions();
         response.setDeliveryDate(Date.from(surveyInstant));
-        response.setWorkflows(durationsPerWorkflow.entrySet().stream().map(WorkflowsTimeConsumption::getWorkflowStatistics).toList());
+        response.setWorkflows(cDurationsPerWorkflow.entrySet().stream().map(WorkflowsTimeConsumption::getWorkflowStatistics).toList());
         return response;
     }
 
@@ -212,7 +237,7 @@ public class WorkflowsTimeConsumption extends JOCResourceImpl implements IWorkfl
         return statistics;
     }
 
-    private static Either<Exception, CycleDuration> getDuration(DBItemHistoryOrder item, CycleWorkflowId cw, SOSHibernateSession session) {
+    private static Either<Exception, OrderDuration> getPreDuration(DBItemHistoryOrder item, CycleWorkflowId cw) {
         if (item.getLogId() == 0L) {
             return Either.left(new DBInvalidDataException("Log of " + item.getOrderId() + " couldn't be found"));
         }
@@ -222,18 +247,19 @@ public class WorkflowsTimeConsumption extends JOCResourceImpl implements IWorkfl
         if (item.getStartTime() == null) {
             return Either.left(new DBInvalidDataException("Undefined start time of " + item.getOrderId()));
         }
+        return Either.right(new OrderDuration(item.getOrderId(), item.getLogId(), item.getStartTime().toInstant(), item.getEndTime().toInstant()));
+    }
+
+    private static Either<Exception, CycleDuration> getDuration(OrderDuration od, CycleWorkflowId cw, SOSHibernateSession session) {
         DBItemHistoryLog historyDBItem;
         try {
-            historyDBItem = session.get(DBItemHistoryLog.class, item.getLogId());
-            if (historyDBItem == null) {
-                return Either.left(new DBMissingDataException("Log of " + item.getOrderId() + " couldn't be found"));
-            }
-            if (historyDBItem.fileContentIsNull()) {
-                return Either.left(new DBInvalidDataException("Empty log of " + item.getOrderId()));
+            historyDBItem = session.get(DBItemHistoryLog.class, od.logId());
+            if (historyDBItem == null || historyDBItem.fileContentIsNull()) {
+                return Either.left(new DBMissingDataException("Log of " + od.orderId() + " couldn't be found"));
             }
             OrderLogEntry[] logEntries = Globals.objectMapper.readValue(historyDBItem.getFileContent(), OrderLogEntry[].class);
             if (Stream.of(logEntries).map(OrderLogEntry::getLogEvent).anyMatch(evt -> evt.isDisturbed())) {
-                return Either.left(new DBInvalidDataException("Order " + item.getOrderId() + " is disturbed (suspended/canceled/failed)"));
+                return Either.left(new DBInvalidDataException("Order " + od.orderId() + " is disturbed (suspended/canceled/failed)"));
             }
             OptionalLong l = OptionalLong.empty();
             if (cw.isCycle()) {
@@ -244,17 +270,55 @@ public class WorkflowsTimeConsumption extends JOCResourceImpl implements IWorkfl
                     .mapToLong(Long::valueOf)
                     .max();
             }
-            return Either.right(new CycleDuration(getDuration(item, logEntries), l.orElse(0)));
+            return Either.right(new CycleDuration(getDuration(od.start(), od.end(), logEntries), l.orElse(0)));
         } catch (SOSHibernateException e) {
             return Either.left(e);
         } catch (IOException e) {
             return Either.left(e);
         }
     }
-    
-    private static Duration getDuration(DBItemHistoryOrder item, OrderLogEntry[] logEntries) {
-        Instant startTime = item.getStartTime().toInstant();
-        Instant endTime = item.getStartTime().toInstant();
+
+    //    private static Either<Exception, CycleDuration> getDuration(DBItemHistoryOrder item, CycleWorkflowId cw, SOSHibernateSession session) {
+    //        if (item.getLogId() == 0L) {
+    //            return Either.left(new DBInvalidDataException("Log of " + item.getOrderId() + " couldn't be found"));
+    //        }
+    //        if (item.getEndTime() == null) {
+    //            return Either.left(new DBInvalidDataException("Undefined end time of " + item.getOrderId()));
+    //        }
+    //        if (item.getStartTime() == null) {
+    //            return Either.left(new DBInvalidDataException("Undefined start time of " + item.getOrderId()));
+    //        }
+    //        DBItemHistoryLog historyDBItem;
+    //        try {
+    //            historyDBItem = session.get(DBItemHistoryLog.class, item.getLogId());
+    //            if (historyDBItem == null) {
+    //                return Either.left(new DBMissingDataException("Log of " + item.getOrderId() + " couldn't be found"));
+    //            }
+    //            if (historyDBItem.fileContentIsNull()) {
+    //                return Either.left(new DBInvalidDataException("Empty log of " + item.getOrderId()));
+    //            }
+    //            OrderLogEntry[] logEntries = Globals.objectMapper.readValue(historyDBItem.getFileContent(), OrderLogEntry[].class);
+    //            if (Stream.of(logEntries).map(OrderLogEntry::getLogEvent).anyMatch(evt -> evt.isDisturbed())) {
+    //                return Either.left(new DBInvalidDataException("Order " + item.getOrderId() + " is disturbed (suspended/canceled/failed)"));
+    //            }
+    //            OptionalLong l = OptionalLong.empty();
+    //            if (cw.isCycle()) {
+    //                l = Stream.of(logEntries)
+    //                    .map(OrderLogEntry::getPosition)
+    //                    .filter(CYCLE_STEP_FILTER)
+    //                    .map(s -> CYCLE_STEP.matcher(s).replaceFirst("$1"))
+    //                    .mapToLong(Long::valueOf)
+    //                    .max();
+    //            }
+    //            return Either.right(new CycleDuration(getDuration(item.getStartTime().toInstant(), item.getEndTime().toInstant(), logEntries), l.orElse(0)));
+    //        } catch (SOSHibernateException e) {
+    //            return Either.left(e);
+    //        } catch (IOException e) {
+    //            return Either.left(e);
+    //        }
+    //    }
+
+    private static Duration getDuration(Instant startTime, Instant endTime, OrderLogEntry[] logEntries) {
         if (logEntries.length > 0) {
             try {
                 startTime = JobSchedulerDate.getInstantOfZoneId(logEntries[0].getControllerDatetime(), JobSchedulerDate.UTC);
