@@ -26,6 +26,8 @@ import com.sos.commons.hibernate.exception.SOSHibernateException;
 import com.sos.joc.Globals;
 import com.sos.joc.classes.JOCDefaultResponse;
 import com.sos.joc.classes.JOCResourceImpl;
+import com.sos.joc.classes.JobSchedulerDate;
+import com.sos.joc.classes.WebserviceConstants;
 import com.sos.joc.classes.inventory.JocInventory;
 import com.sos.joc.classes.proxy.Proxy;
 import com.sos.joc.classes.workflow.WorkflowPaths;
@@ -126,6 +128,7 @@ public class WorkflowsTimeConsumption extends JOCResourceImpl implements IWorkfl
         dbFilter.setWorkflowNames(wIds.keySet());
         dbFilter.setMainOrder(true);
         dbFilter.setState(HistoryStateText.SUCCESSFUL);
+        dbFilter.setLimit(WebserviceConstants.HISTORY_RESULTSET_LIMIT);
         session = Globals.createSosHibernateStatelessConnection(API_CALL);
         JobHistoryDBLayer dbLayer = new JobHistoryDBLayer(session, dbFilter);
 
@@ -228,34 +231,43 @@ public class WorkflowsTimeConsumption extends JOCResourceImpl implements IWorkfl
             if (historyDBItem.fileContentIsNull()) {
                 return Either.left(new DBInvalidDataException("Empty log of " + item.getOrderId()));
             }
+            OrderLogEntry[] logEntries = Globals.objectMapper.readValue(historyDBItem.getFileContent(), OrderLogEntry[].class);
+            if (Stream.of(logEntries).map(OrderLogEntry::getLogEvent).anyMatch(evt -> evt.isDisturbed())) {
+                return Either.left(new DBInvalidDataException("Order " + item.getOrderId() + " is disturbed (suspended/canceled/failed)"));
+            }
+            OptionalLong l = OptionalLong.empty();
             if (cw.isCycle()) {
-                OrderLogEntry[] logEntries = Globals.objectMapper.readValue(historyDBItem.getFileContent(), OrderLogEntry[].class);
-                if (Stream.of(logEntries).map(OrderLogEntry::getLogEvent).anyMatch(evt -> evt.isDisturbed())) {
-                    return Either.left(new DBInvalidDataException("Order " + item.getOrderId() + " is disturbed (suspended/canceled/failed)"));
-                }
-                OptionalLong l = Stream.of(logEntries)
+                l = Stream.of(logEntries)
                     .map(OrderLogEntry::getPosition)
                     .filter(CYCLE_STEP_FILTER)
                     .map(s -> CYCLE_STEP.matcher(s).replaceFirst("$1"))
                     .mapToLong(Long::valueOf)
                     .max();
-                if (l.isPresent()) {
-                    return Either.right(new CycleDuration(Duration.between(item.getStartTime().toInstant(), item.getEndTime().toInstant()), l
-                        .getAsLong()));
-                }
-            } else {
-                if (Stream.of(Globals.objectMapper.readValue(historyDBItem.getFileContent(), OrderLogEntry[].class))
-                    .map(OrderLogEntry::getLogEvent)
-                    .anyMatch(evt -> evt.isDisturbed())) {
-                    return Either.left(new DBInvalidDataException("Order " + item.getOrderId() + " is disturbed (suspended/canceled/failed)"));
-                }
             }
-            return Either.right(new CycleDuration(Duration.between(item.getStartTime().toInstant(), item.getEndTime().toInstant()), 0));
+            return Either.right(new CycleDuration(getDuration(item, logEntries), l.orElse(0)));
         } catch (SOSHibernateException e) {
             return Either.left(e);
         } catch (IOException e) {
             return Either.left(e);
         }
+    }
+    
+    private static Duration getDuration(DBItemHistoryOrder item, OrderLogEntry[] logEntries) {
+        Instant startTime = item.getStartTime().toInstant();
+        Instant endTime = item.getStartTime().toInstant();
+        if (logEntries.length > 0) {
+            try {
+                startTime = JobSchedulerDate.getInstantOfZoneId(logEntries[0].getControllerDatetime(), JobSchedulerDate.UTC);
+            } catch (Exception e) {
+                //;
+            }
+            try {
+                endTime = JobSchedulerDate.getInstantOfZoneId(logEntries[logEntries.length - 1].getControllerDatetime(), JobSchedulerDate.UTC);
+            } catch (Exception e) {
+                //;
+            }
+        }
+        return Duration.between(startTime, endTime);
     }
 
     private static double average(List<Duration> durations) {

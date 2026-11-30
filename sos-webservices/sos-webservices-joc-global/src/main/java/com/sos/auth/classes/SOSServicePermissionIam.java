@@ -1120,8 +1120,9 @@ public class SOSServicePermissionIam extends JOCResourceImpl {
             if (Globals.jocWebserviceDataContainer.getCurrentAccountsList() != null) {
                 Globals.jocWebserviceDataContainer.getCurrentAccountsList().removeTimedOutAccount(currentAccount.getAccountname());
 
-                if (currentAccount.getIdentityService().getIdentyServiceType().equals(IdentityServiceTypes.KEYCLOAK) || currentAccount
-                        .getIdentityService().getIdentyServiceType().equals(IdentityServiceTypes.KEYCLOAK_JOC)) {
+                if (currentAccount.getIdentityService() != null && IdentityServiceTypes.KEYCLOAK.equals(currentAccount.getIdentityService()
+                    .getIdentyServiceType()) || IdentityServiceTypes.KEYCLOAK_JOC.equals(currentAccount.getIdentityService()
+                        .getIdentyServiceType())) {
                     if (Globals.jocWebserviceDataContainer.getSosAuthAccessTokenHandler() != null) {
                         Globals.jocWebserviceDataContainer.getSosAuthAccessTokenHandler().endExecution();
                         do {
