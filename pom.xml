@@ -42,7 +42,7 @@
     <jackson.databind.version>2.22.4</jackson.databind.version>
     <jsonschema2pojo.version>0.5.1</jsonschema2pojo.version>
     <junit.version>4.13.1</junit.version>
-    <slf4j.version>2.0.19</slf4j.version>
+    <slf4j.version>2.0.20</slf4j.version>
     <javassist.version>3.29.2-GA</javassist.version>
     <log4j2.version>2.26.1</log4j2.version>
     <commons.io.version>2.15.1</commons.io.version>
@@ -65,15 +65,15 @@
 
     <com.sun.javax.mail.version>1.6.2</com.sun.javax.mail.version>
     <jersey.glassfish.version>4.0.2</jersey.glassfish.version>
-    <io.vavr.version>0.10.7</io.vavr.version>
+    <io.vavr.version>1.1.0</io.vavr.version>
     <txtmark.version>0.13</txtmark.version>
     <jakarta.ws.rs-api.version>3.1.0</jakarta.ws.rs-api.version>
-    <bouncycastle.version>1.86</bouncycastle.version>
-    <bouncycastle.provider.version>1.86</bouncycastle.provider.version>
+    <bouncycastle.version>1.87</bouncycastle.version>
+    <bouncycastle.provider.version>1.87</bouncycastle.provider.version>
     <dom4j.version>2.1.3</dom4j.version>
     <xml.apis.version>1.4.01</xml.apis.version>
     <google.findbugs.version>3.0.2</google.findbugs.version>
-    <typesafe.config.version>1.4.9</typesafe.config.version>
+    <typesafe.config.version>1.4.10</typesafe.config.version>
     <keepass.java2.version>3.1.0</keepass.java2.version>
     <!-- KeePass makes use of Guava 19, to use current guava version the next dependency is needed -->
     <guava.version>33.7.2-jre</guava.version>
