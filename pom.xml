@@ -55,7 +55,7 @@
     <apache.commons.net.version>3.13.0</apache.commons.net.version>
     <json.version>1.1.4</json.version>
     <servlet.version>6.0.0</servlet.version>
-    <hibernate.version>7.3.1.Final</hibernate.version>
+    <hibernate.version>7.4.17.Final</hibernate.version>
     <hibernate.commons.annotation.version>7.0.3.Final</hibernate.commons.annotation.version>
     <hibernate.jpa.version>1.0.2.Final</hibernate.jpa.version>
     <hikari.version>7.0.2</hikari.version>
