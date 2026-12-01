@@ -951,11 +951,6 @@ public class InventorySearchDBLayer extends DBLayer {
             hqlWhere.append("and (").append(foldersHql(folders)).append(") ");
         }
 
-        controllerId = SOSString.isEmpty(controllerId) ? null : controllerId;
-        if (!isReleasable && controllerId != null) {
-            hqlWhere.append("and mt.controllerId=:controllerId ");
-        }
-
         if (searchInTags) {
             if (tags.size() == 1) {
                 hqlWhere.append("and t.name=:tag ");
@@ -965,6 +960,7 @@ public class InventorySearchDBLayer extends DBLayer {
         }
 
         /*------------------------*/
+        String searchControllerId = null;
         String fileOrderSource = null;
         String schedule = null;
         String calendar = null;
@@ -999,6 +995,11 @@ public class InventorySearchDBLayer extends DBLayer {
 
         switch (type) {
         case WORKFLOW:
+            if (!SOSString.isEmpty(controllerId)) {
+                searchControllerId = controllerId;
+                hqlWhere.append("and mt.controllerId=:controllerId ");
+            }
+
             if (selectSchedule || selectCalendar) {
                 hql.append("left join ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2WORKFLOWS).append(" subS2W on mt.name=subS2W.workflowName ");
 
@@ -1024,6 +1025,7 @@ public class InventorySearchDBLayer extends DBLayer {
             if (selectFileOrderSource) {
                 hql.append("left join ").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subFos on ");
                 hql.append("subFos.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
+                hql.append("and subFos.controllerId = mt.controllerId ");
                 hql.append("and mt.name = ");
                 hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subFos.content", "$.workflowName")).append(" ");
 
@@ -1051,6 +1053,11 @@ public class InventorySearchDBLayer extends DBLayer {
 
             switch (type) {
             case FILEORDERSOURCE:
+                if (!SOSString.isEmpty(controllerId)) {
+                    searchControllerId = controllerId;
+                    hqlWhere.append("and mt.controllerId=:controllerId ");
+                }
+
                 if (workflow != null) {
                     hqlWhere.append("and lower(");
                     hqlWhere.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "mt.content", "$.workflowName"));
@@ -1067,6 +1074,7 @@ public class InventorySearchDBLayer extends DBLayer {
                 hql.append("left join ").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subW on subW.name=");
                 hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "mt.content", "$.workflowName"));
                 hql.append("and subW.type=").append(ConfigurationType.WORKFLOW.intValue()).append(" ");
+                hql.append("and subW.controllerId=mt.controllerId ");
                 hqlWhere.append("and subW.id is not null ");
 
                 if (selectSchedule || selectCalendar) {
@@ -1103,13 +1111,15 @@ public class InventorySearchDBLayer extends DBLayer {
 
                     hql.append("left join ").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subW on subW.name=subS2W.workflowName ");
                     hql.append("and subW.type=").append(ConfigurationType.WORKFLOW.intValue()).append(" ");
+                    if (!SOSString.isEmpty(controllerId)) {
+                        searchControllerId = controllerId;
+                        hqlWhere.append("and subW.controllerId=:controllerId ");
+                    }
                     hqlWhere.append("and subW.id is not null ");
 
                     if (selectCalendar) {
-                        hql
-                            .append("left join ")
-                            .append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2CALENDARS)
-                            .append(" subS2C on mt.name=subS2C.scheduleName ");
+                        hql.append("left join ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2CALENDARS);
+                        hql.append(" subS2C on mt.name=subS2C.scheduleName ");
                         if (!advanced.getCalendar().equals(FIND_ALL)) {
                             calendar = advanced.getCalendar();
                             hqlWhere.append("and lower(subS2C.calendarName) like :calendar ");
@@ -1121,6 +1131,7 @@ public class InventorySearchDBLayer extends DBLayer {
                     if (selectFileOrderSource) {
                         hql.append("left join ").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subFos on ");
                         hql.append("subFos.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
+                        hql.append("and subFos.controllerId=subW.controllerId ");
                         hql.append("and subW.name = ");
                         hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subFos.content", "$.workflowName")).append(" ");
 
@@ -1156,6 +1167,10 @@ public class InventorySearchDBLayer extends DBLayer {
 
                     hql.append("left join ").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subW on subW.name=subS2W.workflowName ");
                     hql.append("and subW.type=").append(ConfigurationType.WORKFLOW.intValue()).append(" ");
+                    if (!SOSString.isEmpty(controllerId)) {
+                        searchControllerId = controllerId;
+                        hqlWhere.append("and subW.controllerId=:controllerId ");
+                    }
                     hqlWhere.append("and subW.id is not null ");
 
                     if (selectSchedule && !advanced.getSchedule().equals(FIND_ALL)) {
@@ -1168,6 +1183,7 @@ public class InventorySearchDBLayer extends DBLayer {
                     if (selectFileOrderSource) {
                         hql.append("left join ").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subFos on ");
                         hql.append("subFos.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
+                        hql.append("and subFos.controllerId=subW.controllerId ");
                         hql.append("and subW.name = ");
                         hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subFos.content", "$.workflowName")).append(" ");
 
@@ -1202,6 +1218,10 @@ public class InventorySearchDBLayer extends DBLayer {
         case JOBRESOURCE:
         case NOTICEBOARD:
         case LOCK:
+            if (!SOSString.isEmpty(controllerId)) {
+                searchControllerId = controllerId;
+                hqlWhere.append("and mt.controllerId=:controllerId ");
+            }
         case REPORT:
         default:
             // TODO
@@ -1262,8 +1282,8 @@ public class InventorySearchDBLayer extends DBLayer {
         if (searchInFolders) {
             foldersQueryParameters(query, folders);
         }
-        if (controllerId != null) {
-            query.setParameter("controllerId", controllerId);
+        if (searchControllerId != null) {
+            query.setParameter("controllerId", searchControllerId);
         }
         if (searchInTags) {
             if (tags.size() == 1) {
