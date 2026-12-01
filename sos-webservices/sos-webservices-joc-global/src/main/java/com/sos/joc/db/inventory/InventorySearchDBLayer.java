@@ -52,14 +52,18 @@ public class InventorySearchDBLayer extends DBLayer {
 
     public List<InventoryQuickSearchItem> getQuickSearchInventoryConfigurations(Collection<RequestSearchReturnType> types, String search)
             throws SOSHibernateException {
-        return getQuickSearchInventoryConfigurations(requestSearchReturnTypesToConfigurationTypeIntValues(types), search,
-                DBLayer.DBITEM_INV_CONFIGURATIONS);
+        return getQuickSearchInventoryConfigurations(
+            requestSearchReturnTypesToConfigurationTypeIntValues(types),
+            search,
+            DBLayer.DBITEM_INV_CONFIGURATIONS);
     }
 
     public List<InventoryQuickSearchItem> getQuickSearchReleasedConfigurations(Collection<RequestSearchReturnType> types, String search)
             throws SOSHibernateException {
-        return getQuickSearchInventoryConfigurations(requestSearchReturnTypesToConfigurationTypeIntValues(types), search,
-                DBLayer.DBITEM_INV_RELEASED_CONFIGURATIONS);
+        return getQuickSearchInventoryConfigurations(
+            requestSearchReturnTypesToConfigurationTypeIntValues(types),
+            search,
+            DBLayer.DBITEM_INV_RELEASED_CONFIGURATIONS);
     }
 
     private static List<Integer> requestSearchReturnTypesToConfigurationTypeIntValues(Collection<RequestSearchReturnType> types) {
@@ -72,8 +76,11 @@ public class InventorySearchDBLayer extends DBLayer {
         if (hasCalendar) {
             typesStream = typesStream.filter(r -> !r.equals(RequestSearchReturnType.CALENDAR));
         }
-        List<Integer> intTypes = typesStream.map(RequestSearchReturnType::value).map(ConfigurationType::fromValue).map(ConfigurationType::intValue)
-                .collect(Collectors.toList());
+        List<Integer> intTypes = typesStream
+            .map(RequestSearchReturnType::value)
+            .map(ConfigurationType::fromValue)
+            .map(ConfigurationType::intValue)
+            .collect(Collectors.toList());
         if (hasCalendar) {
             intTypes.addAll(JocInventory.getCalendarTypes());
         }
@@ -110,8 +117,13 @@ public class InventorySearchDBLayer extends DBLayer {
                 query.setParameter("type", types.iterator().next());
             }
         } else {
-            query.setParameterList("excludeTypes", Arrays.asList(ConfigurationType.DEPLOYMENTDESCRIPTOR.intValue(), ConfigurationType.DESCRIPTORFOLDER
-                    .intValue(), ConfigurationType.FOLDER.intValue()));
+            // @formatter:off
+            query.setParameterList("excludeTypes", Arrays
+                        .asList(
+                            ConfigurationType.DEPLOYMENTDESCRIPTOR.intValue(),
+                            ConfigurationType.DESCRIPTORFOLDER.intValue(),
+                            ConfigurationType.FOLDER.intValue()));
+            // @formatter:on
         }
         if (search != null) {
             // (only) on the right hand side always %
@@ -387,8 +399,13 @@ public class InventorySearchDBLayer extends DBLayer {
         WorkflowSearchOracle oracle = createInstance(getSession());
 
         if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug(String.format("[getAdvancedSearchInventoryConfigurations][isReleasable=%s][onlyUnDeployedUnReleaseObjects=%s]advanced=%s",
-                    isReleasable, onlyUnDeployedUnReleaseObjects, SOSString.toString(advanced, true)));
+            // @formatter:off
+            LOGGER.debug(String.format(
+                            "[getAdvancedSearchInventoryConfigurations][isReleasable=%s][onlyUnDeployedUnReleaseObjects=%s]advanced=%s",
+                            isReleasable,
+                            onlyUnDeployedUnReleaseObjects,
+                            SOSString.toString(advanced, true)));
+            // @formatter:on
         }
 
         StringBuilder hql = new StringBuilder("select mt.id as id ");
@@ -407,51 +424,47 @@ public class InventorySearchDBLayer extends DBLayer {
             hql.append("from ").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" mt ");
             hql.append("left join ").append(DBLayer.DBITEM_INV_RELEASED_CONFIGURATIONS).append(" irc ");
             hql.append("on mt.id=irc.cid ");
-            // hql.append("left join ").append(DBLayer.DBITEM_SEARCH_WORKFLOWS).append(" sw ");
-            // hql.append("on mt.id=sw.inventoryConfigurationId and mt.released=sw.deployed ");
         } else {
             hql.append(",0 as countReleased ");
             hql.append(",count(dh.id) as countDeployed ");
             hql.append("from ").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" mt ");
             hql.append("left join ").append(DBLayer.DBITEM_DEP_HISTORY).append(" dh ");
             hql.append("on mt.id=dh.inventoryConfigurationId ");
-            if (type.equals(RequestSearchReturnType.WORKFLOW)) {
-                hql.append("left join ").append(DBLayer.DBITEM_SEARCH_WORKFLOWS).append(" sw ");
-                hql.append("on mt.id=sw.inventoryConfigurationId and mt.deployed=sw.deployed ");
-            }
         }
         if (searchInTags) {
             hql.append("left join ").append(DBLayer.DBITEM_INV_TAGGINGS).append(" tg on tg.cid=mt.cid ");
             hql.append("left join ").append(DBLayer.DBITEM_INV_TAGS).append(" t on t.id=tg.tagId ");
         }
+
+        StringBuilder hqlWhere = new StringBuilder();
         if (RequestSearchReturnType.CALENDAR.equals(type)) {
-            hql.append("where mt.type in (:types) ");
+            hqlWhere.append("where mt.type in (:types) ");
         } else {
-            hql.append("where mt.type=:type ");
+            hqlWhere.append("where mt.type=:type ");
         }
         if (SOSString.isEmpty(search) || search.equals(FIND_ALL)) {
             search = null;
         } else {
-            hql.append("and (sos_like(lower(mt.name), :search) or sos_like(lower(mt.title), :search)) ");
+            hqlWhere.append("and (sos_like(lower(mt.name), :search) or sos_like(lower(mt.title), :search)) ");
         }
         if (onlyUnDeployedUnReleaseObjects) {
             if (isReleasable) {
-                hql.append("and mt.released = 0 ");
+                hqlWhere.append("and mt.released = 0 ");
             } else {
-                hql.append("and mt.deployed = 0 ");
+                hqlWhere.append("and mt.deployed = 0 ");
             }
             if (valid != null) {
-                hql.append("and mt.valid = ").append(valid ? 1 : 0).append(" ");
+                hqlWhere.append("and mt.valid = ").append(valid ? 1 : 0).append(" ");
             }
         }
         if (searchInFolders) {
-            hql.append("and (").append(foldersHql(folders)).append(") ");
+            hqlWhere.append("and (").append(foldersHql(folders)).append(") ");
         }
         if (searchInTags) {
             if (tags.size() == 1) {
-                hql.append("and t.name=:tag ");
+                hqlWhere.append("and t.name=:tag ");
             } else {
-                hql.append("and t.name in (:tags) ");
+                hqlWhere.append("and t.name in (:tags) ");
             }
         }
 
@@ -477,94 +490,72 @@ public class InventorySearchDBLayer extends DBLayer {
         WorkflowSearchParamResult argumentValue = null;
         WorkflowSearchParamResult envName = null;
         WorkflowSearchParamResult envValue = null;
-        boolean isWorkflowType = false;
 
         boolean selectSchedule = !SOSString.isEmpty(advanced.getSchedule());
         boolean selectCalendar = !SOSString.isEmpty(advanced.getCalendar());
         Integer selectCalendarOfSpecificType = getAdvancedSearchSpecificCalendarTypeValue(type, selectCalendar);
         boolean selectFileOrderSource = !SOSString.isEmpty(advanced.getFileOrderSource());
+        boolean needsSearchWorkflows = needsSearchWorkflows(advanced);
+
+        String advancedAgentName = null;
+        if (!SOSString.isEmpty(advanced.getAgentName()) && !advanced.getAgentName().equals(FIND_ALL)) {
+            advancedAgentName = advanced.getAgentName();
+        }
 
         switch (type) {
         case WORKFLOW:
-            isWorkflowType = true;
-            if (selectSchedule || selectCalendar || selectFileOrderSource) {
-                String add = "where";
-                hql.append("and mt.name in (");
-                if (!selectSchedule && !selectCalendar) {// only fileOrderSource
-                    hql.append("select ").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subti.jsonContent", "$.workflowName"));
-                    hql.append(" ");
-                    hql.append("from ").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subti ");
-                    hql.append("where subti.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
+            hql.append("left join ").append(DBLayer.DBITEM_SEARCH_WORKFLOWS).append(" sw ");
+            hql.append("on mt.id=sw.inventoryConfigurationId and mt.deployed=sw.deployed ");
+
+            if (selectSchedule || selectCalendar) {
+                hql.append("left join ").append(DBLayer.DBITEM_INV_SCHEDULE2WORKFLOWS).append(" subS2W on mt.name=subS2W.workflowName ");
+
+                if (selectSchedule && !advanced.getSchedule().equals(FIND_ALL)) {
+                    schedule = advanced.getSchedule();
+                    hqlWhere.append("and sos_like(lower(subS2W.scheduleName), :schedule) ");
                 } else {
-                    hql.append("select subt.workflowName from ").append(DBLayer.DBITEM_INV_SCHEDULE2WORKFLOWS).append(" subt ");
-                    if (selectCalendar) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_SCHEDULE2CALENDARS).append(" subtc ");
-                    }
-                    if (selectCalendarOfSpecificType != null) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subtic ");
-                    }
-                    if (selectFileOrderSource) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subti ");
-                        hql.append("where subti.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
-                        hql.append("and ").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subti.jsonContent", "$.workflowName")).append(
-                                "=subt.workflowName").append(" ");
-                        add = "and";
-                    }
-                    if (selectCalendar) {
-                        hql.append(add).append(" subt.scheduleName=subtc.scheduleName ");
-                        add = "and";
-                    }
-                    if (selectSchedule && !advanced.getSchedule().equals(FIND_ALL)) {
-                        schedule = advanced.getSchedule();
-                        hql.append(add).append(" sos_like(lower(subt.scheduleName), :schedule) ");
-                        add = "and";
-                    }
-                    if (selectCalendar && !advanced.getCalendar().equals(FIND_ALL)) {
+                    hqlWhere.append("and subS2W.scheduleName is not null ");
+                }
+
+                if (selectCalendar) {
+                    hql.append("left join ").append(DBLayer.DBITEM_INV_SCHEDULE2CALENDARS);
+                    hql.append(" subS2C on subS2W.scheduleName=subS2C.scheduleName ");
+                    if (!advanced.getCalendar().equals(FIND_ALL)) {
                         calendar = advanced.getCalendar();
-                        hql.append(add).append(" sos_like(lower(subtc.calendarName), :calendar) ");
-                        add = "and";
+                        hqlWhere.append("and sos_like(lower(subS2C.calendarName), :calendar) ");
+                    } else {
+                        hqlWhere.append("and subS2C.scheduleName is not null ");
                     }
+
                     if (selectCalendarOfSpecificType != null) {
-                        hql.append(add).append(" subtic.type=").append(selectCalendarOfSpecificType).append(" ");
-                        hql.append("and subtic.name=subtc.calendarName ");
-                        add = "and";
+                        hql.append("left join ").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subC ");
+                        hql.append("on subC.type=").append(selectCalendarOfSpecificType).append(" ");
+                        hql.append("and subC.name=subS2C.calendarName ");
                     }
+
                 }
-                if (selectFileOrderSource && !advanced.getFileOrderSource().equals(FIND_ALL)) {
+            }
+
+            if (selectFileOrderSource) {
+                hql.append("left join ").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subFos on ");
+                hql.append("subFos.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
+                hql.append("and mt.name = ");
+                hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subFos.jsonContent", "$.workflowName")).append(" ");
+
+                if (!advanced.getFileOrderSource().equals(FIND_ALL)) {
                     fileOrderSource = advanced.getFileOrderSource();
-                    hql.append("and sos_like(lower(subti.name), :fileOrderSource) ");
+                    hqlWhere.append("and sos_like(lower(subFos.name), :fileOrderSource) ");
+                } else {
+                    hqlWhere.append("and subFos.id is not null ");
                 }
-                hql.append(") ");
-            }
 
-            if (advanced.getJobCountFrom() != null) {
-                jobCountFrom = advanced.getJobCountFrom();
-                hql.append("and sw.jobsCount >= :jobCountFrom ");
+                if (advancedAgentName != null) {
+                    // @formatter:off
+                    //agentName = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "agentName", advancedAgentName, "subFos.jsonContent", "$.agentName");
+                    // @formatter:on
+                    //advanced.setAgentName(null);
+                }
             }
-            if (advanced.getJobCountTo() != null) {
-                jobCountTo = advanced.getJobCountTo();
-                hql.append("and sw.jobsCount <= :jobCountTo ");
-            }
-
-            jobCriticality = setHQLAndGetParameterValue(oracle, hql, advanced.getJobCriticality());
-            agentName = setHQLAndGetParameterValue(oracle, hql, "and", "agentName", advanced.getAgentName(), "sw.jobs", "$.agentIds");
-            if (jobNameExactMatch) {
-                jobName = setHQLAndGetParameterValueExactMatch(oracle, hql, "and", "jobName", jobNameForExactMatch, "sw.jobs", "$.names");
-            } else {
-                jobName = setHQLAndGetParameterValue(oracle, hql, "and", "jobName", advanced.getJobName(), "sw.jobs", "$.names");
-            }
-            jobResource = setHQLAndGetParameterValue(oracle, hql, "and", "jobResources", advanced.getJobResource(), "sw.jobs", "$.jobResources");
-            jobScript = setHQLAndGetParameterValue(oracle, hql, "and", "jobScript", advanced.getJobScript(), "sw.jobsScripts", "$.scripts");
-            includeScript = setHQLAndGetParameterValue(oracle, hql, "and", "includeScript", advanced.getIncludeScript(), "sw.jobsScripts",
-                    "$.scripts");
-            jobTemplate = setHQLAndGetParameterValue(oracle, hql, "and", "jobTemplate", advanced.getJobTemplate(), "sw.jobs", "$.jobTemplates");
-            noticeBoard = setHQLAndGetParameterValue(oracle, hql, "and", "noticeBoards", advanced.getNoticeBoard(), "sw.instructions",
-                    "$.noticeBoardNames");
-            lock = setHQLAndGetParameterValue(oracle, hql, "and", "lock", advanced.getLock(), "sw.instructions", "$.lockIds");
-            envName = setHQLAndGetParameterValue(oracle, hql, "and", "envName", advanced.getEnvName(), "sw.args", "$.jobEnvNames");
-            envValue = setHQLAndGetParameterValue(oracle, hql, "and", "envValue", advanced.getEnvValue(), "sw.args", "$.jobEnvValues");
-            argumentName = setHQLAndGetArgNames(oracle, hql, advanced.getArgumentName());
-            argumentValue = setHQLAndGetArgValues(oracle, hql, advanced.getArgumentValue());
             break;
         case FILEORDERSOURCE:
         case SCHEDULE:
@@ -574,297 +565,206 @@ public class InventorySearchDBLayer extends DBLayer {
             if (!SOSString.isEmpty(advanced.getWorkflow()) && !advanced.getWorkflow().equals(FIND_ALL)) {
                 workflow = advanced.getWorkflow();
             }
+
             switch (type) {
             case FILEORDERSOURCE:
+                if (workflow != null) {
+                    hqlWhere.append("and sos_like(lower(");
+                    hqlWhere.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "mt.jsonContent", "$.workflowName"));
+                    hqlWhere.append("), :workflow) ");
+                }
+                if (advancedAgentName != null) {
+                    // @formatter:off
+                    agentName = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "agentName", advancedAgentName, "mt.jsonContent", "$.agentName");
+                    // @formatter:on
+                    advanced.setAgentName(null);
+                }
+
+                hql.append("left join ").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subW on subW.name=");
+                hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "mt.jsonContent", "$.workflowName"));
+                hql.append("and subW.type=").append(ConfigurationType.WORKFLOW.intValue()).append(" ");
+                hqlWhere.append("and subW.id is not null ");
+
                 if (selectSchedule || selectCalendar) {
-                    String add = "where";
-                    hql.append("and exists (");
-                    hql.append("select subt.scheduleName from ").append(DBLayer.DBITEM_INV_SCHEDULE2WORKFLOWS).append(" subt ");
-                    if (selectCalendar) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_SCHEDULE2CALENDARS).append(" subtc ");
-                    }
-                    if (selectCalendarOfSpecificType != null) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subtic ");
-                    }
-                    if (workflow != null) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subti ");
-                    }
-                    if (selectCalendar) {
-                        hql.append("where subt.scheduleName=subtc.scheduleName ");
-                        add = "and";
-                    }
-                    if (workflow != null) {
-                        hql.append(add).append(" subti.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
-                        hql.append("and ").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subti.jsonContent", "$.workflowName")).append(
-                                "=subt.workflowName").append(" ");
-                        hql.append(add).append(" sos_like(lower(subt.workflowName), :workflow) ");
-                        add = "and";
-                    }
+                    hql.append("left join ").append(DBLayer.DBITEM_INV_SCHEDULE2WORKFLOWS).append(" subS2W on subW.name=subS2W.workflowName ");
 
                     if (selectSchedule && !advanced.getSchedule().equals(FIND_ALL)) {
                         schedule = advanced.getSchedule();
-                        hql.append(add).append(" sos_like(lower(subt.scheduleName), :schedule) ");
-                        add = "and";
+                        hqlWhere.append("and sos_like(lower(subS2W.scheduleName), :schedule) ");
+                    } else {
+                        hqlWhere.append("and subS2W.scheduleName is not null ");
                     }
-                    if (selectCalendar && !advanced.getCalendar().equals(FIND_ALL)) {
-                        calendar = advanced.getCalendar();
-                        hql.append(add).append(" sos_like(lower(subtc.calendarName), :calendar) ");
-                        add = "and";
-                    }
-                    if (selectCalendarOfSpecificType != null) {
-                        hql.append(add).append(" subtic.type=").append(selectCalendarOfSpecificType).append(" ");
-                        hql.append("and subtic.name=subtc.calendarName ");
-                        add = "and";
-                    }
-                    hql.append(") ");
-                } else {
-                    if (workflow != null) {
-                        hql.append("and sos_like(");
-                        hql.append("lower(");
-                        hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "mt.jsonContent", "$.workflowName"));
-                        hql.append("), :workflow");
-                        hql.append(") ");
-                    }
-                }
-                break;
-            case SCHEDULE:
-                if (workflow != null || selectCalendar || selectFileOrderSource) {
-                    String add = "where";
-                    hql.append("and mt.name in (");
-                    hql.append("select subt.scheduleName from ").append(DBLayer.DBITEM_INV_SCHEDULE2WORKFLOWS).append(" subt ");
-                    if (selectCalendar) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_SCHEDULE2CALENDARS).append(" subtc ");
-                    }
-                    if (selectCalendarOfSpecificType != null) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subtic ");
-                    }
-                    if (selectFileOrderSource) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subti ");
-                    }
-                    if (selectCalendar) {
-                        hql.append(add).append(" subt.scheduleName=subtc.scheduleName ");
-                        add = "and";
-                    }
-                    if (selectFileOrderSource) {
-                        hql.append(add).append(" subti.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
-                        hql.append("and ").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subti.jsonContent", "$.workflowName")).append(
-                                "=subt.workflowName").append(" ");
-                        add = "and";
-                    }
-                    if (workflow != null) {
-                        hql.append(add).append(" sos_like(lower(subt.workflowName), :workflow) ");
-                        add = "and";
-                    }
-                    if (selectCalendar && !advanced.getCalendar().equals(FIND_ALL)) {
-                        calendar = advanced.getCalendar();
-                        hql.append(add).append(" sos_like(lower(subtc.calendarName), :calendar) ");
-                        add = "and";
-                    }
-                    if (selectCalendarOfSpecificType != null) {
-                        hql.append(add).append(" subtic.type=").append(selectCalendarOfSpecificType).append(" ");
-                        hql.append("and subtic.name=subtc.calendarName ");
-                        add = "and";
-                    }
-                    if (selectFileOrderSource && !advanced.getFileOrderSource().equals(FIND_ALL)) {
-                        fileOrderSource = advanced.getFileOrderSource();
-                        hql.append(add).append(" sos_like(lower(subti.name), :fileOrderSource) ");
-                        add = "and";
-                    }
-                    hql.append(") ");
-                }
-                break;
-            case CALENDAR:
-            case WORKINGDAYSCALENDAR:
-            case NONWORKINGDAYSCALENDAR:
-                if (workflow != null || selectSchedule || selectFileOrderSource) {
-                    hql.append("and mt.name in (");
-                    hql.append("select subtc.calendarName from ").append(DBLayer.DBITEM_INV_SCHEDULE2WORKFLOWS).append(" subt ");
-                    hql.append(",").append(DBLayer.DBITEM_INV_SCHEDULE2CALENDARS).append(" subtc ");
-                    if (selectFileOrderSource) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subti ");
-                    }
-                    hql.append("where subt.scheduleName=subtc.scheduleName ");
-                    if (selectFileOrderSource) {
-                        hql.append("and subti.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
-                        hql.append("and ").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subti.jsonContent", "$.workflowName")).append(
-                                "=subt.workflowName").append(" ");
-                    }
-                    if (workflow != null) {
-                        hql.append("and sos_like(lower(subt.workflowName), :workflow) ");
-                    }
-                    if (selectSchedule && !advanced.getSchedule().equals(FIND_ALL)) {
-                        schedule = advanced.getSchedule();
-                        hql.append("and sos_like(lower(subt.scheduleName), :schedule) ");
-                    }
-                    if (selectFileOrderSource && !advanced.getFileOrderSource().equals(FIND_ALL)) {
-                        fileOrderSource = advanced.getFileOrderSource();
-                        hql.append("and sos_like(lower(subti.name), :fileOrderSource) ");
-                    }
-                    hql.append(") ");
-                }
-                break;
 
-            default:
-                break;
-            }
+                    if (selectCalendar) {
+                        hql.append("left join ").append(DBLayer.DBITEM_INV_SCHEDULE2CALENDARS);
+                        hql.append(" subS2C on subS2W.scheduleName=subS2C.scheduleName ");
+                        if (!advanced.getCalendar().equals(FIND_ALL)) {
+                            calendar = advanced.getCalendar();
+                            hqlWhere.append("and sos_like(lower(subS2C.calendarName), :calendar) ");
+                        } else {
+                            hqlWhere.append("and subS2C.scheduleName is not null ");
+                        }
 
-            hql.append("and exists(");// start exists
-            hql.append("  select sw.id from ").append(DBLayer.DBITEM_SEARCH_WORKFLOWS).append(" sw ");
-            hql.append("  where sw.inventoryConfigurationId in (");
-            hql.append("    select ic.id from ").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" ic ");
-            switch (type) {
-            case FILEORDERSOURCE:
-                if (selectSchedule || selectCalendar) {
-                    hql.append("    where ic.name in(");
-                    hql.append("         select subt.workflowName from ").append(DBLayer.DBITEM_INV_SCHEDULE2WORKFLOWS).append(" subt ");
-                    hql.append(",").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subti ");
-                    if (selectCalendar) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_SCHEDULE2CALENDARS).append(" subtc ");
-                    }
-                    if (selectCalendarOfSpecificType != null) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subtic ");
-                    }
-                    hql.append("where subti.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
-                    hql.append("and mt.name=subti.name ");
-                    hql.append("and ").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subti.jsonContent", "$.workflowName")).append(
-                            "=subt.workflowName").append(" ");
-                    if (workflow != null) {
-                        hql.append(" and sos_like(lower(subt.workflowName), :workflow) ");
-                    }
-                    if (selectCalendar) {
-                        hql.append(" and subt.scheduleName=subtc.scheduleName ");
-                        if (calendar != null) {
-                            hql.append(" and  sos_like(lower(subtc.calendarName), :calendar) ");
+                        if (selectCalendarOfSpecificType != null) {
+                            hql.append("left join ").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subC ");
+                            hql.append("on subC.type=").append(selectCalendarOfSpecificType).append(" ");
+                            hql.append("and subC.name=subS2C.calendarName ");
                         }
                     }
-                    if (selectCalendarOfSpecificType != null) {
-                        hql.append(" and subtic.type=").append(selectCalendarOfSpecificType).append(" ");
-                        hql.append(" and subtic.name=subtc.calendarName ");
-                    }
-                    hql.append(") ");
-                    break;
-                } else {
-                    if (workflow != null) {
-                        hql.append(" where ic.name=").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "mt.jsonContent",
-                                "$.workflowName"));
-                        hql.append(" and sos_like(lower(ic.name), :workflow) ");
-                    } else {
-                        hql.append(" where 1=1 ");
-                    }
                 }
                 break;
             case SCHEDULE:
-                hql.append("    where ic.name in(");
-                hql.append("         select subt.workflowName from ").append(DBLayer.DBITEM_INV_SCHEDULE2WORKFLOWS).append(" subt ");
-                if (selectCalendar) {
-                    hql.append(",").append(DBLayer.DBITEM_INV_SCHEDULE2CALENDARS).append(" subtc ");
-                }
-                if (selectCalendarOfSpecificType != null) {
-                    hql.append(",").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subtic ");
-                }
-                if (selectFileOrderSource) {
-                    hql.append(",").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subti ");
-                }
-                hql.append(" where mt.name=subt.scheduleName ");
-                if (selectFileOrderSource) {
-                    hql.append("and subti.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
-                    hql.append("and ").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subti.jsonContent", "$.workflowName")).append(
-                            "=subt.workflowName").append(" ");
-                    if (fileOrderSource != null) {
-                        hql.append("and sos_like(lower(subti.name), :fileOrderSource) ");
+                if (workflow != null || selectCalendar || selectFileOrderSource || needsSearchWorkflows) {
+                    hql.append("left join ").append(DBLayer.DBITEM_INV_SCHEDULE2WORKFLOWS).append(" subS2W on mt.name=subS2W.scheduleName ");
+                    if (workflow != null) {
+                        hqlWhere.append("and sos_like(lower(subS2W.workflowName), :workflow) ");
+                    } else {
+                        hqlWhere.append("and subS2W.scheduleName is not null ");
+                    }
+
+                    hql.append("left join ").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subW on subW.name=subS2W.workflowName ");
+                    hql.append("and subW.type=").append(ConfigurationType.WORKFLOW.intValue()).append(" ");
+                    hqlWhere.append("and subW.id is not null ");
+
+                    if (selectCalendar) {
+                        hql.append("left join ").append(DBLayer.DBITEM_INV_SCHEDULE2CALENDARS).append(" subS2C on mt.name=subS2C.scheduleName ");
+                        if (!advanced.getCalendar().equals(FIND_ALL)) {
+                            calendar = advanced.getCalendar();
+                            hqlWhere.append("and sos_like(lower(subS2C.calendarName), :calendar) ");
+                        } else {
+                            hqlWhere.append("and subS2C.scheduleName is not null ");
+                        }
+
+                        if (selectCalendarOfSpecificType != null) {
+                            hql.append("left join ").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subC ");
+                            hql.append("on subC.type=").append(selectCalendarOfSpecificType).append(" ");
+                            hql.append("and subC.name=subS2C.calendarName ");
+                        }
+                    }
+
+                    if (selectFileOrderSource) {
+                        hql.append("left join ").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subFos on ");
+                        hql.append("subFos.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
+                        hql.append("and subW.name = ");
+                        hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subFos.jsonContent", "$.workflowName")).append(" ");
+
+                        if (!advanced.getFileOrderSource().equals(FIND_ALL)) {
+                            fileOrderSource = advanced.getFileOrderSource();
+                            hqlWhere.append("and sos_like(lower(subFos.name), :fileOrderSource) ");
+                        } else {
+                            hqlWhere.append("and subFos.id is not null ");
+                        }
+
+                        if (advancedAgentName != null) {
+                            // @formatter:off
+                            agentName = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "agentName", advancedAgentName, "subFos.jsonContent", "$.agentName");
+                            // @formatter:on
+                            advanced.setAgentName(null);
+                        }
                     }
                 }
-                if (selectCalendar) {
-                    hql.append(" and subt.scheduleName=subtc.scheduleName ");
-                    if (calendar != null) {
-                        hql.append(" and  sos_like(lower(subtc.calendarName), :calendar) ");
-                    }
-                }
-                if (selectCalendarOfSpecificType != null) {
-                    hql.append(" and subtic.type=").append(selectCalendarOfSpecificType).append(" ");
-                    hql.append(" and subtic.name=subtc.calendarName ");
-                }
-                if (workflow != null) {
-                    hql.append(" and sos_like(lower(subt.workflowName), :workflow) ");
-                }
-                hql.append(") ");
                 break;
             case CALENDAR:
             case WORKINGDAYSCALENDAR:
             case NONWORKINGDAYSCALENDAR:
-                hql.append("    where ic.name in(");
-                hql.append("         select subt.workflowName from ").append(DBLayer.DBITEM_INV_SCHEDULE2WORKFLOWS).append(" subt ");
-                hql.append("         ,").append(DBLayer.DBITEM_INV_SCHEDULE2CALENDARS).append(" subtc ");
-                if (selectFileOrderSource) {
-                    hql.append(",").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subti ");
-                }
-                if (selectCalendarOfSpecificType != null) {
-                    hql.append(",").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subtic ");
-                }
-                hql.append(" where mt.name=subtc.calendarName ");
-                hql.append(" and subt.scheduleName=subtc.scheduleName ");
-                if (selectFileOrderSource) {
-                    hql.append("and subti.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
-                    hql.append("and ").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subti.jsonContent", "$.workflowName")).append(
-                            "=subt.workflowName").append(" ");
-                    if (fileOrderSource != null) {
-                        hql.append("and sos_like(lower(subti.name), :fileOrderSource) ");
+                if (workflow != null || selectSchedule || selectFileOrderSource || needsSearchWorkflows) {
+                    hql.append("left join ").append(DBLayer.DBITEM_INV_SCHEDULE2CALENDARS).append(" subS2C on mt.name=subS2C.calendarName ");
+                    hqlWhere.append("and subS2C.calendarName is not null ");
+
+                    hql.append("left join ").append(DBLayer.DBITEM_INV_SCHEDULE2WORKFLOWS);
+                    hql.append(" subS2W on subS2C.scheduleName=subS2W.scheduleName ");
+                    if (workflow != null) {
+                        hqlWhere.append("and sos_like(lower(subS2W.workflowName), :workflow) ");
+                    } else {
+                        // see selectScheduler
+                        // hqlWhere.append("and subS2W.scheduleName is not null ");
+                    }
+
+                    hql.append("left join ").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subW on subW.name=subS2W.workflowName ");
+                    hql.append("and subW.type=").append(ConfigurationType.WORKFLOW.intValue()).append(" ");
+                    hqlWhere.append("and subW.id is not null ");
+
+                    if (selectSchedule && !advanced.getSchedule().equals(FIND_ALL)) {
+                        schedule = advanced.getSchedule();
+                        hqlWhere.append("and sos_like(lower(subS2W.scheduleName), :schedule) ");
+                    } else {
+                        hqlWhere.append("and subS2W.scheduleName is not null ");
+                    }
+
+                    if (selectFileOrderSource) {
+                        hql.append("left join ").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subFos on ");
+                        hql.append("subFos.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
+                        hql.append("and subW.name = ");
+                        hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subFos.jsonContent", "$.workflowName")).append(" ");
+
+                        if (!advanced.getFileOrderSource().equals(FIND_ALL)) {
+                            fileOrderSource = advanced.getFileOrderSource();
+                            hqlWhere.append("and sos_like(lower(subFos.name), :fileOrderSource) ");
+                        }
+
+                        if (advancedAgentName != null) {
+                            // @formatter:off
+                            agentName = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "agentName", advancedAgentName, "subFos.jsonContent", "$.agentName");
+                            // @formatter:on
+                            advanced.setAgentName(null);
+                        }
+                        hqlWhere.append("and subFos.id is not null ");
                     }
                 }
-                if (workflow != null) {
-                    hql.append(" and sos_like(lower(subt.workflowName), :workflow) ");
-                }
-                if (schedule != null) {
-                    hql.append(" and sos_like(lower(subt.scheduleName), :schedule) ");
-                }
-                if (selectCalendarOfSpecificType != null) {
-                    hql.append(" and subtic.type=").append(selectCalendarOfSpecificType).append(" ");
-                    hql.append(" and subtic.name=subtc.calendarName ");
-                }
-                hql.append(") ");
                 break;
             default:
                 break;
             }
-            hql.append(" and ic.type=").append(ConfigurationType.WORKFLOW.intValue()).append(" ");
-            hql.append(") ");
 
-            if (advanced.getJobCountFrom() != null) {
-                jobCountFrom = advanced.getJobCountFrom();
-                hql.append("and sw.jobsCount >= :jobCountFrom ");
+            if (needsSearchWorkflows) {
+                hql.append("left join ").append(DBLayer.DBITEM_SEARCH_WORKFLOWS).append(" sw ");
+                hql.append("on subW.id=sw.inventoryConfigurationId and subW.deployed=sw.deployed ");
             }
-            if (advanced.getJobCountTo() != null) {
-                jobCountTo = advanced.getJobCountTo();
-                hql.append("and sw.jobsCount <= :jobCountTo ");
-            }
-            jobCriticality = setHQLAndGetParameterValue(oracle, hql, advanced.getJobCriticality());
-            agentName = setHQLAndGetParameterValue(oracle, hql, "and", "agentName", advanced.getAgentName(), "sw.jobs", "$.agentIds");
-            if (jobNameExactMatch) {
-                jobName = setHQLAndGetParameterValueExactMatch(oracle, hql, "and", "jobName", jobNameForExactMatch, "sw.jobs", "$.names");
-            } else {
-                jobName = setHQLAndGetParameterValue(oracle, hql, "and", "jobName", advanced.getJobName(), "sw.jobs", "$.names");
-            }
-            jobResource = setHQLAndGetParameterValue(oracle, hql, "and", "jobResources", advanced.getJobResource(), "sw.jobs", "$.jobResources");
-            jobScript = setHQLAndGetParameterValue(oracle, hql, "and", "jobScript", advanced.getJobScript(), "sw.jobsScripts", "$.scripts");
-            includeScript = setHQLAndGetParameterValue(oracle, hql, "and", "includeScript", advanced.getIncludeScript(), "sw.jobsScripts",
-                    "$.scripts");
-            jobTemplate = setHQLAndGetParameterValue(oracle, hql, "and", "jobTemplate", advanced.getJobTemplate(), "sw.jobs", "$.jobTemplates");
-            noticeBoard = setHQLAndGetParameterValue(oracle, hql, "and", "noticeBoards", advanced.getNoticeBoard(), "sw.instructions",
-                    "$.noticeBoardNames");
-            lock = setHQLAndGetParameterValue(oracle, hql, "and", "lock", advanced.getLock(), "sw.instructions", "$.lockIds");
-            envName = setHQLAndGetParameterValue(oracle, hql, "and", "envName", advanced.getEnvName(), "sw.args", "$.jobEnvNames");
-            envValue = setHQLAndGetParameterValue(oracle, hql, "and", "envValue", advanced.getEnvValue(), "sw.args", "$.jobEnvValues");
-            argumentName = setHQLAndGetArgNames(oracle, hql, advanced.getArgumentName());
-            argumentValue = setHQLAndGetArgValues(oracle, hql, advanced.getArgumentValue());
-            hql.append(")");// end exists
             break;
         case JOBRESOURCE:
         case NOTICEBOARD:
         case LOCK:
         case REPORT:
         default:
+            // TODO
+            needsSearchWorkflows = false;
             break;
         }
+
+        if (needsSearchWorkflows) {
+            // @formatter:off
+            if (advanced.getJobCountFrom() != null) {
+                jobCountFrom = advanced.getJobCountFrom();
+                hqlWhere.append("and sw.jobsCount >= :jobCountFrom ");
+            }
+            if (advanced.getJobCountTo() != null) {
+                jobCountTo = advanced.getJobCountTo();
+                hqlWhere.append("and sw.jobsCount <= :jobCountTo ");
+            }
+            
+            jobCriticality = setHQLAndGetParameterValue(oracle, hqlWhere, advanced.getJobCriticality());
+            if (agentName == null) {
+                agentName = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "agentName", advanced.getAgentName(), "sw.jobs", "$.agentIds");
+            }
+            if (jobNameExactMatch) {
+                jobName = setHQLAndGetParameterValueExactMatch(oracle, hqlWhere, "and", "jobName", jobNameForExactMatch, "sw.jobs", "$.names");
+            } else {
+                jobName = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "jobName", advanced.getJobName(), "sw.jobs", "$.names");
+            }
+            jobResource = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "jobResources", advanced.getJobResource(), "sw.jobs", "$.jobResources");
+            jobScript = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "jobScript", advanced.getJobScript(), "sw.jobsScripts", "$.scripts");
+            includeScript = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "includeScript", advanced.getIncludeScript(), "sw.jobsScripts", "$.scripts");
+            jobTemplate = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "jobTemplate", advanced.getJobTemplate(), "sw.jobs", "$.jobTemplates");
+            noticeBoard = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "noticeBoards", advanced.getNoticeBoard(), "sw.instructions", "$.noticeBoardNames");
+            lock = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "lock", advanced.getLock(), "sw.instructions", "$.lockIds");
+            envName = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "envName", advanced.getEnvName(), "sw.args", "$.jobEnvNames");
+            envValue = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "envValue", advanced.getEnvValue(), "sw.args", "$.jobEnvValues");
+            argumentName = setHQLAndGetArgNames(oracle, hqlWhere, advanced.getArgumentName());
+            argumentValue = setHQLAndGetArgValues(oracle, hqlWhere, advanced.getArgumentValue());
+            // @formatter:on
+        }
+
+        hql.append(hqlWhere);
         hql.append(" group by mt.id,mt.path,mt.type,mt.folder,mt.name,mt.title,mt.valid,mt.deleted,mt.deployed,mt.released ");
 
         Query<InventorySearchItem> query = getSession().createQuery(hql.toString(), InventorySearchItem.class);
@@ -952,7 +852,7 @@ public class InventorySearchDBLayer extends DBLayer {
         if (argumentValue != null) {
             query.setParameter("argumentValue", argumentValue.getParamValueForLike());
         }
-        if (oracle == null && isWorkflowType && jobNameExactMatch && !SOSString.isEmpty(jobNameForExactMatch)) {
+        if (oracle == null && jobNameExactMatch && !SOSString.isEmpty(jobNameForExactMatch)) {
             return checkJobNameExactMatch(getSession().getResultList(query), false, jobNameForExactMatch);
         } else {
             return getSession().getResultList(query);
@@ -1011,8 +911,12 @@ public class InventorySearchDBLayer extends DBLayer {
         WorkflowSearchOracle oracle = createInstance(getSession());
 
         if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug(String.format("[getAdvancedSearchDeployedOrReleasedConfigurations][isReleasable=%s]advanced=%s", isReleasable, SOSString
-                    .toString(advanced, true)));
+            // @formatter:off
+            LOGGER.debug(String.format(
+                            "[getAdvancedSearchDeployedOrReleasedConfigurations][isReleasable=%s]advanced=%s",
+                            isReleasable,
+                            SOSString.toString(advanced, true)));
+            // @formatter:on
         }
 
         StringBuilder hql = new StringBuilder("select ");
@@ -1062,34 +966,32 @@ public class InventorySearchDBLayer extends DBLayer {
                 }
             }
         }
+
+        StringBuilder hqlWhere = new StringBuilder();
         if (RequestSearchReturnType.CALENDAR.equals(type)) {
-            hql.append("where mt.type in (:types) ");
+            hqlWhere.append("where mt.type in (:types) ");
         } else {
-            hql.append("where mt.type=:type ");
+            hqlWhere.append("where mt.type=:type ");
         }
         if (SOSString.isEmpty(search) || search.equals(FIND_ALL)) {
             search = null;
         } else {
-            hql.append("and (sos_like(lower(mt.name), :search) or sos_like(lower(mt.title), :search)) ");
+            hqlWhere.append("and (sos_like(lower(mt.name), :search) or sos_like(lower(mt.title), :search)) ");
         }
         if (searchInFolders) {
-            hql.append("and (").append(foldersHql(folders)).append(") ");
-        }
-
-        controllerId = SOSString.isEmpty(controllerId) ? null : controllerId;
-        if (!isReleasable && controllerId != null) {
-            hql.append("and mt.controllerId=:controllerId ");
+            hqlWhere.append("and (").append(foldersHql(folders)).append(") ");
         }
 
         if (searchInTags) {
             if (tags.size() == 1) {
-                hql.append("and t.name=:tag ");
+                hqlWhere.append("and t.name=:tag ");
             } else {
-                hql.append("and t.name in (:tags) ");
+                hqlWhere.append("and t.name in (:tags) ");
             }
         }
 
         /*------------------------*/
+        String searchControllerId = null;
         String fileOrderSource = null;
         String schedule = null;
         String calendar = null;
@@ -1111,100 +1013,74 @@ public class InventorySearchDBLayer extends DBLayer {
         WorkflowSearchParamResult envValue = null;
         WorkflowSearchParamResult argumentName = null;
         WorkflowSearchParamResult argumentValue = null;
-        boolean isWorkflowType = false;
 
         boolean selectSchedule = !SOSString.isEmpty(advanced.getSchedule());
         boolean selectCalendar = !SOSString.isEmpty(advanced.getCalendar());
         Integer selectCalendarOfSpecificType = getAdvancedSearchSpecificCalendarTypeValue(type, selectCalendar);
         boolean selectFileOrderSource = !SOSString.isEmpty(advanced.getFileOrderSource());
+        boolean needsSearchWorkflows = needsSearchWorkflows(advanced);
+
+        String advancedAgentName = null;
+        if (!SOSString.isEmpty(advanced.getAgentName()) && !advanced.getAgentName().equals(FIND_ALL)) {
+            advancedAgentName = advanced.getAgentName();
+        }
 
         switch (type) {
         case WORKFLOW:
-            isWorkflowType = true;
-            if (selectSchedule || selectCalendar || selectFileOrderSource) {
-                String add = "where";
-                hql.append("and mt.name in (");
-                if (!selectSchedule && !selectCalendar) {// only fileOrderSource
-                    hql.append("select ").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subti.content", "$.workflowName"));
-                    hql.append(" ");
-                    hql.append("from ").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subti ");
-                    hql.append("where subti.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
+            if (!SOSString.isEmpty(controllerId)) {
+                searchControllerId = controllerId;
+                hqlWhere.append("and mt.controllerId=:controllerId ");
+            }
+
+            if (selectSchedule || selectCalendar) {
+                hql.append("left join ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2WORKFLOWS).append(" subS2W on mt.name=subS2W.workflowName ");
+
+                if (selectSchedule && !advanced.getSchedule().equals(FIND_ALL)) {
+                    schedule = advanced.getSchedule();
+                    hqlWhere.append("and sos_like(lower(subS2W.scheduleName), :schedule) ");
                 } else {
-                    hql.append("select subt.workflowName from ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2WORKFLOWS).append(" subt ");
-                    if (selectCalendar) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2CALENDARS).append(" subtc ");
-                    }
-                    if (selectCalendarOfSpecificType != null) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_RELEASED_CONFIGURATIONS).append(" subtic ");
-                    }
-                    if (selectFileOrderSource) {
-                        hql.append(",").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subti ");
-                        hql.append("where subti.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
-                        hql.append("and ").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subti.content", "$.workflowName")).append(
-                                "=subt.workflowName").append(" ");
-                        add = "and";
-                    }
-                    if (selectCalendar) {
-                        hql.append(add).append(" subt.scheduleName=subtc.scheduleName ");
-                        add = "and";
-                    }
-                    if (selectSchedule && !advanced.getSchedule().equals(FIND_ALL)) {
-                        schedule = advanced.getSchedule();
-                        hql.append(add).append(" sos_like(lower(subt.scheduleName), :schedule) ");
-                        add = "and";
-                    }
-                    if (selectCalendar && !advanced.getCalendar().equals(FIND_ALL)) {
+                    hqlWhere.append("and subS2W.scheduleName is not null ");
+                }
+
+                if (selectCalendar) {
+                    hql.append("left join ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2CALENDARS);
+                    hql.append(" subS2C on subS2W.scheduleName=subS2C.scheduleName ");
+                    if (!advanced.getCalendar().equals(FIND_ALL)) {
                         calendar = advanced.getCalendar();
-                        hql.append(add).append(" sos_like(lower(subtc.calendarName), :calendar) ");
-                        add = "and";
+                        hqlWhere.append("and sos_like(lower(subS2C.calendarName), :calendar) ");
+                    } else {
+                        hqlWhere.append("and subS2C.scheduleName is not null ");
                     }
+
                     if (selectCalendarOfSpecificType != null) {
-                        hql.append(add).append(" subtic.type=").append(selectCalendarOfSpecificType).append(" ");
-                        hql.append("and subtic.name=subtc.calendarName ");
-                        add = "and";
+                        hql.append("left join ").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subC ");
+                        hql.append("on subC.type=").append(selectCalendarOfSpecificType).append(" ");
+                        hql.append("and subC.name=subS2C.calendarName ");
                     }
                 }
+            }
 
-                if (selectFileOrderSource) {
-                    if (controllerId != null) {
-                        hql.append("and subti.controllerId=:controllerId ");
-                    }
-                    if (!advanced.getFileOrderSource().equals(FIND_ALL)) {
-                        fileOrderSource = advanced.getFileOrderSource();
-                        hql.append("and sos_like(lower(subti.name), :fileOrderSource) ");
-                    }
+            if (selectFileOrderSource) {
+                hql.append("left join ").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subFos on ");
+                hql.append("subFos.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
+                hql.append("and subFos.controllerId = mt.controllerId ");
+                hql.append("and mt.name = ");
+                hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subFos.content", "$.workflowName")).append(" ");
+
+                if (!advanced.getFileOrderSource().equals(FIND_ALL)) {
+                    fileOrderSource = advanced.getFileOrderSource();
+                    hqlWhere.append("and sos_like(lower(subFos.name), :fileOrderSource) ");
+                } else {
+                    hqlWhere.append("and subFos.id is not null ");
                 }
-                hql.append(") ");
-            }
 
-            if (advanced.getJobCountFrom() != null) {
-                jobCountFrom = advanced.getJobCountFrom();
-                hql.append("and sw.jobsCount >= :jobCountFrom ");
+                if (advancedAgentName != null) {
+                    // @formatter:off
+                    //agentName = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "agentName", advancedAgentName, "subFos.content", "$.agentName");
+                    // @formatter:on
+                    //advanced.setAgentName(null);
+                }
             }
-            if (advanced.getJobCountTo() != null) {
-                jobCountTo = advanced.getJobCountTo();
-                hql.append("and sw.jobsCount <= :jobCountTo ");
-            }
-
-            jobCriticality = setHQLAndGetParameterValue(oracle, hql, advanced.getJobCriticality());
-            agentName = setHQLAndGetParameterValue(oracle, hql, "and", "agentName", advanced.getAgentName(), "sw.jobs", "$.agentIds");
-            if (jobNameExactMatch) {
-                jobName = setHQLAndGetParameterValueExactMatch(oracle, hql, "and", "jobName", jobNameForExactMatch, "sw.jobs", "$.names");
-            } else {
-                jobName = setHQLAndGetParameterValue(oracle, hql, "and", "jobName", advanced.getJobName(), "sw.jobs", "$.names");
-            }
-            jobResource = setHQLAndGetParameterValue(oracle, hql, "and", "jobResources", advanced.getJobResource(), "sw.jobs", "$.jobResources");
-            jobTemplate = setHQLAndGetParameterValue(oracle, hql, "and", "jobTemplate", advanced.getJobTemplate(), "sw.jobs", "$.jobTemplates");
-            jobScript = setHQLAndGetParameterValue(oracle, hql, "and", "jobScript", advanced.getJobScript(), "sw.jobsScripts", "$.scripts");
-            includeScript = setHQLAndGetParameterValue(oracle, hql, "and", "includeScript", advanced.getIncludeScript(), "sw.jobsScripts",
-                    "$.scripts");
-            noticeBoard = setHQLAndGetParameterValue(oracle, hql, "and", "noticeBoards", advanced.getNoticeBoard(), "sw.instructions",
-                    "$.noticeBoardNames");
-            lock = setHQLAndGetParameterValue(oracle, hql, "and", "lock", advanced.getLock(), "sw.instructions", "$.lockIds");
-            envName = setHQLAndGetParameterValue(oracle, hql, "and", "envName", advanced.getEnvName(), "sw.args", "$.jobEnvNames");
-            envValue = setHQLAndGetParameterValue(oracle, hql, "and", "envValue", advanced.getEnvValue(), "sw.args", "$.jobEnvValues");
-            argumentName = setHQLAndGetArgNames(oracle, hql, advanced.getArgumentName());
-            argumentValue = setHQLAndGetArgValues(oracle, hql, advanced.getArgumentValue());
             break;
         case FILEORDERSOURCE:
         case SCHEDULE:
@@ -1214,325 +1090,230 @@ public class InventorySearchDBLayer extends DBLayer {
             if (!SOSString.isEmpty(advanced.getWorkflow()) && !advanced.getWorkflow().equals(FIND_ALL)) {
                 workflow = advanced.getWorkflow();
             }
+
             switch (type) {
             case FILEORDERSOURCE:
+                if (!SOSString.isEmpty(controllerId)) {
+                    searchControllerId = controllerId;
+                    hqlWhere.append("and mt.controllerId=:controllerId ");
+                }
+
+                if (workflow != null) {
+                    hqlWhere.append("and sos_like(lower(");
+                    hqlWhere.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "mt.content", "$.workflowName"));
+                    hqlWhere.append("), :workflow) ");
+                }
+                if (advancedAgentName != null) {
+                    // @formatter:off
+                    agentName = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "agentName", advancedAgentName, "mt.content", "$.agentName");
+                    // @formatter:on
+                    advanced.setAgentName(null);
+                }
+
+                hql.append("left join ").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subW on subW.name=");
+                hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "mt.content", "$.workflowName"));
+                hql.append("and subW.type=").append(ConfigurationType.WORKFLOW.intValue()).append(" ");
+                hql.append("and subW.controllerId=mt.controllerId ");
+                hqlWhere.append("and subW.id is not null ");
+
                 if (selectSchedule || selectCalendar) {
-                    String add = "where";
-                    hql.append("and exists (");
-                    hql.append("select subt.scheduleName from ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2WORKFLOWS).append(" subt ");
-                    if (selectCalendar) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2CALENDARS).append(" subtc ");
-                    }
-                    if (selectCalendarOfSpecificType != null) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_RELEASED_CONFIGURATIONS).append(" subtic ");
-                    }
-                    if (workflow != null) {
-                        hql.append(",").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subti ");
-                    }
-                    if (selectCalendar) {
-                        hql.append("where subt.scheduleName=subtc.scheduleName ");
-                        add = "and";
-                    }
-                    if (workflow != null) {
-                        hql.append(add).append(" subti.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
-                        hql.append("and ").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subti.content", "$.workflowName")).append(
-                                "=subt.workflowName").append(" ");
-                        hql.append(add).append(" sos_like(lower(subt.workflowName), :workflow) ");
-                        if (controllerId != null) {
-                            hql.append("and subti.controllerId=:controllerId ");
-                        }
-                        add = "and";
-                    }
+                    hql.append("left join ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2WORKFLOWS).append(" subS2W ");
+                    hql.append("on subW.name=subS2W.workflowName ");
 
                     if (selectSchedule && !advanced.getSchedule().equals(FIND_ALL)) {
                         schedule = advanced.getSchedule();
-                        hql.append(add).append(" sos_like(lower(subt.scheduleName), :schedule) ");
-                        add = "and";
-                    }
-                    if (selectCalendar && !advanced.getCalendar().equals(FIND_ALL)) {
-                        calendar = advanced.getCalendar();
-                        hql.append(add).append(" sos_like(lower(subtc.calendarName), :calendar) ");
-                        add = "and";
-                    }
-                    if (selectCalendarOfSpecificType != null) {
-                        hql.append(add).append(" subtic.type=").append(selectCalendarOfSpecificType).append(" ");
-                        hql.append("and subtic.name=subtc.calendarName ");
-                        add = "and";
-                    }
-                    hql.append(") ");
-                } else {
-                    // controllerId already used
-                    if (workflow != null) {
-                        hql.append("and sos_like(");
-                        hql.append("lower(");
-                        hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "mt.content", "$.workflowName"));
-                        hql.append("), :workflow");
-                        hql.append(") ");
-                    }
-                }
-                break;
-            case SCHEDULE:
-                if (workflow != null || selectCalendar || selectFileOrderSource) {
-                    String add = "where";
-                    hql.append("and mt.name in (");
-                    hql.append("select subt.scheduleName from ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2WORKFLOWS).append(" subt ");
-                    if (selectCalendar) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2CALENDARS).append(" subtc ");
-                    }
-                    if (selectCalendarOfSpecificType != null) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_RELEASED_CONFIGURATIONS).append(" subtic ");
-                    }
-                    if (selectFileOrderSource) {
-                        hql.append(",").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subti ");
-                    }
-                    if (selectCalendar) {
-                        hql.append(add).append(" subt.scheduleName=subtc.scheduleName ");
-                        add = "and";
-                    }
-                    if (selectFileOrderSource) {
-                        hql.append(add).append(" subti.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
-                        hql.append("and ").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subti.content", "$.workflowName")).append(
-                                "=subt.workflowName").append(" ");
-                        if (controllerId != null) {
-                            hql.append("and subti.controllerId=:controllerId ");
-                        }
-                        add = "and";
-                    }
-                    if (workflow != null) {
-                        hql.append(add).append(" sos_like(lower(subt.workflowName), :workflow) ");
-                        add = "and";
-                    }
-                    if (selectCalendar && !advanced.getCalendar().equals(FIND_ALL)) {
-                        calendar = advanced.getCalendar();
-                        hql.append(add).append(" sos_like(lower(subtc.calendarName), :calendar) ");
-                        add = "and";
-                    }
-                    if (selectCalendarOfSpecificType != null) {
-                        hql.append(add).append(" subtic.type=").append(selectCalendarOfSpecificType).append(" ");
-                        hql.append("and subtic.name=subtc.calendarName ");
-                        add = "and";
-                    }
-                    if (selectFileOrderSource && !advanced.getFileOrderSource().equals(FIND_ALL)) {
-                        fileOrderSource = advanced.getFileOrderSource();
-                        hql.append(add).append(" sos_like(lower(subti.name), :fileOrderSource) ");
-                        add = "and";
-                    }
-                    hql.append(") ");
-                }
-                break;
-            case CALENDAR:
-            case WORKINGDAYSCALENDAR:
-            case NONWORKINGDAYSCALENDAR:
-                if (workflow != null || selectSchedule || selectFileOrderSource) {
-                    hql.append("and mt.name in (");
-                    hql.append("select subtc.calendarName from ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2WORKFLOWS).append(" subt ");
-                    hql.append(",").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2CALENDARS).append(" subtc ");
-                    if (selectFileOrderSource) {
-                        hql.append(",").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subti ");
-                    }
-                    hql.append("where subt.scheduleName=subtc.scheduleName ");
-                    if (selectFileOrderSource) {
-                        hql.append("and subti.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
-                        hql.append("and ").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subti.content", "$.workflowName")).append(
-                                "=subt.workflowName").append(" ");
-                        if (controllerId != null) {
-                            hql.append("and subti.controllerId=:controllerId ");
-                        }
-                    }
-                    if (workflow != null) {
-                        hql.append("and sos_like(lower(subt.workflowName), :workflow) ");
-                    }
-                    if (selectSchedule && !advanced.getSchedule().equals(FIND_ALL)) {
-                        schedule = advanced.getSchedule();
-                        hql.append("and sos_like(lower(subt.scheduleName), :schedule) ");
-                    }
-                    if (selectFileOrderSource && !advanced.getFileOrderSource().equals(FIND_ALL)) {
-                        fileOrderSource = advanced.getFileOrderSource();
-                        hql.append("and sos_like(lower(subti.name), :fileOrderSource) ");
-                    }
-                    hql.append(") ");
-                }
-                break;
-
-            default:
-                break;
-            }
-
-            // ----------------------------------------------------
-            hql.append("and exists(");// start exists
-            hql.append("  select sw.id from ").append(DBLayer.DBITEM_SEARCH_WORKFLOWS).append(" sw ");
-            hql.append("  ,").append(DBLayer.DBITEM_SEARCH_WORKFLOWS_DEPLOYMENT_HISTORY).append(" swdh ");
-            hql.append("  where sw.id=swdh.searchWorkflowId ");
-            if (controllerId != null) {
-                hql.append(" and swdh.controllerId=:controllerId ");
-            }
-            hql.append("  and swdh.deploymentHistoryId in (");
-            hql.append("    select ic.id from ").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" ic ");
-            switch (type) {
-            case FILEORDERSOURCE:
-                if (selectSchedule || selectCalendar) {
-                    hql.append("    where ic.name in(");
-                    hql.append("         select subt.workflowName from ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2WORKFLOWS).append(" subt ");
-                    hql.append(",").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subti ");
-                    if (selectCalendar) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2CALENDARS).append(" subtc ");
-                    }
-                    if (selectCalendarOfSpecificType != null) {
-                        hql.append(",").append(DBLayer.DBITEM_INV_RELEASED_CONFIGURATIONS).append(" subtic ");
-                    }
-                    hql.append("where subti.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
-                    hql.append("and mt.name=subti.name ");
-                    hql.append("and ").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subti.content", "$.workflowName")).append(
-                            "=subt.workflowName").append(" ");
-                    if (workflow != null) {
-                        hql.append(" and sos_like(lower(subt.workflowName), :workflow) ");
-                    }
-                    if (selectCalendar) {
-                        hql.append(" and subt.scheduleName=subtc.scheduleName ");
-                        if (calendar != null) {
-                            hql.append(" and  sos_like(lower(subtc.calendarName), :calendar) ");
-                        }
-                    }
-                    if (selectCalendarOfSpecificType != null) {
-                        hql.append(" and subtic.type=").append(selectCalendarOfSpecificType).append(" ");
-                        hql.append(" and subtic.name=subtc.calendarName ");
-                    }
-                    if (controllerId != null) {
-                        hql.append(" and subti.controllerId=:controllerId ");
-                    }
-                    hql.append(") ");
-                    break;
-                } else {
-                    if (workflow != null) {
-                        hql.append(" where ic.name=").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "mt.content", "$.workflowName"));
-                        hql.append(" and sos_like(lower(ic.name), :workflow) ");
+                        hqlWhere.append("and sos_like(lower(subS2W.scheduleName), :schedule) ");
                     } else {
-                        hql.append(" where 1=1 ");
+                        hqlWhere.append("and subS2W.scheduleName is not null ");
+                    }
+
+                    if (selectCalendar) {
+                        hql.append("left join ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2CALENDARS);
+                        hql.append(" subS2C on subS2W.scheduleName=subS2C.scheduleName ");
+                        if (!advanced.getCalendar().equals(FIND_ALL)) {
+                            calendar = advanced.getCalendar();
+                            hqlWhere.append("and sos_like(lower(subS2C.calendarName), :calendar) ");
+                        } else {
+                            hqlWhere.append("and subS2C.scheduleName is not null ");
+                        }
+
+                        if (selectCalendarOfSpecificType != null) {
+                            hql.append("left join ").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subC ");
+                            hql.append("on subC.type=").append(selectCalendarOfSpecificType).append(" ");
+                            hql.append("and subC.name=subS2C.calendarName ");
+                        }
                     }
                 }
                 break;
             case SCHEDULE:
-                hql.append("    where ic.name in(");
-                hql.append("         select subt.workflowName from ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2WORKFLOWS).append(" subt ");
-                if (selectCalendar) {
-                    hql.append(",").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2CALENDARS).append(" subtc ");
-                }
-                if (selectCalendarOfSpecificType != null) {
-                    hql.append(",").append(DBLayer.DBITEM_INV_RELEASED_CONFIGURATIONS).append(" subtic ");
-                }
-                if (selectFileOrderSource) {
-                    hql.append(",").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subti ");
-                }
-                hql.append(" where mt.name=subt.scheduleName ");
-                if (selectFileOrderSource) {
-                    hql.append("and subti.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
-                    hql.append("and ").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subti.content", "$.workflowName")).append(
-                            "=subt.workflowName").append(" ");
-                    if (fileOrderSource != null) {
-                        hql.append("and sos_like(lower(subti.name), :fileOrderSource) ");
+                if (workflow != null || selectCalendar || selectFileOrderSource || needsSearchWorkflows) {
+                    hql.append("left join ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2WORKFLOWS).append(" subS2W on mt.name=subS2W.scheduleName ");
+                    if (workflow != null) {
+                        hqlWhere.append("and sos_like(lower(subS2W.workflowName), :workflow) ");
+                    } else {
+                        hqlWhere.append("and subS2W.scheduleName is not null ");
                     }
-                    if (controllerId != null) {
-                        hql.append(" and subti.controllerId=:controllerId ");
+
+                    hql.append("left join ").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subW on subW.name=subS2W.workflowName ");
+                    hql.append("and subW.type=").append(ConfigurationType.WORKFLOW.intValue()).append(" ");
+                    if (!SOSString.isEmpty(controllerId)) {
+                        searchControllerId = controllerId;
+                        hqlWhere.append("and subW.controllerId=:controllerId ");
+                    }
+                    hqlWhere.append("and subW.id is not null ");
+
+                    if (selectCalendar) {
+                        hql.append("left join ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2CALENDARS);
+                        hql.append(" subS2C on mt.name=subS2C.scheduleName ");
+                        if (!advanced.getCalendar().equals(FIND_ALL)) {
+                            calendar = advanced.getCalendar();
+                            hqlWhere.append("and sos_like(lower(subS2C.calendarName), :calendar) ");
+                        } else {
+                            hqlWhere.append("and subS2C.scheduleName is not null ");
+                        }
+
+                        if (selectCalendarOfSpecificType != null) {
+                            hql.append("left join ").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" subC ");
+                            hql.append("on subC.type=").append(selectCalendarOfSpecificType).append(" ");
+                            hql.append("and subC.name=subS2C.calendarName ");
+                        }
+                    }
+
+                    if (selectFileOrderSource) {
+                        hql.append("left join ").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subFos on ");
+                        hql.append("subFos.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
+                        hql.append("and subFos.controllerId=subW.controllerId ");
+                        hql.append("and subW.name = ");
+                        hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subFos.content", "$.workflowName")).append(" ");
+
+                        if (!advanced.getFileOrderSource().equals(FIND_ALL)) {
+                            fileOrderSource = advanced.getFileOrderSource();
+                            hqlWhere.append("and sos_like(lower(subFos.name), :fileOrderSource) ");
+                        } else {
+                            hqlWhere.append("and subFos.id is not null ");
+                        }
+
+                        if (advancedAgentName != null) {
+                            // @formatter:off
+                            agentName = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "agentName", advancedAgentName, "subFos.content", "$.agentName");
+                            // @formatter:on
+                            advanced.setAgentName(null);
+                        }
                     }
                 }
-                if (selectCalendar) {
-                    hql.append(" and subt.scheduleName=subtc.scheduleName ");
-                    if (calendar != null) {
-                        hql.append(" and  sos_like(lower(subtc.calendarName), :calendar) ");
-                    }
-                }
-                if (selectCalendarOfSpecificType != null) {
-                    hql.append(" and subtic.type=").append(selectCalendarOfSpecificType).append(" ");
-                    hql.append(" and subtic.name=subtc.calendarName ");
-                }
-                if (workflow != null) {
-                    hql.append(" and sos_like(lower(subt.workflowName), :workflow) ");
-                }
-                hql.append(") ");
                 break;
             case CALENDAR:
             case WORKINGDAYSCALENDAR:
             case NONWORKINGDAYSCALENDAR:
-                hql.append("    where ic.name in(");
-                hql.append("         select subt.workflowName from ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2WORKFLOWS).append(" subt ");
-                hql.append("         ,").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2CALENDARS).append(" subtc ");
-                if (selectFileOrderSource) {
-                    hql.append(",").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subti ");
-                }
-                if (selectCalendarOfSpecificType != null) {
-                    hql.append(",").append(DBLayer.DBITEM_INV_RELEASED_CONFIGURATIONS).append(" subtic ");
-                }
-                hql.append(" where mt.name=subtc.calendarName ");
-                hql.append(" and subt.scheduleName=subtc.scheduleName ");
-                if (selectFileOrderSource) {
-                    hql.append("and subti.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
-                    hql.append("and ").append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subti.content", "$.workflowName")).append(
-                            "=subt.workflowName").append(" ");
-                    if (fileOrderSource != null) {
-                        hql.append("and sos_like(lower(subti.name), :fileOrderSource) ");
+                if (workflow != null || selectSchedule || selectFileOrderSource || needsSearchWorkflows) {
+                    hql.append("left join ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2CALENDARS).append(" subS2C on mt.name=subS2C.calendarName ");
+                    hqlWhere.append("and subS2C.calendarName is not null ");
+
+                    hql.append("left join ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2WORKFLOWS);
+                    hql.append(" subS2W on subS2C.scheduleName=subS2W.scheduleName ");
+                    if (workflow != null) {
+                        hqlWhere.append("and sos_like(lower(subS2W.workflowName), :workflow) ");
+                    } else {
+                        // see selectScheduler
+                        // hqlWhere.append("and subS2W.scheduleName is not null ");
                     }
-                    if (controllerId != null) {
-                        hql.append(" and subti.controllerId=:controllerId ");
+
+                    hql.append("left join ").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subW on subW.name=subS2W.workflowName ");
+                    hql.append("and subW.type=").append(ConfigurationType.WORKFLOW.intValue()).append(" ");
+                    if (!SOSString.isEmpty(controllerId)) {
+                        searchControllerId = controllerId;
+                        hqlWhere.append("and subW.controllerId=:controllerId ");
+                    }
+                    hqlWhere.append("and subW.id is not null ");
+
+                    if (selectSchedule && !advanced.getSchedule().equals(FIND_ALL)) {
+                        schedule = advanced.getSchedule();
+                        hqlWhere.append("and sos_like(lower(subS2W.scheduleName), :schedule) ");
+                    } else {
+                        hqlWhere.append("and subS2W.scheduleName is not null ");
+                    }
+
+                    if (selectFileOrderSource) {
+                        hql.append("left join ").append(DBLayer.DBITEM_DEP_CONFIGURATIONS).append(" subFos on ");
+                        hql.append("subFos.type=").append(ConfigurationType.FILEORDERSOURCE.intValue()).append(" ");
+                        hql.append("and subFos.controllerId=subW.controllerId ");
+                        hql.append("and subW.name = ");
+                        hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "subFos.content", "$.workflowName")).append(" ");
+
+                        if (!advanced.getFileOrderSource().equals(FIND_ALL)) {
+                            fileOrderSource = advanced.getFileOrderSource();
+                            hqlWhere.append("and sos_like(lower(subFos.name), :fileOrderSource) ");
+                        }
+
+                        if (advancedAgentName != null) {
+                            // @formatter:off
+                            agentName = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "agentName", advancedAgentName, "subFos.content", "$.agentName");
+                            // @formatter:on
+                            advanced.setAgentName(null);
+                        }
+                        hqlWhere.append("and subFos.id is not null ");
                     }
                 }
-                if (workflow != null) {
-                    hql.append(" and sos_like(lower(subt.workflowName), :workflow) ");
-                }
-                if (schedule != null) {
-                    hql.append(" and sos_like(lower(subt.scheduleName), :schedule) ");
-                }
-                if (selectCalendarOfSpecificType != null) {
-                    hql.append(" and subtic.type=").append(selectCalendarOfSpecificType).append(" ");
-                    hql.append(" and subtic.name=subtc.calendarName ");
-                }
-                hql.append(") ");
                 break;
+
             default:
                 break;
             }
-            // -------------------------------------------------------
-            hql.append("    and ic.type=").append(ConfigurationType.WORKFLOW.intValue()).append(" ");
-            if (controllerId != null) {
-                hql.append("and ic.controllerId=:controllerId ");
+
+            if (needsSearchWorkflows) {
+                hql.append("left join ").append(DBLayer.DBITEM_SEARCH_WORKFLOWS).append(" sw ");
+                hql.append("on subW.inventoryConfigurationId=sw.inventoryConfigurationId and sw.deployed=true ");
             }
-            hql.append("  ) ");
-            if (advanced.getJobCountFrom() != null) {
-                jobCountFrom = advanced.getJobCountFrom();
-                hql.append("and sw.jobsCount >= :jobCountFrom ");
-            }
-            if (advanced.getJobCountTo() != null) {
-                jobCountTo = advanced.getJobCountTo();
-                hql.append("and sw.jobsCount <= :jobCountTo ");
-            }
-            jobCriticality = setHQLAndGetParameterValue(oracle, hql, advanced.getJobCriticality());
-            agentName = setHQLAndGetParameterValue(oracle, hql, "and", "agentName", advanced.getAgentName(), "sw.jobs", "$.agentIds");
-            if (jobNameExactMatch) {
-                jobName = setHQLAndGetParameterValueExactMatch(oracle, hql, "and", "jobName", jobNameForExactMatch, "sw.jobs", "$.names");
-            } else {
-                jobName = setHQLAndGetParameterValue(oracle, hql, "and", "jobName", advanced.getJobName(), "sw.jobs", "$.names");
-            }
-            jobResource = setHQLAndGetParameterValue(oracle, hql, "and", "jobResources", advanced.getJobResource(), "sw.jobs", "$.jobResources");
-            jobTemplate = setHQLAndGetParameterValue(oracle, hql, "and", "jobTemplate", advanced.getJobTemplate(), "sw.jobs", "$.jobTemplates");
-            jobScript = setHQLAndGetParameterValue(oracle, hql, "and", "jobScript", advanced.getJobScript(), "sw.jobsScripts", "$.scripts");
-            includeScript = setHQLAndGetParameterValue(oracle, hql, "and", "includeScript", advanced.getIncludeScript(), "sw.jobsScripts",
-                    "$.scripts");
-            noticeBoard = setHQLAndGetParameterValue(oracle, hql, "and", "noticeBoards", advanced.getNoticeBoard(), "sw.instructions",
-                    "$.noticeBoardNames");
-            lock = setHQLAndGetParameterValue(oracle, hql, "and", "lock", advanced.getLock(), "sw.instructions", "$.lockIds");
-            envName = setHQLAndGetParameterValue(oracle, hql, "and", "envName", advanced.getEnvName(), "sw.args", "$.jobEnvNames");
-            envValue = setHQLAndGetParameterValue(oracle, hql, "and", "envValue", advanced.getEnvValue(), "sw.args", "$.jobEnvValues");
-            argumentName = setHQLAndGetArgNames(oracle, hql, advanced.getArgumentName());
-            argumentValue = setHQLAndGetArgValues(oracle, hql, advanced.getArgumentValue());
-            hql.append(")");// end exists
+
             break;
         case JOBRESOURCE:
         case NOTICEBOARD:
         case LOCK:
+            if (!SOSString.isEmpty(controllerId)) {
+                searchControllerId = controllerId;
+                hqlWhere.append("and mt.controllerId=:controllerId ");
+            }
         case REPORT:
         default:
+            // TODO
+            needsSearchWorkflows = false;
             break;
         }
 
+        if (needsSearchWorkflows) {
+            // @formatter:off
+            if (advanced.getJobCountFrom() != null) {
+                jobCountFrom = advanced.getJobCountFrom();
+                hqlWhere.append("and sw.jobsCount >= :jobCountFrom ");
+            }
+            if (advanced.getJobCountTo() != null) {
+                jobCountTo = advanced.getJobCountTo();
+                hqlWhere.append("and sw.jobsCount <= :jobCountTo ");
+            }
+            
+            jobCriticality = setHQLAndGetParameterValue(oracle, hqlWhere, advanced.getJobCriticality());
+            if (agentName == null) {
+                agentName = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "agentName", advanced.getAgentName(), "sw.jobs", "$.agentIds");
+            }
+            if (jobNameExactMatch) {
+                jobName = setHQLAndGetParameterValueExactMatch(oracle, hqlWhere, "and", "jobName", jobNameForExactMatch, "sw.jobs", "$.names");
+            } else {
+                jobName = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "jobName", advanced.getJobName(), "sw.jobs", "$.names");
+            }
+            jobResource = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "jobResources", advanced.getJobResource(), "sw.jobs", "$.jobResources");
+            jobScript = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "jobScript", advanced.getJobScript(), "sw.jobsScripts", "$.scripts");
+            includeScript = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "includeScript", advanced.getIncludeScript(), "sw.jobsScripts", "$.scripts");
+            jobTemplate = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "jobTemplate", advanced.getJobTemplate(), "sw.jobs", "$.jobTemplates");
+            noticeBoard = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "noticeBoards", advanced.getNoticeBoard(), "sw.instructions", "$.noticeBoardNames");
+            lock = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "lock", advanced.getLock(), "sw.instructions", "$.lockIds");
+            envName = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "envName", advanced.getEnvName(), "sw.args", "$.jobEnvNames");
+            envValue = setHQLAndGetParameterValue(oracle, hqlWhere, "and", "envValue", advanced.getEnvValue(), "sw.args", "$.jobEnvValues");
+            argumentName = setHQLAndGetArgNames(oracle, hqlWhere, advanced.getArgumentName());
+            argumentValue = setHQLAndGetArgValues(oracle, hqlWhere, advanced.getArgumentValue());
+            // @formatter:on
+        }
+
+        hql.append(hqlWhere);
         if (searchInTags) {
             if (isReleasable) {
                 hql.append(" group by mt.cid,mt.path,mt.type,mt.folder,mt.name,mt.title ");
@@ -1552,8 +1333,8 @@ public class InventorySearchDBLayer extends DBLayer {
         if (searchInFolders) {
             foldersQueryParameters(query, folders);
         }
-        if (controllerId != null) {
-            query.setParameter("controllerId", controllerId);
+        if (searchControllerId != null) {
+            query.setParameter("controllerId", searchControllerId);
         }
         if (searchInTags) {
             if (tags.size() == 1) {
@@ -1628,7 +1409,7 @@ public class InventorySearchDBLayer extends DBLayer {
         if (argumentValue != null) {
             query.setParameter("argumentValue", argumentValue.getParamValueForLike());
         }
-        if (oracle == null && isWorkflowType && jobNameExactMatch && !SOSString.isEmpty(jobNameForExactMatch)) {
+        if (oracle == null && jobNameExactMatch && !SOSString.isEmpty(jobNameForExactMatch)) {
             return checkJobNameExactMatch(getSession().getResultList(query), true, jobNameForExactMatch);
         } else {
             return getSession().getResultList(query);
@@ -1700,8 +1481,15 @@ public class InventorySearchDBLayer extends DBLayer {
                     result.value = SOSHibernateJsonExists.getOracleRegExLikeSearch("$.criticalities", result.value);
                     result.usePercentsForLike = false;
                 }
-                hql.append(SOSHibernateJsonExists.getFunction("sw.jobs", "$.criticalities", JsonPathType.ARRAY, JsonOperator.LIKE, ":jobCriticality",
-                        JsonCaseSensitivity.INSENSITIVE));
+                // @formatter:off
+                hql.append(SOSHibernateJsonExists.getFunction(
+                                "sw.jobs",
+                                "$.criticalities",
+                                JsonPathType.ARRAY,
+                                JsonOperator.LIKE,
+                                ":jobCriticality",
+                                JsonCaseSensitivity.INSENSITIVE));
+                // @formatter:on
                 if (isNormalCriticality) {
                     hql.append(")");
                 }
@@ -1763,15 +1551,27 @@ public class InventorySearchDBLayer extends DBLayer {
                 if (findAll) {
                     hql.append(SOSHibernateJsonExists.getFunction(columnName, jsonAttribute, JsonPathType.ARRAY)).append(" ");
                 } else {
+                    // @formatter:off
                     if (oracle.jsonFallbackToRegex) {
                         result.value = SOSHibernateJsonExists.getOracleRegExExactSearch(jsonAttribute, paramValue);
                         result.usePercentsForLike = false;
-                        hql.append(SOSHibernateJsonExists.getFunction(columnName, jsonAttribute, JsonPathType.ARRAY, JsonOperator.EQUALS, ":"
-                                + paramName, JsonCaseSensitivity.SENSITIVE));
+                        hql.append(SOSHibernateJsonExists.getFunction(
+                                        columnName,
+                                        jsonAttribute,
+                                        JsonPathType.ARRAY,
+                                        JsonOperator.EQUALS,
+                                        ":" + paramName,
+                                        JsonCaseSensitivity.SENSITIVE));
                     } else {
-                        hql.append(SOSHibernateJsonExists.getFunction(columnName, jsonAttribute, JsonPathType.ARRAY, JsonOperator.EQUALS, ":"
-                                + paramName, JsonCaseSensitivity.SENSITIVE));
+                        hql.append(SOSHibernateJsonExists.getFunction(
+                                        columnName,
+                                        jsonAttribute,
+                                        JsonPathType.ARRAY,
+                                        JsonOperator.EQUALS,
+                                        ":" + paramName,
+                                        JsonCaseSensitivity.SENSITIVE));
                     }
+                    // @formatter:on
                 }
             }
         }
@@ -1813,8 +1613,15 @@ public class InventorySearchDBLayer extends DBLayer {
                         result.value = SOSHibernateJsonExists.getOracleRegExLikeSearch(jsonAttribute, result.value);
                         result.usePercentsForLike = false;
                     }
-                    hql.append(SOSHibernateJsonExists.getFunction(columnName, jsonAttribute, JsonPathType.ARRAY, JsonOperator.LIKE, ":" + paramName,
-                            JsonCaseSensitivity.INSENSITIVE));
+                    // @formatter:off
+                    hql.append(SOSHibernateJsonExists.getFunction(
+                                    columnName,
+                                    jsonAttribute,
+                                    JsonPathType.ARRAY,
+                                    JsonOperator.LIKE,
+                                    ":" + paramName,
+                                    JsonCaseSensitivity.INSENSITIVE));
+                    // @formatter:on
                 }
             }
         }
@@ -1863,6 +1670,14 @@ public class InventorySearchDBLayer extends DBLayer {
             return new WorkflowSearchOracle(session.getFactory().getDatabaseMetaData().getOracle().getJson().fallbackToRegex());
         }
         return null;
+    }
+
+    private boolean needsSearchWorkflows(RequestSearchAdvancedItem advanced) {
+        return advanced.getWorkflow() != null || advanced.getAgentName() != null || advanced.getJobCountFrom() != null || advanced
+            .getJobCountTo() != null || advanced.getJobCriticality() != null || advanced.getJobName() != null || advanced.getJobResource() != null
+                || advanced.getJobScript() != null || advanced.getIncludeScript() != null || advanced.getJobTemplate() != null || advanced
+                    .getNoticeBoard() != null || advanced.getLock() != null || advanced.getEnvName() != null || advanced.getEnvValue() != null
+                || advanced.getArgumentName() != null || advanced.getArgumentValue() != null;
     }
 
     private class WorkflowSearchOracle {
