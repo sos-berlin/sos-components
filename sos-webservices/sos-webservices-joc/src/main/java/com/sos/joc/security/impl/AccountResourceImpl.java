@@ -598,9 +598,13 @@ public class AccountResourceImpl extends JOCResourceImpl implements IAccountReso
 
             JsonValidator.validate(body, Account.class);
             account = Globals.objectMapper.readValue(body, AccountChangePassword.class);
-
-            // TODO why permissions == true? better adminstration:accouts:manage or not?
-            JOCDefaultResponse jocDefaultResponse = initPermissions("", true);
+            
+            JOCDefaultResponse jocDefaultResponse = null;
+            if(this.getAccountName().equals(account.getAccountName())) {
+                jocDefaultResponse = initPermissions("", true);
+            } else {
+                jocDefaultResponse = initPermissions("", getBasicJocPermissions().getAdministration().getAccounts().getManage());
+            }
             if (jocDefaultResponse != null) {
                 return jocDefaultResponse;
             }
@@ -719,7 +723,7 @@ public class AccountResourceImpl extends JOCResourceImpl implements IAccountReso
             JsonValidator.validate(body, AccountsFilter.class);
             accountsFilter = Globals.objectMapper.readValue(body, AccountNamesFilter.class);
 
-            JOCDefaultResponse jocDefaultResponse = initPermissions("", true);
+            JOCDefaultResponse jocDefaultResponse = initPermissions("", getBasicJocPermissions().getAdministration().getAccounts().getManage());
             if (jocDefaultResponse != null) {
                 return jocDefaultResponse;
             }
