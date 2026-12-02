@@ -622,8 +622,13 @@ public class AccountResourceImpl extends JOCResourceImpl implements IAccountReso
 
             JsonValidator.validate(body, Account.class);
             account = Globals.objectMapper.readValue(body, AccountChangePassword.class);
-
-            JOCDefaultResponse jocDefaultResponse = initPermissions("", true);
+            
+            JOCDefaultResponse jocDefaultResponse = null;
+            if(this.getAccount().equals(account.getAccountName())) {
+                jocDefaultResponse = initPermissions("", true);
+            } else {
+                jocDefaultResponse = initPermissions("", getJocPermissions(accessToken).getAdministration().getAccounts().getManage());
+            }
             if (jocDefaultResponse != null) {
                 return jocDefaultResponse;
             }
@@ -750,7 +755,7 @@ public class AccountResourceImpl extends JOCResourceImpl implements IAccountReso
             JsonValidator.validate(body, AccountsFilter.class);
             accountsFilter = Globals.objectMapper.readValue(body, AccountNamesFilter.class);
 
-            JOCDefaultResponse jocDefaultResponse = initPermissions("", true);
+            JOCDefaultResponse jocDefaultResponse = initPermissions("", getJocPermissions(accessToken).getAdministration().getAccounts().getManage());
             if (jocDefaultResponse != null) {
                 return jocDefaultResponse;
             }
