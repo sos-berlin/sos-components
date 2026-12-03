@@ -16,6 +16,8 @@ import org.glassfish.grizzly.servlet.WebappContext;
 import org.glassfish.jersey.grizzly2.httpserver.GrizzlyHttpServerFactory;
 import org.glassfish.jersey.server.ServerProperties;
 
+import com.sos.joc.servlet.HostOriginFilter;
+
  
 public class Main {
     // Base URI the Grizzly HTTP server will listen on
@@ -54,6 +56,7 @@ public class Main {
         jocApi.setInitParameters(initParams);
         jocApi.addMapping("/rest/*");
         jocApi.setLoadOnStartup(0);
+        context.addFilter("HeaderFilter", HostOriginFilter.class).addMappingForUrlPatterns(null, "/*");
         
 //        ServletRegistration metrics = context.addServlet("Metrics Service", ProxyMetricsServlet.class);
 //        metrics.addMapping("/metrics");
