@@ -42,7 +42,7 @@ public class HostOriginFilter implements Filter {
                         // check forwarded only if policy_proxy_allowlist is available
                         if(ppa != null && !ppa.isEmpty()) {
                             // proxy checks first
-                            List<String> proxyAllowList = Arrays.asList(ppa.split(","));
+                            List<String> proxyAllowList = Arrays.asList(ppa.split(",")).stream().map(String::trim).toList();
                             Optional<String> forwardedHeader = Optional.ofNullable(req.getHeader("Forwarded")).filter(s -> !s.isBlank());
                             Optional<String> forwardedHost = forwardedHeader.flatMap(this::extractForwardedHostname).map(s -> s.replace('_', '-')).map(URI::create)
                                     .map(this::resolveHostname);
