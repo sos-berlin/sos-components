@@ -594,7 +594,9 @@ public class AccountResourceImpl extends JOCResourceImpl implements IAccountReso
             account = Globals.objectMapper.readValue(body, AccountChangePassword.class);
             
             JOCDefaultResponse jocDefaultResponse = null;
-            if(this.getAccountName().equals(account.getAccountName())) {
+            if(this.getAccountName().equals(account.getAccountName()) 
+                    && this.getCurrentAccount().getIdentityService().getIdentityServiceName()
+                        .equals(account.getIdentityServiceName())) {
                 jocDefaultResponse = initPermissions(true);
             } else {
                 jocDefaultResponse = initPermissions(getBasicJocPermissions().getAdministration().getAccounts().getManage());
