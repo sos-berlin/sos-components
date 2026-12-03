@@ -256,7 +256,7 @@ public class ExecuteRollOut {
                 String location = "L=" + "Default"; // cannot be automatically determined
                 String state = "ST=" + "Default"; // cannot be automatically determined
                 String country = "C=" + System.getProperty("user.country");// automatically determined
-                subjectDN = Arrays.asList(hostname, organizationUnit, organization, location, state, country).stream().collect(Collectors.joining(", "));
+                subjectDN = Arrays.asList(container, organizationUnit, organization, location, state, country).stream().collect(Collectors.joining(", "));
             }
             if(san == null || san.isEmpty()) {
                 if(hostname.contains(".")) {
@@ -714,7 +714,6 @@ public class ExecuteRollOut {
         CreateCSRFilter filter = new CreateCSRFilter();
         filter.setDn(dn);
         filter.setHostname(hostname);
-        filter.setHostname("sp");
         filter.setSan(san);
         filter.setDnOnly(dnOnly);
         return mapper.writeValueAsString(filter);
