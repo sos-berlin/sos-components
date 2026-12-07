@@ -17,8 +17,8 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonPropertyOrder({
-    "replaceWhat",
-    "replaceWith"
+    "search",
+    "replace"
 })
 public class Rename {
 
@@ -29,16 +29,17 @@ public class Rename {
      * (Required)
      * 
      */
-    @JsonProperty("replaceWhat")
-    private String replaceWhat;
+    @JsonProperty("search")
+    private String search;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
      * <p>
      * 
+     * (Required)
      * 
      */
-    @JsonProperty("replaceWith")
-    private String replaceWith;
+    @JsonProperty("replace")
+    private String replace;
 
     /**
      * No args constructor for use in serialization
@@ -49,13 +50,13 @@ public class Rename {
 
     /**
      * 
-     * @param replaceWhat
-     * @param replaceWith
+     * @param search
+     * @param replace
      */
-    public Rename(String replaceWhat, String replaceWith) {
+    public Rename(String search, String replace) {
         super();
-        this.replaceWhat = replaceWhat;
-        this.replaceWith = replaceWith;
+        this.search = search;
+        this.replace = replace;
     }
 
     /**
@@ -65,9 +66,9 @@ public class Rename {
      * (Required)
      * 
      */
-    @JsonProperty("replaceWhat")
-    public String getReplaceWhat() {
-        return replaceWhat;
+    @JsonProperty("search")
+    public String getSearch() {
+        return search;
     }
 
     /**
@@ -77,41 +78,43 @@ public class Rename {
      * (Required)
      * 
      */
-    @JsonProperty("replaceWhat")
-    public void setReplaceWhat(String replaceWhat) {
-        this.replaceWhat = replaceWhat;
+    @JsonProperty("search")
+    public void setSearch(String search) {
+        this.search = search;
     }
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
      * <p>
      * 
+     * (Required)
      * 
      */
-    @JsonProperty("replaceWith")
-    public String getReplaceWith() {
-        return replaceWith;
+    @JsonProperty("replace")
+    public String getReplace() {
+        return replace;
     }
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
      * <p>
      * 
+     * (Required)
      * 
      */
-    @JsonProperty("replaceWith")
-    public void setReplaceWith(String replaceWith) {
-        this.replaceWith = replaceWith;
+    @JsonProperty("replace")
+    public void setReplace(String replace) {
+        this.replace = replace;
     }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this).append("replaceWhat", replaceWhat).append("replaceWith", replaceWith).toString();
+        return new ToStringBuilder(this).append("search", search).append("replace", replace).toString();
     }
 
     @Override
     public int hashCode() {
-        return new HashCodeBuilder().append(replaceWhat).append(replaceWith).toHashCode();
+        return new HashCodeBuilder().append(replace).append(search).toHashCode();
     }
 
     @Override
@@ -123,7 +126,7 @@ public class Rename {
             return false;
         }
         Rename rhs = ((Rename) other);
-        return new EqualsBuilder().append(replaceWhat, rhs.replaceWhat).append(replaceWith, rhs.replaceWith).isEquals();
+        return new EqualsBuilder().append(replace, rhs.replace).append(search, rhs.search).isEquals();
     }
 
 }
