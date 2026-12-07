@@ -10,7 +10,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonPropertyOrder({
-    "compressedFileExtension"
+    "extension"
 })
 public class CompressFiles {
 
@@ -20,8 +20,8 @@ public class CompressFiles {
      * 
      * 
      */
-    @JsonProperty("compressedFileExtension")
-    private String compressedFileExtension;
+    @JsonProperty("extension")
+    private String extension;
 
     /**
      * No args constructor for use in serialization
@@ -32,11 +32,11 @@ public class CompressFiles {
 
     /**
      * 
-     * @param compressedFileExtension
+     * @param extension
      */
-    public CompressFiles(String compressedFileExtension) {
+    public CompressFiles(String extension) {
         super();
-        this.compressedFileExtension = compressedFileExtension;
+        this.extension = extension;
     }
 
     /**
@@ -45,9 +45,9 @@ public class CompressFiles {
      * 
      * 
      */
-    @JsonProperty("compressedFileExtension")
-    public String getCompressedFileExtension() {
-        return compressedFileExtension;
+    @JsonProperty("extension")
+    public String getExtension() {
+        return extension;
     }
 
     /**
@@ -56,19 +56,19 @@ public class CompressFiles {
      * 
      * 
      */
-    @JsonProperty("compressedFileExtension")
-    public void setCompressedFileExtension(String compressedFileExtension) {
-        this.compressedFileExtension = compressedFileExtension;
+    @JsonProperty("extension")
+    public void setExtension(String extension) {
+        this.extension = extension;
     }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this).append("compressedFileExtension", compressedFileExtension).toString();
+        return new ToStringBuilder(this).append("extension", extension).toString();
     }
 
     @Override
     public int hashCode() {
-        return new HashCodeBuilder().append(compressedFileExtension).toHashCode();
+        return new HashCodeBuilder().append(extension).toHashCode();
     }
 
     @Override
@@ -80,7 +80,7 @@ public class CompressFiles {
             return false;
         }
         CompressFiles rhs = ((CompressFiles) other);
-        return new EqualsBuilder().append(compressedFileExtension, rhs.compressedFileExtension).isEquals();
+        return new EqualsBuilder().append(extension, rhs.extension).isEquals();
     }
 
 }

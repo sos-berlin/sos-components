@@ -17,8 +17,8 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonPropertyOrder({
-    "resultSetFile",
-    "checkResultSetCount"
+    "file",
+    "countCheck"
 })
 public class ResultSet {
 
@@ -28,10 +28,10 @@ public class ResultSet {
      * 
      * 
      */
-    @JsonProperty("resultSetFile")
-    private String resultSetFile;
-    @JsonProperty("checkResultSetCount")
-    private CheckResultSetCount checkResultSetCount;
+    @JsonProperty("file")
+    private String file;
+    @JsonProperty("countCheck")
+    private CheckResultSetCount countCheck;
 
     /**
      * No args constructor for use in serialization
@@ -42,13 +42,13 @@ public class ResultSet {
 
     /**
      * 
-     * @param resultSetFile
-     * @param checkResultSetCount
+     * @param file
+     * @param countCheck
      */
-    public ResultSet(String resultSetFile, CheckResultSetCount checkResultSetCount) {
+    public ResultSet(String file, CheckResultSetCount countCheck) {
         super();
-        this.resultSetFile = resultSetFile;
-        this.checkResultSetCount = checkResultSetCount;
+        this.file = file;
+        this.countCheck = countCheck;
     }
 
     /**
@@ -57,9 +57,9 @@ public class ResultSet {
      * 
      * 
      */
-    @JsonProperty("resultSetFile")
-    public String getResultSetFile() {
-        return resultSetFile;
+    @JsonProperty("file")
+    public String getFile() {
+        return file;
     }
 
     /**
@@ -68,29 +68,29 @@ public class ResultSet {
      * 
      * 
      */
-    @JsonProperty("resultSetFile")
-    public void setResultSetFile(String resultSetFile) {
-        this.resultSetFile = resultSetFile;
+    @JsonProperty("file")
+    public void setFile(String file) {
+        this.file = file;
     }
 
-    @JsonProperty("checkResultSetCount")
-    public CheckResultSetCount getCheckResultSetCount() {
-        return checkResultSetCount;
+    @JsonProperty("countCheck")
+    public CheckResultSetCount getCountCheck() {
+        return countCheck;
     }
 
-    @JsonProperty("checkResultSetCount")
-    public void setCheckResultSetCount(CheckResultSetCount checkResultSetCount) {
-        this.checkResultSetCount = checkResultSetCount;
+    @JsonProperty("countCheck")
+    public void setCountCheck(CheckResultSetCount countCheck) {
+        this.countCheck = countCheck;
     }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this).append("resultSetFile", resultSetFile).append("checkResultSetCount", checkResultSetCount).toString();
+        return new ToStringBuilder(this).append("file", file).append("countCheck", countCheck).toString();
     }
 
     @Override
     public int hashCode() {
-        return new HashCodeBuilder().append(resultSetFile).append(checkResultSetCount).toHashCode();
+        return new HashCodeBuilder().append(countCheck).append(file).toHashCode();
     }
 
     @Override
@@ -102,7 +102,7 @@ public class ResultSet {
             return false;
         }
         ResultSet rhs = ((ResultSet) other);
-        return new EqualsBuilder().append(resultSetFile, rhs.resultSetFile).append(checkResultSetCount, rhs.checkResultSetCount).isEquals();
+        return new EqualsBuilder().append(countCheck, rhs.countCheck).append(file, rhs.file).isEquals();
     }
 
 }

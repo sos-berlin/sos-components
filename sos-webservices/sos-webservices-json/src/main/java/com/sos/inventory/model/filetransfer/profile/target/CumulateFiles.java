@@ -10,9 +10,9 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonPropertyOrder({
-    "cumulativeFileDelete",
-    "cumulativeFilename",
-    "cumulativeFileSeparator"
+    "delete",
+    "filename",
+    "separator"
 })
 public class CumulateFiles {
 
@@ -22,8 +22,8 @@ public class CumulateFiles {
      * 
      * 
      */
-    @JsonProperty("cumulativeFileDelete")
-    private String cumulativeFileDelete;
+    @JsonProperty("delete")
+    private String delete;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
      * <p>
@@ -31,8 +31,8 @@ public class CumulateFiles {
      * (Required)
      * 
      */
-    @JsonProperty("cumulativeFilename")
-    private String cumulativeFilename;
+    @JsonProperty("filename")
+    private String filename;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
      * <p>
@@ -40,8 +40,8 @@ public class CumulateFiles {
      * (Required)
      * 
      */
-    @JsonProperty("cumulativeFileSeparator")
-    private String cumulativeFileSeparator;
+    @JsonProperty("separator")
+    private String separator;
 
     /**
      * No args constructor for use in serialization
@@ -52,15 +52,15 @@ public class CumulateFiles {
 
     /**
      * 
-     * @param cumulativeFilename
-     * @param cumulativeFileSeparator
-     * @param cumulativeFileDelete
+     * @param filename
+     * @param delete
+     * @param separator
      */
-    public CumulateFiles(String cumulativeFileDelete, String cumulativeFilename, String cumulativeFileSeparator) {
+    public CumulateFiles(String delete, String filename, String separator) {
         super();
-        this.cumulativeFileDelete = cumulativeFileDelete;
-        this.cumulativeFilename = cumulativeFilename;
-        this.cumulativeFileSeparator = cumulativeFileSeparator;
+        this.delete = delete;
+        this.filename = filename;
+        this.separator = separator;
     }
 
     /**
@@ -69,9 +69,9 @@ public class CumulateFiles {
      * 
      * 
      */
-    @JsonProperty("cumulativeFileDelete")
-    public String getCumulativeFileDelete() {
-        return cumulativeFileDelete;
+    @JsonProperty("delete")
+    public String getDelete() {
+        return delete;
     }
 
     /**
@@ -80,9 +80,9 @@ public class CumulateFiles {
      * 
      * 
      */
-    @JsonProperty("cumulativeFileDelete")
-    public void setCumulativeFileDelete(String cumulativeFileDelete) {
-        this.cumulativeFileDelete = cumulativeFileDelete;
+    @JsonProperty("delete")
+    public void setDelete(String delete) {
+        this.delete = delete;
     }
 
     /**
@@ -92,9 +92,9 @@ public class CumulateFiles {
      * (Required)
      * 
      */
-    @JsonProperty("cumulativeFilename")
-    public String getCumulativeFilename() {
-        return cumulativeFilename;
+    @JsonProperty("filename")
+    public String getFilename() {
+        return filename;
     }
 
     /**
@@ -104,9 +104,9 @@ public class CumulateFiles {
      * (Required)
      * 
      */
-    @JsonProperty("cumulativeFilename")
-    public void setCumulativeFilename(String cumulativeFilename) {
-        this.cumulativeFilename = cumulativeFilename;
+    @JsonProperty("filename")
+    public void setFilename(String filename) {
+        this.filename = filename;
     }
 
     /**
@@ -116,9 +116,9 @@ public class CumulateFiles {
      * (Required)
      * 
      */
-    @JsonProperty("cumulativeFileSeparator")
-    public String getCumulativeFileSeparator() {
-        return cumulativeFileSeparator;
+    @JsonProperty("separator")
+    public String getSeparator() {
+        return separator;
     }
 
     /**
@@ -128,19 +128,19 @@ public class CumulateFiles {
      * (Required)
      * 
      */
-    @JsonProperty("cumulativeFileSeparator")
-    public void setCumulativeFileSeparator(String cumulativeFileSeparator) {
-        this.cumulativeFileSeparator = cumulativeFileSeparator;
+    @JsonProperty("separator")
+    public void setSeparator(String separator) {
+        this.separator = separator;
     }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this).append("cumulativeFileDelete", cumulativeFileDelete).append("cumulativeFilename", cumulativeFilename).append("cumulativeFileSeparator", cumulativeFileSeparator).toString();
+        return new ToStringBuilder(this).append("delete", delete).append("filename", filename).append("separator", separator).toString();
     }
 
     @Override
     public int hashCode() {
-        return new HashCodeBuilder().append(cumulativeFilename).append(cumulativeFileSeparator).append(cumulativeFileDelete).toHashCode();
+        return new HashCodeBuilder().append(filename).append(delete).append(separator).toHashCode();
     }
 
     @Override
@@ -152,7 +152,7 @@ public class CumulateFiles {
             return false;
         }
         CumulateFiles rhs = ((CumulateFiles) other);
-        return new EqualsBuilder().append(cumulativeFilename, rhs.cumulativeFilename).append(cumulativeFileSeparator, rhs.cumulativeFileSeparator).append(cumulativeFileDelete, rhs.cumulativeFileDelete).isEquals();
+        return new EqualsBuilder().append(filename, rhs.filename).append(delete, rhs.delete).append(separator, rhs.separator).isEquals();
     }
 
 }

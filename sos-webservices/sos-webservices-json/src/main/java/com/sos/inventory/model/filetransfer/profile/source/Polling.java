@@ -17,13 +17,13 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonPropertyOrder({
-    "pollInterval",
-    "pollTimeout",
+    "interval",
+    "timeout",
     "minFiles",
     "waitForSourceFolder",
-    "pollingServer",
-    "pollingServerDuration",
-    "pollForever"
+    "server",
+    "serverDuration",
+    "forever"
 })
 public class Polling {
 
@@ -33,16 +33,16 @@ public class Polling {
      * 
      * 
      */
-    @JsonProperty("pollInterval")
-    private String pollInterval;
+    @JsonProperty("interval")
+    private String interval;
     /**
      * Duration expressed in minutes/hours. Or a single variable reference such as ${VAR}.
      * <p>
      * 
      * 
      */
-    @JsonProperty("pollTimeout")
-    private String pollTimeout;
+    @JsonProperty("timeout")
+    private String timeout;
     /**
      * A non-negative integer (digits only). Or a single variable reference such as ${VAR}.
      * <p>
@@ -65,24 +65,24 @@ public class Polling {
      * 
      * 
      */
-    @JsonProperty("pollingServer")
-    private String pollingServer;
+    @JsonProperty("server")
+    private String server;
     /**
      * Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.
      * <p>
      * 
      * 
      */
-    @JsonProperty("pollingServerDuration")
-    private String pollingServerDuration;
+    @JsonProperty("serverDuration")
+    private String serverDuration;
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
      * <p>
      * 
      * 
      */
-    @JsonProperty("pollForever")
-    private String pollForever;
+    @JsonProperty("forever")
+    private String forever;
 
     /**
      * No args constructor for use in serialization
@@ -93,23 +93,23 @@ public class Polling {
 
     /**
      * 
-     * @param pollForever
-     * @param pollInterval
+     * @param server
      * @param waitForSourceFolder
-     * @param pollTimeout
+     * @param interval
      * @param minFiles
-     * @param pollingServer
-     * @param pollingServerDuration
+     * @param forever
+     * @param serverDuration
+     * @param timeout
      */
-    public Polling(String pollInterval, String pollTimeout, String minFiles, String waitForSourceFolder, String pollingServer, String pollingServerDuration, String pollForever) {
+    public Polling(String interval, String timeout, String minFiles, String waitForSourceFolder, String server, String serverDuration, String forever) {
         super();
-        this.pollInterval = pollInterval;
-        this.pollTimeout = pollTimeout;
+        this.interval = interval;
+        this.timeout = timeout;
         this.minFiles = minFiles;
         this.waitForSourceFolder = waitForSourceFolder;
-        this.pollingServer = pollingServer;
-        this.pollingServerDuration = pollingServerDuration;
-        this.pollForever = pollForever;
+        this.server = server;
+        this.serverDuration = serverDuration;
+        this.forever = forever;
     }
 
     /**
@@ -118,9 +118,9 @@ public class Polling {
      * 
      * 
      */
-    @JsonProperty("pollInterval")
-    public String getPollInterval() {
-        return pollInterval;
+    @JsonProperty("interval")
+    public String getInterval() {
+        return interval;
     }
 
     /**
@@ -129,9 +129,9 @@ public class Polling {
      * 
      * 
      */
-    @JsonProperty("pollInterval")
-    public void setPollInterval(String pollInterval) {
-        this.pollInterval = pollInterval;
+    @JsonProperty("interval")
+    public void setInterval(String interval) {
+        this.interval = interval;
     }
 
     /**
@@ -140,9 +140,9 @@ public class Polling {
      * 
      * 
      */
-    @JsonProperty("pollTimeout")
-    public String getPollTimeout() {
-        return pollTimeout;
+    @JsonProperty("timeout")
+    public String getTimeout() {
+        return timeout;
     }
 
     /**
@@ -151,9 +151,9 @@ public class Polling {
      * 
      * 
      */
-    @JsonProperty("pollTimeout")
-    public void setPollTimeout(String pollTimeout) {
-        this.pollTimeout = pollTimeout;
+    @JsonProperty("timeout")
+    public void setTimeout(String timeout) {
+        this.timeout = timeout;
     }
 
     /**
@@ -206,9 +206,9 @@ public class Polling {
      * 
      * 
      */
-    @JsonProperty("pollingServer")
-    public String getPollingServer() {
-        return pollingServer;
+    @JsonProperty("server")
+    public String getServer() {
+        return server;
     }
 
     /**
@@ -217,9 +217,9 @@ public class Polling {
      * 
      * 
      */
-    @JsonProperty("pollingServer")
-    public void setPollingServer(String pollingServer) {
-        this.pollingServer = pollingServer;
+    @JsonProperty("server")
+    public void setServer(String server) {
+        this.server = server;
     }
 
     /**
@@ -228,9 +228,9 @@ public class Polling {
      * 
      * 
      */
-    @JsonProperty("pollingServerDuration")
-    public String getPollingServerDuration() {
-        return pollingServerDuration;
+    @JsonProperty("serverDuration")
+    public String getServerDuration() {
+        return serverDuration;
     }
 
     /**
@@ -239,9 +239,9 @@ public class Polling {
      * 
      * 
      */
-    @JsonProperty("pollingServerDuration")
-    public void setPollingServerDuration(String pollingServerDuration) {
-        this.pollingServerDuration = pollingServerDuration;
+    @JsonProperty("serverDuration")
+    public void setServerDuration(String serverDuration) {
+        this.serverDuration = serverDuration;
     }
 
     /**
@@ -250,9 +250,9 @@ public class Polling {
      * 
      * 
      */
-    @JsonProperty("pollForever")
-    public String getPollForever() {
-        return pollForever;
+    @JsonProperty("forever")
+    public String getForever() {
+        return forever;
     }
 
     /**
@@ -261,19 +261,19 @@ public class Polling {
      * 
      * 
      */
-    @JsonProperty("pollForever")
-    public void setPollForever(String pollForever) {
-        this.pollForever = pollForever;
+    @JsonProperty("forever")
+    public void setForever(String forever) {
+        this.forever = forever;
     }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this).append("pollInterval", pollInterval).append("pollTimeout", pollTimeout).append("minFiles", minFiles).append("waitForSourceFolder", waitForSourceFolder).append("pollingServer", pollingServer).append("pollingServerDuration", pollingServerDuration).append("pollForever", pollForever).toString();
+        return new ToStringBuilder(this).append("interval", interval).append("timeout", timeout).append("minFiles", minFiles).append("waitForSourceFolder", waitForSourceFolder).append("server", server).append("serverDuration", serverDuration).append("forever", forever).toString();
     }
 
     @Override
     public int hashCode() {
-        return new HashCodeBuilder().append(pollForever).append(pollInterval).append(waitForSourceFolder).append(pollTimeout).append(minFiles).append(pollingServer).append(pollingServerDuration).toHashCode();
+        return new HashCodeBuilder().append(server).append(waitForSourceFolder).append(interval).append(minFiles).append(forever).append(serverDuration).append(timeout).toHashCode();
     }
 
     @Override
@@ -285,7 +285,7 @@ public class Polling {
             return false;
         }
         Polling rhs = ((Polling) other);
-        return new EqualsBuilder().append(pollForever, rhs.pollForever).append(pollInterval, rhs.pollInterval).append(waitForSourceFolder, rhs.waitForSourceFolder).append(pollTimeout, rhs.pollTimeout).append(minFiles, rhs.minFiles).append(pollingServer, rhs.pollingServer).append(pollingServerDuration, rhs.pollingServerDuration).isEquals();
+        return new EqualsBuilder().append(server, rhs.server).append(waitForSourceFolder, rhs.waitForSourceFolder).append(interval, rhs.interval).append(minFiles, rhs.minFiles).append(forever, rhs.forever).append(serverDuration, rhs.serverDuration).append(timeout, rhs.timeout).isEquals();
     }
 
 }

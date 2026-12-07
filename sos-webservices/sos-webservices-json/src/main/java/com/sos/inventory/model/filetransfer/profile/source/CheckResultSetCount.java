@@ -10,8 +10,8 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonPropertyOrder({
-    "expectedResultSetCount",
-    "raiseErrorIfResultSetIs"
+    "expectedCount",
+    "raiseErrorIf"
 })
 public class CheckResultSetCount {
 
@@ -22,8 +22,8 @@ public class CheckResultSetCount {
      * (Required)
      * 
      */
-    @JsonProperty("expectedResultSetCount")
-    private String expectedResultSetCount;
+    @JsonProperty("expectedCount")
+    private String expectedCount;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
      * <p>
@@ -31,8 +31,8 @@ public class CheckResultSetCount {
      * (Required)
      * 
      */
-    @JsonProperty("raiseErrorIfResultSetIs")
-    private String raiseErrorIfResultSetIs;
+    @JsonProperty("raiseErrorIf")
+    private String raiseErrorIf;
 
     /**
      * No args constructor for use in serialization
@@ -43,13 +43,13 @@ public class CheckResultSetCount {
 
     /**
      * 
-     * @param expectedResultSetCount
-     * @param raiseErrorIfResultSetIs
+     * @param raiseErrorIf
+     * @param expectedCount
      */
-    public CheckResultSetCount(String expectedResultSetCount, String raiseErrorIfResultSetIs) {
+    public CheckResultSetCount(String expectedCount, String raiseErrorIf) {
         super();
-        this.expectedResultSetCount = expectedResultSetCount;
-        this.raiseErrorIfResultSetIs = raiseErrorIfResultSetIs;
+        this.expectedCount = expectedCount;
+        this.raiseErrorIf = raiseErrorIf;
     }
 
     /**
@@ -59,9 +59,9 @@ public class CheckResultSetCount {
      * (Required)
      * 
      */
-    @JsonProperty("expectedResultSetCount")
-    public String getExpectedResultSetCount() {
-        return expectedResultSetCount;
+    @JsonProperty("expectedCount")
+    public String getExpectedCount() {
+        return expectedCount;
     }
 
     /**
@@ -71,9 +71,9 @@ public class CheckResultSetCount {
      * (Required)
      * 
      */
-    @JsonProperty("expectedResultSetCount")
-    public void setExpectedResultSetCount(String expectedResultSetCount) {
-        this.expectedResultSetCount = expectedResultSetCount;
+    @JsonProperty("expectedCount")
+    public void setExpectedCount(String expectedCount) {
+        this.expectedCount = expectedCount;
     }
 
     /**
@@ -83,9 +83,9 @@ public class CheckResultSetCount {
      * (Required)
      * 
      */
-    @JsonProperty("raiseErrorIfResultSetIs")
-    public String getRaiseErrorIfResultSetIs() {
-        return raiseErrorIfResultSetIs;
+    @JsonProperty("raiseErrorIf")
+    public String getRaiseErrorIf() {
+        return raiseErrorIf;
     }
 
     /**
@@ -95,19 +95,19 @@ public class CheckResultSetCount {
      * (Required)
      * 
      */
-    @JsonProperty("raiseErrorIfResultSetIs")
-    public void setRaiseErrorIfResultSetIs(String raiseErrorIfResultSetIs) {
-        this.raiseErrorIfResultSetIs = raiseErrorIfResultSetIs;
+    @JsonProperty("raiseErrorIf")
+    public void setRaiseErrorIf(String raiseErrorIf) {
+        this.raiseErrorIf = raiseErrorIf;
     }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this).append("expectedResultSetCount", expectedResultSetCount).append("raiseErrorIfResultSetIs", raiseErrorIfResultSetIs).toString();
+        return new ToStringBuilder(this).append("expectedCount", expectedCount).append("raiseErrorIf", raiseErrorIf).toString();
     }
 
     @Override
     public int hashCode() {
-        return new HashCodeBuilder().append(expectedResultSetCount).append(raiseErrorIfResultSetIs).toHashCode();
+        return new HashCodeBuilder().append(raiseErrorIf).append(expectedCount).toHashCode();
     }
 
     @Override
@@ -119,7 +119,7 @@ public class CheckResultSetCount {
             return false;
         }
         CheckResultSetCount rhs = ((CheckResultSetCount) other);
-        return new EqualsBuilder().append(expectedResultSetCount, rhs.expectedResultSetCount).append(raiseErrorIfResultSetIs, rhs.raiseErrorIfResultSetIs).isEquals();
+        return new EqualsBuilder().append(raiseErrorIf, rhs.raiseErrorIf).append(expectedCount, rhs.expectedCount).isEquals();
     }
 
 }
