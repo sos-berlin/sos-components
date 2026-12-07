@@ -15,14 +15,8 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 })
 public class PreProcessing {
 
-    /**
-     * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
-     * 
-     */
     @JsonProperty("commandBeforeFile")
-    private String commandBeforeFile;
+    private CommandBeforeFile commandBeforeFile;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
      * <p>
@@ -44,31 +38,19 @@ public class PreProcessing {
      * @param commandBeforeFile
      * @param commandBeforeOperation
      */
-    public PreProcessing(String commandBeforeFile, String commandBeforeOperation) {
+    public PreProcessing(CommandBeforeFile commandBeforeFile, String commandBeforeOperation) {
         super();
         this.commandBeforeFile = commandBeforeFile;
         this.commandBeforeOperation = commandBeforeOperation;
     }
 
-    /**
-     * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
-     * 
-     */
     @JsonProperty("commandBeforeFile")
-    public String getCommandBeforeFile() {
+    public CommandBeforeFile getCommandBeforeFile() {
         return commandBeforeFile;
     }
 
-    /**
-     * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
-     * 
-     */
     @JsonProperty("commandBeforeFile")
-    public void setCommandBeforeFile(String commandBeforeFile) {
+    public void setCommandBeforeFile(CommandBeforeFile commandBeforeFile) {
         this.commandBeforeFile = commandBeforeFile;
     }
 

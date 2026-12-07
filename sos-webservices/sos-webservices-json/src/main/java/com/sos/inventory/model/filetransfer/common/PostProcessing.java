@@ -18,14 +18,8 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 })
 public class PostProcessing {
 
-    /**
-     * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
-     * 
-     */
     @JsonProperty("commandAfterFile")
-    private String commandAfterFile;
+    private CommandAfterFile commandAfterFile;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
      * <p>
@@ -74,7 +68,7 @@ public class PostProcessing {
      * @param commandBeforeRename
      * @param commandAfterOperationOnError
      */
-    public PostProcessing(String commandAfterFile, String commandAfterOperationOnSuccess, String commandAfterOperationOnError, String commandAfterOperationFinal, String commandBeforeRename) {
+    public PostProcessing(CommandAfterFile commandAfterFile, String commandAfterOperationOnSuccess, String commandAfterOperationOnError, String commandAfterOperationFinal, String commandBeforeRename) {
         super();
         this.commandAfterFile = commandAfterFile;
         this.commandAfterOperationOnSuccess = commandAfterOperationOnSuccess;
@@ -83,25 +77,13 @@ public class PostProcessing {
         this.commandBeforeRename = commandBeforeRename;
     }
 
-    /**
-     * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
-     * 
-     */
     @JsonProperty("commandAfterFile")
-    public String getCommandAfterFile() {
+    public CommandAfterFile getCommandAfterFile() {
         return commandAfterFile;
     }
 
-    /**
-     * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
-     * 
-     */
     @JsonProperty("commandAfterFile")
-    public void setCommandAfterFile(String commandAfterFile) {
+    public void setCommandAfterFile(CommandAfterFile commandAfterFile) {
         this.commandAfterFile = commandAfterFile;
     }
 
