@@ -48,13 +48,13 @@ public class SourceOptions {
     @JsonProperty("checkSteadyState")
     private CheckSteadyState checkSteadyState;
     /**
-     * Check Integrity Hash
+     * Fixed values: true, false. Or a single variable reference such as ${VAR}.
      * <p>
      * 
      * 
      */
     @JsonProperty("checkIntegrityHash")
-    private CheckIntegrityHash checkIntegrityHash;
+    private String checkIntegrityHash;
     /**
      * A non-negative integer, -1, or a single variable reference such as ${VAR}. Used for MaxFiles.
      * <p>
@@ -141,7 +141,7 @@ public class SourceOptions {
      * @param resultSet
      * @param checkSteadyState
      */
-    public SourceOptions(String disableErrorOnNoFilesFound, CheckSteadyState checkSteadyState, CheckIntegrityHash checkIntegrityHash, String maxFiles, String minFileAge, String maxFileAge, String minFileSize, String maxFileSize, Polling polling, ResultSet resultSet, String transferZeroByteFiles) {
+    public SourceOptions(String disableErrorOnNoFilesFound, CheckSteadyState checkSteadyState, String checkIntegrityHash, String maxFiles, String minFileAge, String maxFileAge, String minFileSize, String maxFileSize, Polling polling, ResultSet resultSet, String transferZeroByteFiles) {
         super();
         this.disableErrorOnNoFilesFound = disableErrorOnNoFilesFound;
         this.checkSteadyState = checkSteadyState;
@@ -201,24 +201,24 @@ public class SourceOptions {
     }
 
     /**
-     * Check Integrity Hash
+     * Fixed values: true, false. Or a single variable reference such as ${VAR}.
      * <p>
      * 
      * 
      */
     @JsonProperty("checkIntegrityHash")
-    public CheckIntegrityHash getCheckIntegrityHash() {
+    public String getCheckIntegrityHash() {
         return checkIntegrityHash;
     }
 
     /**
-     * Check Integrity Hash
+     * Fixed values: true, false. Or a single variable reference such as ${VAR}.
      * <p>
      * 
      * 
      */
     @JsonProperty("checkIntegrityHash")
-    public void setCheckIntegrityHash(CheckIntegrityHash checkIntegrityHash) {
+    public void setCheckIntegrityHash(String checkIntegrityHash) {
         this.checkIntegrityHash = checkIntegrityHash;
     }
 

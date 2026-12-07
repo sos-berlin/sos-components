@@ -52,8 +52,14 @@ public class TargetOptions {
     private CumulateFiles cumulateFiles;
     @JsonProperty("compressFiles")
     private CompressFiles compressFiles;
+    /**
+     * Fixed values: true, false. Or a single variable reference such as ${VAR}.
+     * <p>
+     * 
+     * 
+     */
     @JsonProperty("createIntegrityHashFile")
-    private CreateIntegrityHash createIntegrityHashFile;
+    private String createIntegrityHashFile;
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
      * <p>
@@ -107,7 +113,7 @@ public class TargetOptions {
      * @param disableMakeDirectories
      * @param resumeFiles
      */
-    public TargetOptions(String appendFiles, Atomicity atomicity, String checkSize, CumulateFiles cumulateFiles, CompressFiles compressFiles, CreateIntegrityHash createIntegrityHashFile, String keepModificationDate, String disableMakeDirectories, String disableOverwriteFiles, String resumeFiles) {
+    public TargetOptions(String appendFiles, Atomicity atomicity, String checkSize, CumulateFiles cumulateFiles, CompressFiles compressFiles, String createIntegrityHashFile, String keepModificationDate, String disableMakeDirectories, String disableOverwriteFiles, String resumeFiles) {
         super();
         this.appendFiles = appendFiles;
         this.atomicity = atomicity;
@@ -195,13 +201,25 @@ public class TargetOptions {
         this.compressFiles = compressFiles;
     }
 
+    /**
+     * Fixed values: true, false. Or a single variable reference such as ${VAR}.
+     * <p>
+     * 
+     * 
+     */
     @JsonProperty("createIntegrityHashFile")
-    public CreateIntegrityHash getCreateIntegrityHashFile() {
+    public String getCreateIntegrityHashFile() {
         return createIntegrityHashFile;
     }
 
+    /**
+     * Fixed values: true, false. Or a single variable reference such as ${VAR}.
+     * <p>
+     * 
+     * 
+     */
     @JsonProperty("createIntegrityHashFile")
-    public void setCreateIntegrityHashFile(CreateIntegrityHash createIntegrityHashFile) {
+    public void setCreateIntegrityHashFile(String createIntegrityHashFile) {
         this.createIntegrityHashFile = createIntegrityHashFile;
     }
 
