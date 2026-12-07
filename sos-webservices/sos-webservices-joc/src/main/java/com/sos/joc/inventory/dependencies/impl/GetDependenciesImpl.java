@@ -48,6 +48,10 @@ public class GetDependenciesImpl extends JOCResourceImpl implements IGetDependen
         try {
             dependencyFilter = initLogging(API_CALL, dependencyFilter, xAccessToken, CategoryType.INVENTORY);
             JsonValidator.validate(dependencyFilter, GetDependenciesRequest.class);
+            JOCDefaultResponse jocDefaultResponse = initPermissions(getJocPermissions().map(p -> p.getInventory().getView()));
+            if (jocDefaultResponse != null) {
+                return jocDefaultResponse;
+            }
             GetDependenciesRequest filter = Globals.objectMapper.readValue(dependencyFilter, GetDependenciesRequest.class);
             hibernateSession = Globals.createSosHibernateStatelessConnection(xAccessToken);
             DBLayerDependencies dblayer = new DBLayerDependencies(hibernateSession);

@@ -43,7 +43,7 @@ public class RunReportImpl extends JOCResourceImpl implements IRunReportResource
             }
             
             connection = Globals.createSosHibernateStatelessConnection(IMPL_PATH);
-            AuthFolders authFolders = getPermittedFoldersByJocPermissions(getJocPermissionsPredicate().getInventory().getManage());
+            AuthFolders authFolders = getPermittedFoldersByJocPermissions(getJocPermissionsPredicate().getInventory().getView());
             
             storeAuditLog(in.getAuditLog());
             
