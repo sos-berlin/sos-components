@@ -72,17 +72,18 @@ import jakarta.ws.rs.Path;
 public class FidoResourceImpl extends JOCResourceImpl implements IFidoResource {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(FidoResourceImpl.class);
-    private static final String API_CALL_FIDO_CONFIGURATION = "./iam/fidoconfiguration";
+    private static final String API_CALL_FIDO_CONFIGURATION = "./iam/fido/configuration";
     private static final String API_CALL_FIDO_REGISTRATIONS = "./iam/fidoregistrations";
     private static final String API_CALL_FIDO_REMOVE_DEVICES = "./iam/fido/remove_devices";
     private static final String API_CALL_FIDO_ADD_DEVICE = "./iam/fido/add_device";
     private static final String API_CALL_FIDO_REGISTRATION_READ = "./iam/fidoregistration";
-    private static final String API_CALL_FIDO_REGISTRATION_STORE = "./iam/fidoregistration/store";
+    private static final String API_CALL_FIDO_REGISTRATION_REQUEST = "./iam/fidoregistration/request_registration";
+    private static final String API_CALL_FIDO_REGISTRATION_REQUEST_START = "./iam/fidoregistration/request_registration_start";
     private static final String API_CALL_FIDO_REGISTRATION_DELETE = "./iam/fidoregistration/delete";
     private static final String API_CALL_APPROVE = "./iam/fidoregistration/approve";
     private static final String API_CALL_CONFIRM = "./iam/fidoregistration/confirm";
     private static final String API_CALL_DEFERR = "./iam/fidoregistration/deferr";
-    private static final String API_CALL_IDENTITY_CLIENTS = "./iam/fidoregistration/identityclients";
+    private static final String API_CALL_IDENTITY_CLIENT = "./iam/identity_fido_client";
     private static final String API_CALL_REQUEST_AUTHENTICATION = "./iam/fido/request_authentication";
 
     @Override
@@ -145,11 +146,11 @@ public class FidoResourceImpl extends JOCResourceImpl implements IFidoResource {
     public JOCDefaultResponse postFidoRequestRegistration(byte[] body) {
         SOSHibernateSession sosHibernateSession = null;
         try {
-            initLogging(API_CALL_FIDO_REGISTRATION_STORE, null, CategoryType.IDENTITY);
+            initLogging(API_CALL_FIDO_REGISTRATION_REQUEST, null, CategoryType.IDENTITY);
             JsonValidator.validateFailFast(body, FidoRegistration.class);
             FidoRegistration fidoRegistration = Globals.objectMapper.readValue(body, FidoRegistration.class);
 
-            sosHibernateSession = Globals.createSosHibernateStatelessConnection(API_CALL_FIDO_REGISTRATION_STORE);
+            sosHibernateSession = Globals.createSosHibernateStatelessConnection(API_CALL_FIDO_REGISTRATION_REQUEST);
             sosHibernateSession.setAutoCommit(false);
             sosHibernateSession.beginTransaction();
 
@@ -250,7 +251,7 @@ public class FidoResourceImpl extends JOCResourceImpl implements IFidoResource {
             JsonValidator.validateFailFast(body, FidoAddDevice.class);
             FidoAddDevice fidoAddDevice = Globals.objectMapper.readValue(body, FidoAddDevice.class);
 
-            sosHibernateSession = Globals.createSosHibernateStatelessConnection(API_CALL_FIDO_REGISTRATION_STORE);
+            sosHibernateSession = Globals.createSosHibernateStatelessConnection(API_CALL_FIDO_ADD_DEVICE);
             sosHibernateSession.setAutoCommit(false);
             sosHibernateSession.beginTransaction();
 
@@ -305,7 +306,7 @@ public class FidoResourceImpl extends JOCResourceImpl implements IFidoResource {
             JsonValidator.validateFailFast(body, FidoRemoveDevices.class);
             FidoRemoveDevices fidoRemoveDevices = Globals.objectMapper.readValue(body, FidoRemoveDevices.class);
 
-            sosHibernateSession = Globals.createSosHibernateStatelessConnection(API_CALL_FIDO_REGISTRATION_STORE);
+            sosHibernateSession = Globals.createSosHibernateStatelessConnection(API_CALL_FIDO_REMOVE_DEVICES);
             sosHibernateSession.setAutoCommit(false);
             sosHibernateSession.beginTransaction();
 
@@ -352,11 +353,11 @@ public class FidoResourceImpl extends JOCResourceImpl implements IFidoResource {
         FidoRegistrationStartResponse fido2RegistrationStartResponse = new FidoRegistrationStartResponse();
 
         try {
-            initLogging(API_CALL_FIDO_REGISTRATION_STORE, null, CategoryType.IDENTITY);
+            initLogging(API_CALL_FIDO_REGISTRATION_REQUEST_START, null, CategoryType.IDENTITY);
             JsonValidator.validateFailFast(body, FidoRegistration.class);
             FidoRegistration fidoRegistration = Globals.objectMapper.readValue(body, FidoRegistration.class);
 
-            sosHibernateSession = Globals.createSosHibernateStatelessConnection(API_CALL_FIDO_REGISTRATION_STORE);
+            sosHibernateSession = Globals.createSosHibernateStatelessConnection(API_CALL_FIDO_REGISTRATION_REQUEST_START);
             sosHibernateSession.setAutoCommit(false);
             sosHibernateSession.beginTransaction();
 
@@ -511,12 +512,12 @@ public class FidoResourceImpl extends JOCResourceImpl implements IFidoResource {
         SOSHibernateSession sosHibernateSession = null;
         try {
 
-            initLogging(API_CALL_IDENTITY_CLIENTS, null, CategoryType.IDENTITY);
+            initLogging(API_CALL_IDENTITY_CLIENT, null, CategoryType.IDENTITY);
             JsonValidator.validateFailFast(body, IdentityServiceFilter.class);
             IdentityServiceFilter identityServiceFilter = Globals.objectMapper.readValue(body, IdentityServiceFilter.class);
 
             checkRequiredParameter("identityServiceName", identityServiceFilter.getIdentityServiceName());
-            sosHibernateSession = Globals.createSosHibernateStatelessConnection(API_CALL_IDENTITY_CLIENTS);
+            sosHibernateSession = Globals.createSosHibernateStatelessConnection(API_CALL_IDENTITY_CLIENT);
             IamIdentityServiceDBLayer iamIdentityServiceDBLayer = new IamIdentityServiceDBLayer(sosHibernateSession);
             IamIdentityServiceFilter filter = new IamIdentityServiceFilter();
             filter.setIamIdentityServiceType(IdentityServiceTypes.FIDO);

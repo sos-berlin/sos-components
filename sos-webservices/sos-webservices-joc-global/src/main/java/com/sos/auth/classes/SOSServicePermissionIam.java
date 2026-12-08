@@ -75,7 +75,6 @@ import com.sos.schema.JsonValidator;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.GET;
 import jakarta.ws.rs.HeaderParam;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
@@ -129,72 +128,6 @@ public class SOSServicePermissionIam extends JOCResourceImpl {
         }
     }
 
-    @POST
-    @Path("size")
-    @Produces({ MediaType.TEXT_PLAIN, MediaType.APPLICATION_JSON })
-    public JOCDefaultResponse getSize() {
-        MDC.put("context", ThreadCtx);
-        try {
-            initLogging("./authentication/size", "".getBytes(), CategoryType.IDENTITY);
-            if (Globals.jocWebserviceDataContainer.getCurrentAccountsList() == null) {
-                return responseStatus200("-1".getBytes());
-            } else {
-                return responseStatus200((Globals.jocWebserviceDataContainer.getCurrentAccountsList().size() + "").getBytes(), MediaType.TEXT_PLAIN);
-            }
-        } catch (Exception e) {
-            return responseStatusJSError(e);
-        } finally {
-            MDC.remove("context");
-        }
-    }
-
-    @POST
-    @Path("userbyname")
-    @Produces({ MediaType.APPLICATION_JSON })
-    public JOCDefaultResponse getAccessToken(String account) {
-        MDC.put("context", ThreadCtx);
-        try {
-            initLogging("./authentication/userbyname", account.getBytes(), CategoryType.IDENTITY);
-            if (Globals.jocWebserviceDataContainer.getCurrentAccountsList() != null) {
-                SOSAuthCurrentAccountAnswer s = Globals.jocWebserviceDataContainer.getCurrentAccountsList().getAccountByName(account);
-                return responseStatus200(s);
-            } else {
-                SOSAuthCurrentAccountAnswer s = new SOSAuthCurrentAccountAnswer();
-                s.setAccessToken("not-valid");
-                s.setAccount(account);
-                return responseStatus200(s);
-            }
-        } catch (Exception e) {
-            return responseStatusJSError(e);
-        } finally {
-            MDC.remove("context");
-        }
-    }
-
-    @POST
-    @Path("userbytoken")
-    @Produces({ MediaType.APPLICATION_JSON })
-    public JOCDefaultResponse userByToken(@HeaderParam(X_ACCESS_TOKEN) String xAccessTokenFromHeader) {
-        MDC.put("context", ThreadCtx);
-        try {
-            initLogging("./authentication/userbytoken", "{}".getBytes(), xAccessTokenFromHeader, CategoryType.IDENTITY);
-            String token = this.getAccessToken(xAccessTokenFromHeader, "");
-            if (Globals.jocWebserviceDataContainer.getCurrentAccountsList() != null) {
-
-                SOSAuthCurrentAccountAnswer s = Globals.jocWebserviceDataContainer.getCurrentAccountsList().getAccountByToken(token);
-                return responseStatus200(s);
-            } else {
-                SOSAuthCurrentAccountAnswer s = new SOSAuthCurrentAccountAnswer();
-                s.setAccessToken("not-valid");
-                return responseStatus200(s);
-            }
-        } catch (Exception e) {
-            return responseStatusJSError(e);
-        } finally {
-            MDC.remove("context");
-        }
-    }
-    
     public JOCDefaultResponse loginOIDCCredentialFlow(String identityService, String accessToken, String openIdHeaderValue) {
         return loginPost(null, null, null, identityService, accessToken, null, openIdHeaderValue, null, null, null,
                 null, null, null, null, null, null);
@@ -437,46 +370,6 @@ public class SOSServicePermissionIam extends JOCResourceImpl {
         }
     }
 
-    @POST
-    @Path("db_refresh")
-    @Produces({ MediaType.TEXT_PLAIN, MediaType.APPLICATION_JSON })
-    public JOCDefaultResponse dbRefresh() {
-        MDC.put("context", ThreadCtx);
-        try {
-            initLogging("./authentication/db_refresh", "".getBytes(), CategoryType.IDENTITY);
-            if (Globals.sosHibernateFactory != null) {
-
-                Globals.sosHibernateFactory.close();
-                Globals.sosHibernateFactory.build();
-            }
-            return responseStatus200("Db connections reconnected".getBytes(), MediaType.TEXT_PLAIN);
-
-        } catch (Exception e) {
-            return responseStatusJSError(e);
-        } finally {
-            MDC.remove("context");
-        }
-    }
-
-    @GET
-    @Path("role")
-    @Produces({ MediaType.APPLICATION_JSON })
-    public JOCDefaultResponse hasRole(@HeaderParam(X_ACCESS_TOKEN) String xAccessTokenFromHeader,
-            @QueryParam(ACCESS_TOKEN) String accessTokenFromQuery, @QueryParam("role") String role) {
-
-        MDC.put("context", ThreadCtx);
-        try {
-            String accessToken = getAccessToken(xAccessTokenFromHeader, accessTokenFromQuery);
-            initLogging("./authentication/role?role=" + role, null, accessToken, CategoryType.IDENTITY);
-            SOSAuthCurrentAccountAnswer sosAuthCurrentAccountAnswer = hasRole(accessToken, role);
-            return responseStatus200(sosAuthCurrentAccountAnswer);
-        } catch (Exception e) {
-            return responseStatusJSError(e);
-        } finally {
-            MDC.remove("context");
-        }
-    }
-
     protected SOSAuthCurrentAccountAnswer hasRoleTest(String accessToken, String role) {
         return hasRole(accessToken, role);
     }
@@ -490,25 +383,6 @@ public class SOSServicePermissionIam extends JOCResourceImpl {
         sosAuthCurrentAccountAnswer.setHasRole(currentAccount.hasRole(role));
         sosAuthCurrentAccountAnswer.setAccessToken(currentAccount.getAccessToken());
         return sosAuthCurrentAccountAnswer;
-    }
-
-    @GET
-    @Path("permission")
-    @Produces({ MediaType.APPLICATION_JSON })
-    public JOCDefaultResponse isPermitted(@HeaderParam(X_ACCESS_TOKEN) String xAccessTokenFromHeader,
-            @QueryParam(ACCESS_TOKEN) String accessTokenFromQuery, @QueryParam("permission") String permission) throws SessionNotExistException {
-
-        MDC.put("context", ThreadCtx);
-        try {
-            String accessToken = getAccessToken(xAccessTokenFromHeader, accessTokenFromQuery);
-            initLogging("./authentication/permission?permission=" + permission, null, accessToken, CategoryType.IDENTITY);
-            SOSAuthCurrentAccountAnswer sosAuthCurrentAccountAnswer = isPermitted(accessToken, permission);
-            return responseStatus200(sosAuthCurrentAccountAnswer);
-        } catch (Exception e) {
-            return responseStatusJSError(e);
-        } finally {
-            MDC.remove("context");
-        }
     }
 
     protected SOSAuthCurrentAccountAnswer isPermittedTest(String accessToken, String permission) {

@@ -36,7 +36,7 @@ public class RelativeDatesConverterImpl extends JOCResourceImpl implements IRela
                 return response;
             }
 
-            this.checkRequiredParameter("relativDates", in.getRelativDates());
+            checkRequiredParameter("relativDates", in.getRelativDates());
 
             SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 

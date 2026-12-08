@@ -34,6 +34,10 @@ public class UpdateDependenciesImpl extends JOCResourceImpl implements IUpdateDe
         boolean permitted = false;
         try {
             initLogging(API_CALL, "".getBytes(), xAccessToken, CategoryType.INVENTORY);
+            JOCDefaultResponse jocDefaultResponse = initPermissions(getJocPermissions().map(p -> p.getInventory().getManage()));
+            if (jocDefaultResponse != null) {
+                return jocDefaultResponse;
+            }
             permitted = DependencySemaphore.tryAcquire();
             if (!permitted) {
                 return responseStatusJSOk(Date.from(Instant.now()));
