@@ -38,11 +38,11 @@ public class ProfileRefsUpdater extends AProtocolOrProfileFragmentRefsUpdater<Fi
     }
 
     @Override
-    protected boolean needsUpdateAlternativeName(FileTransferProfile f, String newName) {
+    protected boolean needsUpdateAlternativeName(FileTransferProfile f, String oldName) {
         if (f.getProfile() == null || SOSString.isEmpty(f.getProfile().getAlternativeProfileName())) {
             return false;
         }
-        return !f.getProfile().getAlternativeProfileName().equalsIgnoreCase(newName);
+        return f.getProfile().getAlternativeProfileName().equalsIgnoreCase(oldName);
     }
 
     @Override

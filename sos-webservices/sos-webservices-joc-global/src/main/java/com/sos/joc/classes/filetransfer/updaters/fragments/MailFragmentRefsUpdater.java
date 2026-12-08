@@ -32,7 +32,7 @@ public class MailFragmentRefsUpdater extends AProtocolOrProfileFragmentRefsUpdat
     }
 
     @Override
-    protected boolean needsUpdateAlternativeName(MailFragment f, String newName) {
+    protected boolean needsUpdateAlternativeName(MailFragment f, String oldName) {
         return false;
     }
 

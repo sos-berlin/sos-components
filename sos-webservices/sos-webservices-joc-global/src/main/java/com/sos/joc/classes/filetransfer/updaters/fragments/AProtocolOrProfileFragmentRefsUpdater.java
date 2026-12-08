@@ -35,7 +35,7 @@ public abstract class AProtocolOrProfileFragmentRefsUpdater<F, R> {
 
     protected abstract List<String> getAlternativeNames(F f);
 
-    protected abstract boolean needsUpdateAlternativeName(F f, String newName);
+    protected abstract boolean needsUpdateAlternativeName(F f, String oldName);
 
     protected abstract void setAlternativeName(F f, String oldName, String newName);
 
@@ -77,7 +77,7 @@ public abstract class AProtocolOrProfileFragmentRefsUpdater<F, R> {
                     // @formatter:on
                 }
 
-                if (!needsUpdateAlternativeName(f, newName)) {
+                if (!needsUpdateAlternativeName(f, config.getName())) {
                     continue;
                 }
 

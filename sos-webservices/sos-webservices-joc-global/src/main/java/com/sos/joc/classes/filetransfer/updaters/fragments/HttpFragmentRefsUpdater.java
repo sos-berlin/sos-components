@@ -36,11 +36,11 @@ public class HttpFragmentRefsUpdater extends AProtocolOrProfileFragmentRefsUpdat
     }
 
     @Override
-    protected boolean needsUpdateAlternativeName(HttpFragment f, String newName) {
+    protected boolean needsUpdateAlternativeName(HttpFragment f, String oldName) {
         if (SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
             return false;
         }
-        return f.getAlternativeFragmentNames().stream().noneMatch(e -> e.equalsIgnoreCase(newName));
+        return f.getAlternativeFragmentNames().stream().anyMatch(e -> e.equalsIgnoreCase(oldName));
     }
 
     @Override

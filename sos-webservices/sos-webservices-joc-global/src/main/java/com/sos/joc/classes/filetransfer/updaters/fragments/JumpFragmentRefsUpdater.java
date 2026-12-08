@@ -34,11 +34,11 @@ public class JumpFragmentRefsUpdater extends AProtocolOrProfileFragmentRefsUpdat
     }
 
     @Override
-    protected boolean needsUpdateAlternativeName(JumpFragment f, String newName) {
+    protected boolean needsUpdateAlternativeName(JumpFragment f, String oldName) {
         if (SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
             return false;
         }
-        return f.getAlternativeFragmentNames().stream().noneMatch(e -> e.equalsIgnoreCase(newName));
+        return f.getAlternativeFragmentNames().stream().anyMatch(e -> e.equalsIgnoreCase(oldName));
     }
 
     @Override
