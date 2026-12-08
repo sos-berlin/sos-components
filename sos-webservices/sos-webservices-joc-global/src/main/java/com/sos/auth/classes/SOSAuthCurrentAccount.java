@@ -379,9 +379,9 @@ public class SOSAuthCurrentAccount {
         if (!onlyfourEyesRole && considerFolders) {
             SOSAuthDetailedFolderPermissions folderPerms = getSOSAuthDetailedFolderPermissions();
             if (!isControllerPermission) {
-                permitted = folderPerms.getPermittedFoldersByJocPermissions(createPredicate(permission)).allow().isPresent();
+                permitted = folderPerms.getPermittedJocPermissions(createPredicate(permission));
             } else {
-                permitted = folderPerms.getPermittedFoldersByControllerPermissions(controllerId, createPredicate(permission)).allow().isPresent();
+                permitted = folderPerms.getPermittedControllerPermissions(controllerId, createPredicate(permission));
             }
         } else {
             if (currentSubjects != null) {
