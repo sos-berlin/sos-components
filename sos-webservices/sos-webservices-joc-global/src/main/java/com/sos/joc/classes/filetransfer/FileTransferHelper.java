@@ -28,7 +28,7 @@ public class FileTransferHelper {
     private static final String FRAGMENT_LABEL_WEBDAV = "WebDAV Fragment";
 
     private static final String PROPERY_NAME_ALTERNATIVE_PROFILE = "alternativeProfileName";
-    private static final String PROPERY_NAME_ALTERNATIVE_FRAGMENT = "alternativeFragmentName";
+    private static final String PROPERY_NAME_ALTERNATIVE_FRAGMENTS = "alternativeFragmentNames";
 
     public static final List<ConfigurationType> DEPLOYABLE_OBJECTS = Arrays.asList(ConfigurationType.FT_PROFILE);
 
@@ -109,7 +109,7 @@ public class FileTransferHelper {
         case FT_FRAGMENT_HTTP:
         case FT_FRAGMENT_WEBDAV:
         case FT_FRAGMENT_AZURE_BLOB_STORAGE:
-            return PROPERY_NAME_ALTERNATIVE_FRAGMENT;
+            return PROPERY_NAME_ALTERNATIVE_FRAGMENTS;
         default:
             return null;
         }

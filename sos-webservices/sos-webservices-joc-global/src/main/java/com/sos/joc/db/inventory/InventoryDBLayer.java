@@ -2242,11 +2242,11 @@ public class InventoryDBLayer extends DBLayer {
         }
         StringBuilder hql = new StringBuilder("from ").append(DBLayer.DBITEM_INV_CONFIGURATIONS);
         hql.append(" where type = :type and ");
-        hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "jsonContent", "$." + alternativePropertyName)).append("=:name");
+        hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "jsonContent", "$." + alternativePropertyName)).append(" like :name");
 
         Query<DBItemInventoryConfiguration> query = getSession().createQuery(hql.toString());
         query.setParameter("type", fileTransferType.intValue());
-        query.setParameter("name", name);
+        query.setParameter("name", "%\"" + name + "\"%");
         return getSession().getResultList(query);
     }
 

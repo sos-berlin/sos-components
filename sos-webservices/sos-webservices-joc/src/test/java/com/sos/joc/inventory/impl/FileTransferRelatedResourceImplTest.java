@@ -1,6 +1,7 @@
 package com.sos.joc.inventory.impl;
 
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.Ignore;
@@ -9,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.sos.inventory.model.filetransfer.FileTransferProfile;
+import com.sos.inventory.model.filetransfer.common.CommandAfterFile;
 import com.sos.inventory.model.filetransfer.common.PostProcessing;
 import com.sos.inventory.model.filetransfer.common.Processing;
 import com.sos.inventory.model.filetransfer.fragments.protocol.SftpFragment;
@@ -82,7 +84,9 @@ public class FileTransferRelatedResourceImplTest {
         sa.setPublicKey(pk);
         f.setAuthentication(sa);
 
-        f.setAlternativeFragmentName("my_sftp_fragment_1");
+        f.setAlternativeFragmentNames(new ArrayList<String>());
+        f.getAlternativeFragmentNames().add("my_sftp_fragment_1");
+        f.getAlternativeFragmentNames().add("my_sftp_fragment_11");
 
         ConfigurationObject in = new ConfigurationObject();
         in.setPath("/filetransfer/my_sftp_fragment_2");
@@ -250,7 +254,9 @@ public class FileTransferRelatedResourceImplTest {
         // l.setCredentialStoreFragmentName("cs ref");
         Processing pg = new Processing();
         PostProcessing pp = new PostProcessing();
-        pp.setCommandAfterFile("command after file");
+        CommandAfterFile caf = new CommandAfterFile();
+        caf.setCommand("command after file");
+        pp.setCommandAfterFile(caf);
         pg.setPostProcessing(pp);
         l.setProcessing(pg);
         ref.setLocal(l);
@@ -274,7 +280,7 @@ public class FileTransferRelatedResourceImplTest {
         t.setOptions(to);
 
         SftpFragmentRef sftp = new SftpFragmentRef();
-        sftp.setName("mySftp");
+        sftp.setName("my_sftp_fragment_2");
         ref = new Fragment();
         ref.setSftp(sftp);
         t.setFragment(ref);

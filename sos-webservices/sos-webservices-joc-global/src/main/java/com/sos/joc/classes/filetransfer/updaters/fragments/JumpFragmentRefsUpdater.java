@@ -3,6 +3,7 @@ package com.sos.joc.classes.filetransfer.updaters.fragments;
 import java.util.List;
 
 import com.sos.commons.hibernate.exception.SOSHibernateException;
+import com.sos.commons.util.SOSCollection;
 import com.sos.inventory.model.filetransfer.fragments.protocol.JumpFragment;
 import com.sos.inventory.model.filetransfer.profile.Source;
 import com.sos.inventory.model.filetransfer.profile.Target;
@@ -28,13 +29,24 @@ public class JumpFragmentRefsUpdater extends AProtocolOrProfileFragmentRefsUpdat
     }
 
     @Override
-    protected String getAlternativeName(JumpFragment f) {
-        return f.getAlternativeFragmentName();
+    protected List<String> getAlternativeNames(JumpFragment f) {
+        return f.getAlternativeFragmentNames();
     }
 
     @Override
-    protected void setAlternativeName(JumpFragment f, String newName) {
-        f.setAlternativeFragmentName(newName);
+    protected boolean needsUpdateAlternativeName(JumpFragment f, String newName) {
+        if (SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
+            return false;
+        }
+        return f.getAlternativeFragmentNames().stream().noneMatch(e -> e.equalsIgnoreCase(newName));
+    }
+
+    @Override
+    protected void setAlternativeName(JumpFragment f, String oldName, String newName) {
+        if (SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
+            return;
+        }
+        f.getAlternativeFragmentNames().replaceAll(n -> oldName.equalsIgnoreCase(n) ? newName : n);
     }
 
     @Override

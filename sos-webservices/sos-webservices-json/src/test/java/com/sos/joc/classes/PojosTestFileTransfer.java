@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 
 import org.junit.Ignore;
 import org.junit.Test;
@@ -16,6 +17,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.sos.inventory.model.filetransfer.AFileTransfer;
 import com.sos.inventory.model.filetransfer.FileTransferProfile;
+import com.sos.inventory.model.filetransfer.common.CommandAfterFile;
 import com.sos.inventory.model.filetransfer.common.PostProcessing;
 import com.sos.inventory.model.filetransfer.common.Processing;
 import com.sos.inventory.model.filetransfer.fragments.cs.CredentialStoreAuthKeyFile;
@@ -103,7 +105,9 @@ public class PojosTestFileTransfer {
             ftps.setSsl(ssl);
             // f.setFtps(ftps);
 
-            f.setAlternativeFragmentName("my alternative fragment");
+            f.setAlternativeFragmentNames(new ArrayList<String>());
+            f.getAlternativeFragmentNames().add("my alternative fragment 1");
+            f.getAlternativeFragmentNames().add("my alternative fragment 2");
 
             f.setSocksProxyFragmentName("my socks proxy ref");
 
@@ -138,7 +142,8 @@ public class PojosTestFileTransfer {
             ssl.setTrusted(t);
             f.setSsl(ssl);
 
-            f.setAlternativeFragmentName("my alternative fragment");
+            f.setAlternativeFragmentNames(new ArrayList<String>());
+            f.getAlternativeFragmentNames().add("my alternative fragment");
 
             LOGGER.info(objectMapper.writeValueAsString(f));
 
@@ -165,7 +170,8 @@ public class PojosTestFileTransfer {
             sa.setPublicKey(pk);
             f.setAuthentication(sa);
 
-            f.setAlternativeFragmentName("my alternative fragment");
+            f.setAlternativeFragmentNames(new ArrayList<String>());
+            f.getAlternativeFragmentNames().add("my alternative fragment");
 
             f.setCredentialStoreFragmentName("cs name");
             f.setDecryptionFragmentName("decryption name");
@@ -198,7 +204,9 @@ public class PojosTestFileTransfer {
             Local l = new Local();
             Processing pg = new Processing();
             PostProcessing pp = new PostProcessing();
-            pp.setCommandAfterFile("command after file");
+            CommandAfterFile caf = new CommandAfterFile();
+            caf.setCommand("command after file");
+            pp.setCommandAfterFile(caf);
             pg.setPostProcessing(pp);
             l.setProcessing(pg);
             ref.setLocal(l);
@@ -244,7 +252,9 @@ public class PojosTestFileTransfer {
             Local l = new Local();
             Processing pg = new Processing();
             PostProcessing pp = new PostProcessing();
-            pp.setCommandAfterFile("command after file");
+            CommandAfterFile caf = new CommandAfterFile();
+            caf.setCommand("command after file");
+            pp.setCommandAfterFile(caf);
             pg.setPostProcessing(pp);
             l.setProcessing(pg);
             ref.setLocal(l);

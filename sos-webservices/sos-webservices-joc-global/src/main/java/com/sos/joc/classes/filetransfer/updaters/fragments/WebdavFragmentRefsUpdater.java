@@ -3,6 +3,7 @@ package com.sos.joc.classes.filetransfer.updaters.fragments;
 import java.util.List;
 
 import com.sos.commons.hibernate.exception.SOSHibernateException;
+import com.sos.commons.util.SOSCollection;
 import com.sos.inventory.model.filetransfer.fragments.protocol.WebdavFragment;
 import com.sos.inventory.model.filetransfer.profile.Source;
 import com.sos.inventory.model.filetransfer.profile.Target;
@@ -30,13 +31,24 @@ public class WebdavFragmentRefsUpdater extends AProtocolOrProfileFragmentRefsUpd
     }
 
     @Override
-    protected String getAlternativeName(WebdavFragment f) {
-        return f.getAlternativeFragmentName();
+    protected List<String> getAlternativeNames(WebdavFragment f) {
+        return f.getAlternativeFragmentNames();
     }
 
     @Override
-    protected void setAlternativeName(WebdavFragment f, String newName) {
-        f.setAlternativeFragmentName(newName);
+    protected boolean needsUpdateAlternativeName(WebdavFragment f, String newName) {
+        if (SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
+            return false;
+        }
+        return f.getAlternativeFragmentNames().stream().noneMatch(e -> e.equalsIgnoreCase(newName));
+    }
+
+    @Override
+    protected void setAlternativeName(WebdavFragment f, String oldName, String newName) {
+        if (SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
+            return;
+        }
+        f.getAlternativeFragmentNames().replaceAll(n -> oldName.equalsIgnoreCase(n) ? newName : n);
     }
 
     @Override

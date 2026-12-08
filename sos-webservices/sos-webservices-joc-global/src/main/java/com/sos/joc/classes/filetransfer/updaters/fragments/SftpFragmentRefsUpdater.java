@@ -3,6 +3,7 @@ package com.sos.joc.classes.filetransfer.updaters.fragments;
 import java.util.List;
 
 import com.sos.commons.hibernate.exception.SOSHibernateException;
+import com.sos.commons.util.SOSCollection;
 import com.sos.inventory.model.filetransfer.fragments.protocol.SftpFragment;
 import com.sos.inventory.model.filetransfer.profile.Source;
 import com.sos.inventory.model.filetransfer.profile.Target;
@@ -30,13 +31,24 @@ public class SftpFragmentRefsUpdater extends AProtocolOrProfileFragmentRefsUpdat
     }
 
     @Override
-    protected String getAlternativeName(SftpFragment f) {
-        return f.getAlternativeFragmentName();
+    protected List<String> getAlternativeNames(SftpFragment f) {
+        return f.getAlternativeFragmentNames();
     }
 
     @Override
-    protected void setAlternativeName(SftpFragment f, String newName) {
-        f.setAlternativeFragmentName(newName);
+    protected boolean needsUpdateAlternativeName(SftpFragment f, String newName) {
+        if (SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
+            return false;
+        }
+        return f.getAlternativeFragmentNames().stream().noneMatch(e -> e.equalsIgnoreCase(newName));
+    }
+
+    @Override
+    protected void setAlternativeName(SftpFragment f, String oldName, String newName) {
+        if (SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
+            return;
+        }
+        f.getAlternativeFragmentNames().replaceAll(n -> oldName.equalsIgnoreCase(n) ? newName : n);
     }
 
     @Override

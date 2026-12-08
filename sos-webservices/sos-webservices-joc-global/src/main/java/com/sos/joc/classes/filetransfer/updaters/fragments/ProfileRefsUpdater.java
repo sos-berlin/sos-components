@@ -1,8 +1,10 @@
 package com.sos.joc.classes.filetransfer.updaters.fragments;
 
+import java.util.Collections;
 import java.util.List;
 
 import com.sos.commons.hibernate.exception.SOSHibernateException;
+import com.sos.commons.util.SOSString;
 import com.sos.inventory.model.filetransfer.FileTransferProfile;
 import com.sos.inventory.model.filetransfer.profile.Source;
 import com.sos.inventory.model.filetransfer.profile.Target;
@@ -28,15 +30,23 @@ public class ProfileRefsUpdater extends AProtocolOrProfileFragmentRefsUpdater<Fi
     }
 
     @Override
-    protected String getAlternativeName(FileTransferProfile f) {
-        if (f.getProfile() == null) {
+    protected List<String> getAlternativeNames(FileTransferProfile f) {
+        if (f.getProfile() == null || SOSString.isEmpty(f.getProfile().getAlternativeProfileName())) {
             return null;
         }
-        return f.getProfile().getAlternativeProfileName();
+        return Collections.singletonList(f.getProfile().getAlternativeProfileName());
     }
 
     @Override
-    protected void setAlternativeName(FileTransferProfile f, String newName) {
+    protected boolean needsUpdateAlternativeName(FileTransferProfile f, String newName) {
+        if (f.getProfile() == null || SOSString.isEmpty(f.getProfile().getAlternativeProfileName())) {
+            return false;
+        }
+        return !f.getProfile().getAlternativeProfileName().equalsIgnoreCase(newName);
+    }
+
+    @Override
+    protected void setAlternativeName(FileTransferProfile f, String oldName, String newName) {
         if (f.getProfile() == null) {
             return;
         }

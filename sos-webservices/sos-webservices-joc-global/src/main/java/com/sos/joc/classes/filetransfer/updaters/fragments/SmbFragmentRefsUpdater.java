@@ -3,6 +3,7 @@ package com.sos.joc.classes.filetransfer.updaters.fragments;
 import java.util.List;
 
 import com.sos.commons.hibernate.exception.SOSHibernateException;
+import com.sos.commons.util.SOSCollection;
 import com.sos.inventory.model.filetransfer.fragments.protocol.SmbFragment;
 import com.sos.inventory.model.filetransfer.profile.Source;
 import com.sos.inventory.model.filetransfer.profile.Target;
@@ -30,13 +31,24 @@ public class SmbFragmentRefsUpdater extends AProtocolOrProfileFragmentRefsUpdate
     }
 
     @Override
-    protected String getAlternativeName(SmbFragment f) {
-        return f.getAlternativeFragmentName();
+    protected List<String> getAlternativeNames(SmbFragment f) {
+        return f.getAlternativeFragmentNames();
     }
 
     @Override
-    protected void setAlternativeName(SmbFragment f, String newName) {
-        f.setAlternativeFragmentName(newName);
+    protected boolean needsUpdateAlternativeName(SmbFragment f, String newName) {
+        if (SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
+            return false;
+        }
+        return f.getAlternativeFragmentNames().stream().noneMatch(e -> e.equalsIgnoreCase(newName));
+    }
+
+    @Override
+    protected void setAlternativeName(SmbFragment f, String oldName, String newName) {
+        if (SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
+            return;
+        }
+        f.getAlternativeFragmentNames().replaceAll(n -> oldName.equalsIgnoreCase(n) ? newName : n);
     }
 
     @Override

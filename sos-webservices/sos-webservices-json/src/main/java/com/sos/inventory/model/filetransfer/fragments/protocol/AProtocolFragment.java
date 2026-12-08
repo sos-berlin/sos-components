@@ -1,8 +1,10 @@
 
 package com.sos.inventory.model.filetransfer.fragments.protocol;
 
+import java.util.List;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.sos.inventory.model.filetransfer.fragments.AFragment;
 import org.apache.commons.lang3.builder.EqualsBuilder;
@@ -20,7 +22,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 @JsonPropertyOrder({
     "credentialStoreFragmentName",
     "decryptionFragmentName",
-    "alternativeFragmentName"
+    "alternativeFragmentNames"
 })
 public class AProtocolFragment
     extends AFragment
@@ -43,13 +45,12 @@ public class AProtocolFragment
     @JsonProperty("decryptionFragmentName")
     private String decryptionFragmentName;
     /**
-     * string without < and >
-     * <p>
-     * 
+     * Alternative protocol fragment names.
      * 
      */
-    @JsonProperty("alternativeFragmentName")
-    private String alternativeFragmentName;
+    @JsonProperty("alternativeFragmentNames")
+    @JsonPropertyDescription("Alternative protocol fragment names.")
+    private List<String> alternativeFragmentNames = null;
 
     /**
      * No args constructor for use in serialization
@@ -60,15 +61,15 @@ public class AProtocolFragment
 
     /**
      * 
+     * @param alternativeFragmentNames
      * @param decryptionFragmentName
      * @param credentialStoreFragmentName
-     * @param alternativeFragmentName
      */
-    public AProtocolFragment(String credentialStoreFragmentName, String decryptionFragmentName, String alternativeFragmentName) {
+    public AProtocolFragment(String credentialStoreFragmentName, String decryptionFragmentName, List<String> alternativeFragmentNames) {
         super();
         this.credentialStoreFragmentName = credentialStoreFragmentName;
         this.decryptionFragmentName = decryptionFragmentName;
-        this.alternativeFragmentName = alternativeFragmentName;
+        this.alternativeFragmentNames = alternativeFragmentNames;
     }
 
     /**
@@ -116,35 +117,31 @@ public class AProtocolFragment
     }
 
     /**
-     * string without < and >
-     * <p>
-     * 
+     * Alternative protocol fragment names.
      * 
      */
-    @JsonProperty("alternativeFragmentName")
-    public String getAlternativeFragmentName() {
-        return alternativeFragmentName;
+    @JsonProperty("alternativeFragmentNames")
+    public List<String> getAlternativeFragmentNames() {
+        return alternativeFragmentNames;
     }
 
     /**
-     * string without < and >
-     * <p>
-     * 
+     * Alternative protocol fragment names.
      * 
      */
-    @JsonProperty("alternativeFragmentName")
-    public void setAlternativeFragmentName(String alternativeFragmentName) {
-        this.alternativeFragmentName = alternativeFragmentName;
+    @JsonProperty("alternativeFragmentNames")
+    public void setAlternativeFragmentNames(List<String> alternativeFragmentNames) {
+        this.alternativeFragmentNames = alternativeFragmentNames;
     }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this).appendSuper(super.toString()).append("credentialStoreFragmentName", credentialStoreFragmentName).append("decryptionFragmentName", decryptionFragmentName).append("alternativeFragmentName", alternativeFragmentName).toString();
+        return new ToStringBuilder(this).appendSuper(super.toString()).append("credentialStoreFragmentName", credentialStoreFragmentName).append("decryptionFragmentName", decryptionFragmentName).append("alternativeFragmentNames", alternativeFragmentNames).toString();
     }
 
     @Override
     public int hashCode() {
-        return new HashCodeBuilder().appendSuper(super.hashCode()).append(decryptionFragmentName).append(credentialStoreFragmentName).append(alternativeFragmentName).toHashCode();
+        return new HashCodeBuilder().appendSuper(super.hashCode()).append(alternativeFragmentNames).append(decryptionFragmentName).append(credentialStoreFragmentName).toHashCode();
     }
 
     @Override
@@ -156,7 +153,7 @@ public class AProtocolFragment
             return false;
         }
         AProtocolFragment rhs = ((AProtocolFragment) other);
-        return new EqualsBuilder().appendSuper(super.equals(other)).append(decryptionFragmentName, rhs.decryptionFragmentName).append(credentialStoreFragmentName, rhs.credentialStoreFragmentName).append(alternativeFragmentName, rhs.alternativeFragmentName).isEquals();
+        return new EqualsBuilder().appendSuper(super.equals(other)).append(alternativeFragmentNames, rhs.alternativeFragmentNames).append(decryptionFragmentName, rhs.decryptionFragmentName).append(credentialStoreFragmentName, rhs.credentialStoreFragmentName).isEquals();
     }
 
 }

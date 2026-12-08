@@ -2,12 +2,14 @@ package com.sos.joc.publish.util;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.sos.commons.util.SOSCollection;
 import com.sos.commons.util.SOSString;
 import com.sos.inventory.model.filetransfer.FileTransferProfile;
 import com.sos.inventory.model.filetransfer.fragments.AFragment;
@@ -112,17 +114,22 @@ public class FileTransferPublishUtils {
     private static void resolveFragmentAlternatives(InventoryDBLayer dbLayer, Map<ConfigurationType, Set<String>> all, String path,
             ConfigurationType type, String json) throws Exception {
         AProtocolFragment f = Globals.objectMapper.readValue(json, AProtocolFragment.class);
-        String alternative = f.getAlternativeFragmentName();
-        if (!SOSString.isEmpty(alternative)) {
+        List<String> alternatives = f.getAlternativeFragmentNames();
+        if (!SOSCollection.isEmpty(alternatives)) {
             Set<String> allByType = all.get(type);
-            // not null
-            if (allByType.contains(alternative)) {
+            // allByType - not null
+            List<String> missing = alternatives.stream().filter(a -> !allByType.contains(a)).toList();
+
+            if (SOSCollection.isEmpty(missing)) {
                 return;
             }
-            DBItemInventoryReleasedConfiguration released = getReleasedFragmentItem(dbLayer, path, type, alternative);
-            allByType.add(alternative);
-            all.put(type, allByType);
-            resolveFragmentAlternatives(dbLayer, all, released.getPath(), released.getTypeAsEnum(), released.getJsonContent());
+
+            for (String alternative : missing) {
+                DBItemInventoryReleasedConfiguration released = getReleasedFragmentItem(dbLayer, path, type, alternative);
+                allByType.add(alternative);
+                all.put(type, allByType);
+                resolveFragmentAlternatives(dbLayer, all, released.getPath(), released.getTypeAsEnum(), released.getJsonContent());
+            }
         }
     }
 
@@ -339,7 +346,11 @@ public class FileTransferPublishUtils {
         resolveCommonFragmentReferences(dbLayer, path, s, f);
         resolveHttpProxyFragment(dbLayer, path, s, f.getHttpProxyFragmentName());
         resolveSocksProxyFragment(dbLayer, path, s, f.getSocksProxyFragmentName());
-        resolveJumpFragment(dbLayer, path, s, f.getAlternativeFragmentName());
+        if (!SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
+            for (String alternative : f.getAlternativeFragmentNames()) {
+                resolveJumpFragment(dbLayer, path, s, alternative);
+            }
+        }
     }
 
     private static void resolveAzureBlobStorageFragment(DBLayerDeploy dbLayer, String path, Settings s, String name) throws Exception {
@@ -368,7 +379,11 @@ public class FileTransferPublishUtils {
         resolveHttpProxyFragment(dbLayer, path, s, f.getHttpProxyFragmentName());
         resolveJumpFragment(dbLayer, path, s, f.getJumpFragmentName());
 
-        resolveAzureBlobStorageFragment(dbLayer, path, s, f.getAlternativeFragmentName());
+        if (!SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
+            for (String alternative : f.getAlternativeFragmentNames()) {
+                resolveAzureBlobStorageFragment(dbLayer, path, s, alternative);
+            }
+        }
     }
 
     private static void resolveFtpFragment(DBLayerDeploy dbLayer, String path, Settings s, String name) throws Exception {
@@ -391,7 +406,11 @@ public class FileTransferPublishUtils {
         resolveHttpProxyFragment(dbLayer, path, s, f.getHttpProxyFragmentName());
         resolveSocksProxyFragment(dbLayer, path, s, f.getSocksProxyFragmentName());
 
-        resolveFtpFragment(dbLayer, path, s, f.getAlternativeFragmentName());
+        if (!SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
+            for (String alternative : f.getAlternativeFragmentNames()) {
+                resolveFtpFragment(dbLayer, path, s, alternative);
+            }
+        }
     }
 
     private static void resolveHttpFragment(DBLayerDeploy dbLayer, String path, Settings s, String name) throws Exception {
@@ -420,7 +439,11 @@ public class FileTransferPublishUtils {
         resolveHttpProxyFragment(dbLayer, path, s, f.getHttpProxyFragmentName());
         resolveJumpFragment(dbLayer, path, s, f.getJumpFragmentName());
 
-        resolveHttpFragment(dbLayer, path, s, f.getAlternativeFragmentName());
+        if (!SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
+            for (String alternative : f.getAlternativeFragmentNames()) {
+                resolveHttpFragment(dbLayer, path, s, alternative);
+            }
+        }
     }
 
     private static void resolveSftpFragment(DBLayerDeploy dbLayer, String path, Settings s, String name) throws Exception {
@@ -450,7 +473,11 @@ public class FileTransferPublishUtils {
         resolveSocksProxyFragment(dbLayer, path, s, f.getSocksProxyFragmentName());
         resolveJumpFragment(dbLayer, path, s, f.getJumpFragmentName());
 
-        resolveSftpFragment(dbLayer, path, s, f.getAlternativeFragmentName());
+        if (!SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
+            for (String alternative : f.getAlternativeFragmentNames()) {
+                resolveSftpFragment(dbLayer, path, s, alternative);
+            }
+        }
     }
 
     private static void resolveSmbFragment(DBLayerDeploy dbLayer, String path, Settings s, String name) throws Exception {
@@ -471,7 +498,11 @@ public class FileTransferPublishUtils {
 
         resolveCommonFragmentReferences(dbLayer, path, s, f);
 
-        resolveSmbFragment(dbLayer, path, s, f.getAlternativeFragmentName());
+        if (!SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
+            for (String alternative : f.getAlternativeFragmentNames()) {
+                resolveSmbFragment(dbLayer, path, s, alternative);
+            }
+        }
     }
 
     private static void resolveWebdavFragment(DBLayerDeploy dbLayer, String path, Settings s, String name) throws Exception {
@@ -500,7 +531,11 @@ public class FileTransferPublishUtils {
         resolveHttpProxyFragment(dbLayer, path, s, f.getHttpProxyFragmentName());
         resolveJumpFragment(dbLayer, path, s, f.getJumpFragmentName());
 
-        resolveWebdavFragment(dbLayer, path, s, f.getAlternativeFragmentName());
+        if (!SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
+            for (String alternative : f.getAlternativeFragmentNames()) {
+                resolveWebdavFragment(dbLayer, path, s, alternative);
+            }
+        }
     }
 
     // TODO remove test

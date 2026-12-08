@@ -1,5 +1,11 @@
 package com.sos.joc.classes.inventory.validators;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import com.sos.commons.hibernate.exception.SOSHibernateException;
 import com.sos.commons.util.SOSCollection;
 import com.sos.commons.util.SOSPathUtils;
 import com.sos.commons.util.SOSString;
@@ -15,6 +21,7 @@ import com.sos.inventory.model.filetransfer.fragments.protocol.WebdavFragment;
 import com.sos.inventory.model.filetransfer.profile.Profile;
 import com.sos.inventory.model.filetransfer.profile.fragments.Fragment;
 import com.sos.joc.classes.filetransfer.FileTransferHelper;
+import com.sos.joc.db.inventory.DBItemInventoryConfiguration;
 import com.sos.joc.db.inventory.InventoryDBLayer;
 import com.sos.joc.exceptions.JocConfigurationException;
 import com.sos.joc.model.common.IConfigurationObject;
@@ -133,7 +140,7 @@ public class FileTransferValidator {
         }
 
         // 1) Alternative profile name
-        checkAlternativeName(dbLayer, ConfigurationType.FT_PROFILE, configPath, p.getAlternativeProfileName());
+        checkAlternativeNames(dbLayer, ConfigurationType.FT_PROFILE, configPath, Collections.singletonList(p.getAlternativeProfileName()));
 
         // 2) Source
         if (p.getSource() == null) {  // Redundant to schema validation, but kept as a safety net.
@@ -187,35 +194,50 @@ public class FileTransferValidator {
         checkName(dbLayer, ConfigurationType.FT_FRAGMENT_CREDENTIAL_STORE, f.getCredentialStoreFragmentName());
         checkName(dbLayer, ConfigurationType.FT_FRAGMENT_DECRYPTION, f.getDecryptionFragmentName());
 
-        checkAlternativeName(dbLayer, type, configPath, f.getAlternativeFragmentName());
+        checkAlternativeNames(dbLayer, type, configPath, f.getAlternativeFragmentNames());
     }
 
-    private static void checkAlternativeName(InventoryDBLayer dbLayer, ConfigurationType type, String configPath, String alternativeName)
+    private static void checkAlternativeNames(InventoryDBLayer dbLayer, ConfigurationType type, String configPath, List<String> alternativeNames)
             throws JocConfigurationException {
-        if (SOSString.isEmpty(alternativeName) || alternativeName.startsWith("${")) {
-            // Empty or variable reference: skip lookup.
+        if (SOSCollection.isEmpty(alternativeNames)) {
             return;
         }
 
-        // TODO check if can be empty?
-        // if (SOSString.isEmpty(configPath)) {
-        // throw new JocConfigurationException("Missing path for the current configuration item");
-        // }
+        // Empty or variable reference: skip lookup.
+        List<String> filtered = alternativeNames.stream().filter(a -> !SOSString.isEmpty(a) && !a.startsWith("${")).toList();
+        if (SOSCollection.isEmpty(filtered)) {
+            return;
+        }
 
         if (!SOSString.isEmpty(configPath)) {
             String currentName = SOSPathUtils.getName(configPath);
-            if (alternativeName.equalsIgnoreCase(currentName)) {
-                String err = "The current configuration name and the alternative name are identical: " + alternativeName;
-                if (!alternativeName.equals(currentName)) {
-                    err = "The current configuration name (" + currentName + ") and the alternative name (" + alternativeName
+            String equalName = filtered.stream().filter(a -> a.equalsIgnoreCase(currentName)).findFirst().orElse(null);
+
+            if (equalName != null) {
+                String err = "The current configuration name and the alternative name are identical: " + equalName;
+                if (!equalName.equals(currentName)) {
+                    err = "The current configuration name (" + currentName + ") and the alternative name (" + equalName
                             + ") are identical except for case";
                 }
                 throw new JocConfigurationException(err);
             }
         }
 
-        if (SOSCollection.isEmpty(dbLayer.getConfigurationByName(alternativeName, type.intValue()))) {
-            throw new JocConfigurationException("The assigned alternative name does not exist: " + alternativeName);
+        List<DBItemInventoryConfiguration> r;
+        try {
+            if (filtered.size() == 1) {
+                r = dbLayer.getConfigurationByName(filtered.get(0), type.intValue());
+            } else {
+                r = dbLayer.getConfigurationByNames(filtered, type.intValue());
+            }
+        } catch (SOSHibernateException e) {
+            throw new JocConfigurationException(e.toString());
+        }
+        Set<String> found = r.stream().map(c -> c.getName().toLowerCase()).collect(Collectors.toSet());
+        List<String> missing = filtered.stream().filter(n -> !found.contains(n.toLowerCase())).toList();
+
+        if (!SOSCollection.isEmpty(missing)) {
+            throw new JocConfigurationException("The following assigned alternative name(s) were not found: " + String.join(", ", missing));
         }
     }
 

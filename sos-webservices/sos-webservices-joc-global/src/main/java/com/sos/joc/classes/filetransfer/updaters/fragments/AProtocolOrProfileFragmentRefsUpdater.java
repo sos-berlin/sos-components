@@ -8,7 +8,6 @@ import org.slf4j.LoggerFactory;
 
 import com.sos.commons.hibernate.exception.SOSHibernateException;
 import com.sos.commons.util.SOSCollection;
-import com.sos.commons.util.SOSString;
 import com.sos.inventory.model.filetransfer.FileTransferProfile;
 import com.sos.inventory.model.filetransfer.fragments.protocol.AzureBlobStorageFragment;
 import com.sos.inventory.model.filetransfer.fragments.protocol.FtpFragment;
@@ -34,9 +33,11 @@ public abstract class AProtocolOrProfileFragmentRefsUpdater<F, R> {
 
     protected abstract F readAlternative(DBItemInventoryConfiguration c) throws Exception;
 
-    protected abstract String getAlternativeName(F f);
+    protected abstract List<String> getAlternativeNames(F f);
 
-    protected abstract void setAlternativeName(F f, String newName);
+    protected abstract boolean needsUpdateAlternativeName(F f, String newName);
+
+    protected abstract void setAlternativeName(F f, String oldName, String newName);
 
     protected abstract List<DBItemInventoryConfiguration> getAlternatives(InventoryDBLayer dbLayer, String name) throws SOSHibernateException;
 
@@ -64,24 +65,23 @@ public abstract class AProtocolOrProfileFragmentRefsUpdater<F, R> {
             for (DBItemInventoryConfiguration c : alternatives) {
                 F f = readAlternative(c);
                 if (isDebugEnabled) {
-                    LOGGER
-                        .debug(
-                            String
-                                .format(
-                                    "[%s][%s][%s=%s, alternativeName=%s]new name=%s",
+                    // @formatter:off
+                    LOGGER.debug(String.format(
+                                    "[%s][%s][%s=%s, alternativeNames=%s]new name=%s",
                                     getLogPrefix(),
                                     config.getTypeAsEnum(),
                                     getLogObjectName(),
                                     c.getPath(),
-                                    getAlternativeName(f),
+                                    getAlternativeNames(f),
                                     newName));
+                    // @formatter:on
                 }
 
-                if (SOSString.isEmpty(getAlternativeName(f)) || newName.equalsIgnoreCase(getAlternativeName(f))) {
+                if (!needsUpdateAlternativeName(f, newName)) {
                     continue;
                 }
 
-                setAlternativeName(f, newName);
+                setAlternativeName(f, config.getName(), newName);
                 c.setContent(Globals.objectMapper.writeValueAsString(f));
                 c.setReleased(false);
                 ACommonFragmentRefsUpdater.applyChange(dbLayer, c, items, events);

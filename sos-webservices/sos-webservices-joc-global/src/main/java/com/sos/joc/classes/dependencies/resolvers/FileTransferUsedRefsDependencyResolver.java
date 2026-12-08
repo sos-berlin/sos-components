@@ -8,6 +8,7 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.sos.commons.util.SOSCollection;
 import com.sos.commons.util.SOSString;
 import com.sos.inventory.model.filetransfer.FileTransferProfile;
 import com.sos.inventory.model.filetransfer.fragments.protocol.AProtocolFragment;
@@ -286,8 +287,12 @@ public class FileTransferUsedRefsDependencyResolver {
             f.getDecryptionFragmentName(),
             fragmentTypeForLog + ".decryptionFragmentName");
 
-        // 2) Alternative name
-        resolveName(dbLayer, item, allItemsGrouped, type, f.getAlternativeFragmentName(), fragmentTypeForLog + ".alternative");
+        // 2) Alternative names
+        if (!SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
+            for (String alternative : f.getAlternativeFragmentNames()) {
+                resolveName(dbLayer, item, allItemsGrouped, type, alternative, fragmentTypeForLog + ".alternative");
+            }
+        }
     }
 
     private static void resolveProfileFragment(InventoryDBLayer dbLayer, ReferencedDbItem item,
