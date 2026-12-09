@@ -26,6 +26,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
     "recursive",
     "objectTypes",
     "onlyValidObjects",
+    "forInventory",
     "auditLog"
 })
 public class RequestFolder {
@@ -54,6 +55,8 @@ public class RequestFolder {
     private List<ConfigurationType> objectTypes = new ArrayList<ConfigurationType>();
     @JsonProperty("onlyValidObjects")
     private Boolean onlyValidObjects = false;
+    @JsonProperty("forInventory")
+    private Boolean forInventory = true;
     /**
      * auditParams
      * <p>
@@ -139,6 +142,16 @@ public class RequestFolder {
         this.onlyValidObjects = onlyValidObjects;
     }
 
+    @JsonProperty("forInventory")
+    public Boolean getForInventory() {
+        return forInventory;
+    }
+
+    @JsonProperty("forInventory")
+    public void setForInventory(Boolean forInventory) {
+        this.forInventory = forInventory;
+    }
+
     /**
      * auditParams
      * <p>
@@ -163,12 +176,12 @@ public class RequestFolder {
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this).append("controllerId", controllerId).append("path", path).append("recursive", recursive).append("objectTypes", objectTypes).append("onlyValidObjects", onlyValidObjects).append("auditLog", auditLog).toString();
+        return new ToStringBuilder(this).append("controllerId", controllerId).append("path", path).append("recursive", recursive).append("objectTypes", objectTypes).append("onlyValidObjects", onlyValidObjects).append("forInventory", forInventory).append("auditLog", auditLog).toString();
     }
 
     @Override
     public int hashCode() {
-        return new HashCodeBuilder().append(path).append(controllerId).append(auditLog).append(objectTypes).append(recursive).append(onlyValidObjects).toHashCode();
+        return new HashCodeBuilder().append(path).append(controllerId).append(forInventory).append(auditLog).append(objectTypes).append(recursive).append(onlyValidObjects).toHashCode();
     }
 
     @Override
@@ -180,7 +193,7 @@ public class RequestFolder {
             return false;
         }
         RequestFolder rhs = ((RequestFolder) other);
-        return new EqualsBuilder().append(path, rhs.path).append(controllerId, rhs.controllerId).append(auditLog, rhs.auditLog).append(objectTypes, rhs.objectTypes).append(recursive, rhs.recursive).append(onlyValidObjects, rhs.onlyValidObjects).isEquals();
+        return new EqualsBuilder().append(path, rhs.path).append(controllerId, rhs.controllerId).append(forInventory, rhs.forInventory).append(auditLog, rhs.auditLog).append(objectTypes, rhs.objectTypes).append(recursive, rhs.recursive).append(onlyValidObjects, rhs.onlyValidObjects).isEquals();
     }
 
 }
