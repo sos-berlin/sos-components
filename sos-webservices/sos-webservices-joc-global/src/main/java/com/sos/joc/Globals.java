@@ -543,7 +543,7 @@ public class Globals {
     
     public static ConfigurationGlobalsCertificate getConfigurationGlobalsCertificate() {
         return configurationGlobals == null ? new ConfigurationGlobalsCertificate() : (ConfigurationGlobalsCertificate) configurationGlobals
-                .getConfigurationSection(DefaultSections.certificate);
+                .getConfigurationSection(DefaultSections.certificates);
     }
 
     // -1: current version is older, 0: current version is equal, 1: current version
