@@ -14,7 +14,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
     "commandAfterOperationOnError",
     "commandAfterOperationFinal"
 })
-public class PostProcessing {
+public class WebdavFragmentRefPostProcessing {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
@@ -45,7 +45,7 @@ public class PostProcessing {
      * No args constructor for use in serialization
      * 
      */
-    public PostProcessing() {
+    public WebdavFragmentRefPostProcessing() {
     }
 
     /**
@@ -54,7 +54,7 @@ public class PostProcessing {
      * @param commandAfterOperationFinal
      * @param commandAfterOperationOnError
      */
-    public PostProcessing(String commandAfterOperationOnSuccess, String commandAfterOperationOnError, String commandAfterOperationFinal) {
+    public WebdavFragmentRefPostProcessing(String commandAfterOperationOnSuccess, String commandAfterOperationOnError, String commandAfterOperationFinal) {
         super();
         this.commandAfterOperationOnSuccess = commandAfterOperationOnSuccess;
         this.commandAfterOperationOnError = commandAfterOperationOnError;
@@ -142,10 +142,10 @@ public class PostProcessing {
         if (other == this) {
             return true;
         }
-        if ((other instanceof PostProcessing) == false) {
+        if ((other instanceof WebdavFragmentRefPostProcessing) == false) {
             return false;
         }
-        PostProcessing rhs = ((PostProcessing) other);
+        WebdavFragmentRefPostProcessing rhs = ((WebdavFragmentRefPostProcessing) other);
         return new EqualsBuilder().append(commandAfterOperationOnSuccess, rhs.commandAfterOperationOnSuccess).append(commandAfterOperationOnError, rhs.commandAfterOperationOnError).append(commandAfterOperationFinal, rhs.commandAfterOperationFinal).isEquals();
     }
 

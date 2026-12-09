@@ -3,9 +3,8 @@ package com.sos.inventory.model.filetransfer.fragments.protocol;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.sos.inventory.model.filetransfer.fragments.protocol.common.ssl.Ssl;
+import com.sos.inventory.model.filetransfer.fragments.protocol.common.BasicAuthentication;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -19,19 +18,14 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonPropertyOrder({
-    "ssl"
+    "authentication"
 })
 public class HttpFragment
     extends AHttpFragment
 {
 
-    /**
-     * TLS configuration. Choose either a trusted store or an untrusted server.
-     * 
-     */
-    @JsonProperty("ssl")
-    @JsonPropertyDescription("TLS configuration. Choose either a trusted store or an untrusted server.")
-    private Ssl ssl;
+    @JsonProperty("authentication")
+    private BasicAuthentication authentication;
 
     /**
      * No args constructor for use in serialization
@@ -42,39 +36,31 @@ public class HttpFragment
 
     /**
      * 
-     * @param ssl
+     * @param authentication
      */
-    public HttpFragment(Ssl ssl) {
+    public HttpFragment(BasicAuthentication authentication) {
         super();
-        this.ssl = ssl;
+        this.authentication = authentication;
     }
 
-    /**
-     * TLS configuration. Choose either a trusted store or an untrusted server.
-     * 
-     */
-    @JsonProperty("ssl")
-    public Ssl getSsl() {
-        return ssl;
+    @JsonProperty("authentication")
+    public BasicAuthentication getAuthentication() {
+        return authentication;
     }
 
-    /**
-     * TLS configuration. Choose either a trusted store or an untrusted server.
-     * 
-     */
-    @JsonProperty("ssl")
-    public void setSsl(Ssl ssl) {
-        this.ssl = ssl;
+    @JsonProperty("authentication")
+    public void setAuthentication(BasicAuthentication authentication) {
+        this.authentication = authentication;
     }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this).appendSuper(super.toString()).append("ssl", ssl).toString();
+        return new ToStringBuilder(this).appendSuper(super.toString()).append("authentication", authentication).toString();
     }
 
     @Override
     public int hashCode() {
-        return new HashCodeBuilder().appendSuper(super.hashCode()).append(ssl).toHashCode();
+        return new HashCodeBuilder().appendSuper(super.hashCode()).append(authentication).toHashCode();
     }
 
     @Override
@@ -86,7 +72,7 @@ public class HttpFragment
             return false;
         }
         HttpFragment rhs = ((HttpFragment) other);
-        return new EqualsBuilder().appendSuper(super.equals(other)).append(ssl, rhs.ssl).isEquals();
+        return new EqualsBuilder().appendSuper(super.equals(other)).append(authentication, rhs.authentication).isEquals();
     }
 
 }

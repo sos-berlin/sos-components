@@ -29,7 +29,7 @@ public class SftpFragmentRef
 {
 
     /**
-     * SSH processing options.
+     * Processing options.
      * <p>
      * 
      * 
@@ -75,7 +75,7 @@ public class SftpFragmentRef
     }
 
     /**
-     * SSH processing options.
+     * Processing options.
      * <p>
      * 
      * 
@@ -86,7 +86,7 @@ public class SftpFragmentRef
     }
 
     /**
-     * SSH processing options.
+     * Processing options.
      * <p>
      * 
      * 

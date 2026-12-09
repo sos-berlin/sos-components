@@ -26,7 +26,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 public class Local {
 
     /**
-     * SSH processing options.
+     * Processing options.
      * <p>
      * 
      * 
@@ -62,7 +62,7 @@ public class Local {
     }
 
     /**
-     * SSH processing options.
+     * Processing options.
      * <p>
      * 
      * 
@@ -73,7 +73,7 @@ public class Local {
     }
 
     /**
-     * SSH processing options.
+     * Processing options.
      * <p>
      * 
      * 

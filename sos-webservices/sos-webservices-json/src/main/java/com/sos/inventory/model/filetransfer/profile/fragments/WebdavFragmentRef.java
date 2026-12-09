@@ -22,7 +22,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 @JsonPropertyOrder({
     "httpHeaders",
     "rename",
-    "postProcessing"
+    "processing"
 })
 public class WebdavFragmentRef
     extends FragmentRefBase
@@ -45,8 +45,14 @@ public class WebdavFragmentRef
     @JsonProperty("rename")
     @JsonPropertyDescription("Rename rule. Usable by any profile.")
     private Rename rename;
-    @JsonProperty("postProcessing")
-    private PostProcessing postProcessing;
+    /**
+     * WebDAV processing options.
+     * <p>
+     * 
+     * 
+     */
+    @JsonProperty("processing")
+    private WebdavFragmentRefProcessing processing;
 
     /**
      * No args constructor for use in serialization
@@ -57,15 +63,15 @@ public class WebdavFragmentRef
 
     /**
      * 
-     * @param postProcessing
      * @param rename
+     * @param processing
      * @param httpHeaders
      */
-    public WebdavFragmentRef(HttpHeaders httpHeaders, Rename rename, PostProcessing postProcessing) {
+    public WebdavFragmentRef(HttpHeaders httpHeaders, Rename rename, WebdavFragmentRefProcessing processing) {
         super();
         this.httpHeaders = httpHeaders;
         this.rename = rename;
-        this.postProcessing = postProcessing;
+        this.processing = processing;
     }
 
     /**
@@ -112,24 +118,36 @@ public class WebdavFragmentRef
         this.rename = rename;
     }
 
-    @JsonProperty("postProcessing")
-    public PostProcessing getPostProcessing() {
-        return postProcessing;
+    /**
+     * WebDAV processing options.
+     * <p>
+     * 
+     * 
+     */
+    @JsonProperty("processing")
+    public WebdavFragmentRefProcessing getProcessing() {
+        return processing;
     }
 
-    @JsonProperty("postProcessing")
-    public void setPostProcessing(PostProcessing postProcessing) {
-        this.postProcessing = postProcessing;
+    /**
+     * WebDAV processing options.
+     * <p>
+     * 
+     * 
+     */
+    @JsonProperty("processing")
+    public void setProcessing(WebdavFragmentRefProcessing processing) {
+        this.processing = processing;
     }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this).appendSuper(super.toString()).append("httpHeaders", httpHeaders).append("rename", rename).append("postProcessing", postProcessing).toString();
+        return new ToStringBuilder(this).appendSuper(super.toString()).append("httpHeaders", httpHeaders).append("rename", rename).append("processing", processing).toString();
     }
 
     @Override
     public int hashCode() {
-        return new HashCodeBuilder().appendSuper(super.hashCode()).append(postProcessing).append(httpHeaders).append(rename).toHashCode();
+        return new HashCodeBuilder().appendSuper(super.hashCode()).append(processing).append(httpHeaders).append(rename).toHashCode();
     }
 
     @Override
@@ -141,7 +159,7 @@ public class WebdavFragmentRef
             return false;
         }
         WebdavFragmentRef rhs = ((WebdavFragmentRef) other);
-        return new EqualsBuilder().appendSuper(super.equals(other)).append(postProcessing, rhs.postProcessing).append(httpHeaders, rhs.httpHeaders).append(rename, rhs.rename).isEquals();
+        return new EqualsBuilder().appendSuper(super.equals(other)).append(processing, rhs.processing).append(httpHeaders, rhs.httpHeaders).append(rename, rhs.rename).isEquals();
     }
 
 }

@@ -6,7 +6,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.sos.inventory.model.filetransfer.fragments.protocol.azure.AzureBSAuthentication;
-import com.sos.inventory.model.filetransfer.fragments.protocol.common.UrlConnection;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -20,38 +19,12 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonPropertyOrder({
-    "jumpFragmentName",
-    "httpProxyFragmentName",
-    "connection",
     "authentication"
 })
 public class AzureBlobStorageFragment
-    extends AProtocolFragment
+    extends AHttpFragment
 {
 
-    /**
-     * string without < and >
-     * <p>
-     * 
-     * 
-     */
-    @JsonProperty("jumpFragmentName")
-    private String jumpFragmentName;
-    /**
-     * string without < and >
-     * <p>
-     * 
-     * 
-     */
-    @JsonProperty("httpProxyFragmentName")
-    private String httpProxyFragmentName;
-    /**
-     * 
-     * (Required)
-     * 
-     */
-    @JsonProperty("connection")
-    private UrlConnection connection;
     /**
      * Azure Blob Storage authentication. Provide either 'sharedKey' or 'sasToken'.
      * (Required)
@@ -70,81 +43,11 @@ public class AzureBlobStorageFragment
 
     /**
      * 
-     * @param jumpFragmentName
-     * @param httpProxyFragmentName
-     * @param connection
      * @param authentication
      */
-    public AzureBlobStorageFragment(String jumpFragmentName, String httpProxyFragmentName, UrlConnection connection, AzureBSAuthentication authentication) {
+    public AzureBlobStorageFragment(AzureBSAuthentication authentication) {
         super();
-        this.jumpFragmentName = jumpFragmentName;
-        this.httpProxyFragmentName = httpProxyFragmentName;
-        this.connection = connection;
         this.authentication = authentication;
-    }
-
-    /**
-     * string without < and >
-     * <p>
-     * 
-     * 
-     */
-    @JsonProperty("jumpFragmentName")
-    public String getJumpFragmentName() {
-        return jumpFragmentName;
-    }
-
-    /**
-     * string without < and >
-     * <p>
-     * 
-     * 
-     */
-    @JsonProperty("jumpFragmentName")
-    public void setJumpFragmentName(String jumpFragmentName) {
-        this.jumpFragmentName = jumpFragmentName;
-    }
-
-    /**
-     * string without < and >
-     * <p>
-     * 
-     * 
-     */
-    @JsonProperty("httpProxyFragmentName")
-    public String getHttpProxyFragmentName() {
-        return httpProxyFragmentName;
-    }
-
-    /**
-     * string without < and >
-     * <p>
-     * 
-     * 
-     */
-    @JsonProperty("httpProxyFragmentName")
-    public void setHttpProxyFragmentName(String httpProxyFragmentName) {
-        this.httpProxyFragmentName = httpProxyFragmentName;
-    }
-
-    /**
-     * 
-     * (Required)
-     * 
-     */
-    @JsonProperty("connection")
-    public UrlConnection getConnection() {
-        return connection;
-    }
-
-    /**
-     * 
-     * (Required)
-     * 
-     */
-    @JsonProperty("connection")
-    public void setConnection(UrlConnection connection) {
-        this.connection = connection;
     }
 
     /**
@@ -169,12 +72,12 @@ public class AzureBlobStorageFragment
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this).appendSuper(super.toString()).append("jumpFragmentName", jumpFragmentName).append("httpProxyFragmentName", httpProxyFragmentName).append("connection", connection).append("authentication", authentication).toString();
+        return new ToStringBuilder(this).appendSuper(super.toString()).append("authentication", authentication).toString();
     }
 
     @Override
     public int hashCode() {
-        return new HashCodeBuilder().appendSuper(super.hashCode()).append(jumpFragmentName).append(httpProxyFragmentName).append(connection).append(authentication).toHashCode();
+        return new HashCodeBuilder().appendSuper(super.hashCode()).append(authentication).toHashCode();
     }
 
     @Override
@@ -186,7 +89,7 @@ public class AzureBlobStorageFragment
             return false;
         }
         AzureBlobStorageFragment rhs = ((AzureBlobStorageFragment) other);
-        return new EqualsBuilder().appendSuper(super.equals(other)).append(jumpFragmentName, rhs.jumpFragmentName).append(httpProxyFragmentName, rhs.httpProxyFragmentName).append(connection, rhs.connection).append(authentication, rhs.authentication).isEquals();
+        return new EqualsBuilder().appendSuper(super.equals(other)).append(authentication, rhs.authentication).isEquals();
     }
 
 }

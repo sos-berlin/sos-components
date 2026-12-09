@@ -3,10 +3,11 @@ package com.sos.inventory.model.filetransfer.fragments.protocol;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.sos.inventory.model.filetransfer.common.HttpHeaders;
-import com.sos.inventory.model.filetransfer.fragments.protocol.common.BasicAuthentication;
 import com.sos.inventory.model.filetransfer.fragments.protocol.common.UrlConnection;
+import com.sos.inventory.model.filetransfer.fragments.protocol.common.ssl.Ssl;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -23,7 +24,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
     "jumpFragmentName",
     "httpProxyFragmentName",
     "connection",
-    "authentication",
+    "ssl",
     "httpHeaders"
 })
 public class AHttpFragment
@@ -53,8 +54,13 @@ public class AHttpFragment
      */
     @JsonProperty("connection")
     private UrlConnection connection;
-    @JsonProperty("authentication")
-    private BasicAuthentication authentication;
+    /**
+     * TLS configuration. Choose either a trusted store or an untrusted server.
+     * 
+     */
+    @JsonProperty("ssl")
+    @JsonPropertyDescription("TLS configuration. Choose either a trusted store or an untrusted server.")
+    private Ssl ssl;
     /**
      * HTTP Headers
      * <p>
@@ -77,14 +83,14 @@ public class AHttpFragment
      * @param httpProxyFragmentName
      * @param connection
      * @param httpHeaders
-     * @param authentication
+     * @param ssl
      */
-    public AHttpFragment(String jumpFragmentName, String httpProxyFragmentName, UrlConnection connection, BasicAuthentication authentication, HttpHeaders httpHeaders) {
+    public AHttpFragment(String jumpFragmentName, String httpProxyFragmentName, UrlConnection connection, Ssl ssl, HttpHeaders httpHeaders) {
         super();
         this.jumpFragmentName = jumpFragmentName;
         this.httpProxyFragmentName = httpProxyFragmentName;
         this.connection = connection;
-        this.authentication = authentication;
+        this.ssl = ssl;
         this.httpHeaders = httpHeaders;
     }
 
@@ -152,14 +158,22 @@ public class AHttpFragment
         this.connection = connection;
     }
 
-    @JsonProperty("authentication")
-    public BasicAuthentication getAuthentication() {
-        return authentication;
+    /**
+     * TLS configuration. Choose either a trusted store or an untrusted server.
+     * 
+     */
+    @JsonProperty("ssl")
+    public Ssl getSsl() {
+        return ssl;
     }
 
-    @JsonProperty("authentication")
-    public void setAuthentication(BasicAuthentication authentication) {
-        this.authentication = authentication;
+    /**
+     * TLS configuration. Choose either a trusted store or an untrusted server.
+     * 
+     */
+    @JsonProperty("ssl")
+    public void setSsl(Ssl ssl) {
+        this.ssl = ssl;
     }
 
     /**
@@ -186,12 +200,12 @@ public class AHttpFragment
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this).appendSuper(super.toString()).append("jumpFragmentName", jumpFragmentName).append("httpProxyFragmentName", httpProxyFragmentName).append("connection", connection).append("authentication", authentication).append("httpHeaders", httpHeaders).toString();
+        return new ToStringBuilder(this).appendSuper(super.toString()).append("jumpFragmentName", jumpFragmentName).append("httpProxyFragmentName", httpProxyFragmentName).append("connection", connection).append("ssl", ssl).append("httpHeaders", httpHeaders).toString();
     }
 
     @Override
     public int hashCode() {
-        return new HashCodeBuilder().appendSuper(super.hashCode()).append(jumpFragmentName).append(httpProxyFragmentName).append(connection).append(httpHeaders).append(authentication).toHashCode();
+        return new HashCodeBuilder().appendSuper(super.hashCode()).append(jumpFragmentName).append(httpProxyFragmentName).append(connection).append(httpHeaders).append(ssl).toHashCode();
     }
 
     @Override
@@ -203,7 +217,7 @@ public class AHttpFragment
             return false;
         }
         AHttpFragment rhs = ((AHttpFragment) other);
-        return new EqualsBuilder().appendSuper(super.equals(other)).append(jumpFragmentName, rhs.jumpFragmentName).append(httpProxyFragmentName, rhs.httpProxyFragmentName).append(connection, rhs.connection).append(httpHeaders, rhs.httpHeaders).append(authentication, rhs.authentication).isEquals();
+        return new EqualsBuilder().appendSuper(super.equals(other)).append(jumpFragmentName, rhs.jumpFragmentName).append(httpProxyFragmentName, rhs.httpProxyFragmentName).append(connection, rhs.connection).append(httpHeaders, rhs.httpHeaders).append(ssl, rhs.ssl).isEquals();
     }
 
 }

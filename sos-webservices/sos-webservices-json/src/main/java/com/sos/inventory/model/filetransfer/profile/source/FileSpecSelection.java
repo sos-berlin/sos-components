@@ -1,7 +1,6 @@
 
 package com.sos.inventory.model.filetransfer.profile.source;
 
-import java.util.List;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -35,8 +34,14 @@ public class FileSpecSelection {
      */
     @JsonProperty("directory")
     private String directory;
+    /**
+     * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
+     * <p>
+     * 
+     * 
+     */
     @JsonProperty("excludedDirectories")
-    private List<String> excludedDirectories = null;
+    private String excludedDirectories;
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
      * <p>
@@ -60,7 +65,7 @@ public class FileSpecSelection {
      * @param recursive
      * @param fileSpec
      */
-    public FileSpecSelection(String fileSpec, String directory, List<String> excludedDirectories, String recursive) {
+    public FileSpecSelection(String fileSpec, String directory, String excludedDirectories, String recursive) {
         super();
         this.fileSpec = fileSpec;
         this.directory = directory;
@@ -114,13 +119,25 @@ public class FileSpecSelection {
         this.directory = directory;
     }
 
+    /**
+     * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
+     * <p>
+     * 
+     * 
+     */
     @JsonProperty("excludedDirectories")
-    public List<String> getExcludedDirectories() {
+    public String getExcludedDirectories() {
         return excludedDirectories;
     }
 
+    /**
+     * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
+     * <p>
+     * 
+     * 
+     */
     @JsonProperty("excludedDirectories")
-    public void setExcludedDirectories(List<String> excludedDirectories) {
+    public void setExcludedDirectories(String excludedDirectories) {
         this.excludedDirectories = excludedDirectories;
     }
 

@@ -28,7 +28,7 @@ public class FtpFragmentRef
 {
 
     /**
-     * SSH processing options.
+     * Processing options.
      * <p>
      * 
      * 
@@ -64,7 +64,7 @@ public class FtpFragmentRef
     }
 
     /**
-     * SSH processing options.
+     * Processing options.
      * <p>
      * 
      * 
@@ -75,7 +75,7 @@ public class FtpFragmentRef
     }
 
     /**
-     * SSH processing options.
+     * Processing options.
      * <p>
      * 
      * 
