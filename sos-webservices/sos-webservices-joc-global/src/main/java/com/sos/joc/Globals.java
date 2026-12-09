@@ -30,6 +30,7 @@ import com.sos.joc.classes.SSLContext;
 import com.sos.joc.classes.proxy.Proxies;
 import com.sos.joc.cluster.configuration.globals.ConfigurationGlobals;
 import com.sos.joc.cluster.configuration.globals.ConfigurationGlobals.DefaultSections;
+import com.sos.joc.cluster.configuration.globals.ConfigurationGlobalsCertificate;
 import com.sos.joc.cluster.configuration.globals.ConfigurationGlobalsDailyPlan;
 import com.sos.joc.cluster.configuration.globals.ConfigurationGlobalsGit;
 import com.sos.joc.cluster.configuration.globals.ConfigurationGlobalsIdentityService;
@@ -538,6 +539,11 @@ public class Globals {
     public static ConfigurationGlobalsKiosk getConfigurationGlobalsKiosk() {
         return configurationGlobals == null ? new ConfigurationGlobalsKiosk() : (ConfigurationGlobalsKiosk) configurationGlobals
                 .getConfigurationSection(DefaultSections.kiosk);
+    }
+    
+    public static ConfigurationGlobalsCertificate getConfigurationGlobalsCertificate() {
+        return configurationGlobals == null ? new ConfigurationGlobalsCertificate() : (ConfigurationGlobalsCertificate) configurationGlobals
+                .getConfigurationSection(DefaultSections.certificate);
     }
 
     // -1: current version is older, 0: current version is equal, 1: current version

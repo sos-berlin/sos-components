@@ -110,12 +110,38 @@ public class SOSAuthDetailedFolderPermissions {
         Optional<Set<Folder>> deniedFoldersOpt = deniedFolders.isEmpty() ? Optional.empty() : Optional.of(deniedFolders);
         return new AuthFolders(allowedFoldersOpt, deniedFoldersOpt);
     }
+    
+    public boolean getPermittedJocPermissions(Predicate<String> expectedPermission) {
+        boolean foldersAreSpecified = false;
+        
+        for (Map.Entry<UniqueRole, PermissionsPerRole> permission : permissions.entrySet()) {
+            if (hasFolders(permission.getValue(), "")) {
+                foldersAreSpecified = true;
+                Set<String> jocPermissionsOfRole = getJocPermissions(permission.getKey(), permission.getValue());
+                if (expectedPermissionsAreAllowed(Collections.singleton(expectedPermission), jocPermissionsOfRole)) {
+                    return true;
+                }
+            }
+        }
+        
+        if (!foldersAreSpecified) {
+            for (Map.Entry<UniqueRole, PermissionsPerRole> permission : permissions.entrySet()) {
+                if (!hasFolders(permission.getValue(), "")) {
+                    Set<String> jocPermissionsOfRole = getJocPermissions(permission.getKey(), permission.getValue());
+                    if (expectedPermissionsAreAllowed(Collections.singleton(expectedPermission), jocPermissionsOfRole)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        
+        return false;
+    }
 
     public AuthFolders getPermittedFolders(String controllerId, boolean withJocPermissions, Collection<Predicate<String>> expectedPermissions) {
         if (controllerId == null) {
             controllerId = "";
         }
-        // TODO exception if controllerId is empty?
         Set<Folder> allowedFolders = new HashSet<>();
         Set<Folder> deniedFolders = new HashSet<>();
         boolean foldersAreSpecified = false;
@@ -165,6 +191,97 @@ public class SOSAuthDetailedFolderPermissions {
                 allowedFolders);
         Optional<Set<Folder>> deniedFoldersOpt = deniedFolders.isEmpty() ? Optional.empty() : Optional.of(deniedFolders);
         return new AuthFolders(allowedFoldersOpt, deniedFoldersOpt);
+    }
+    
+    public boolean getPermittedControllerPermissions(String controllerId, Predicate<String> expectedPermission) {
+        if (controllerId == null) {
+            controllerId = "";
+        }
+        boolean permissionsOfControllerIdAreSpecified = false;
+        boolean foldersAreSpecified = false;
+        Set<Predicate<String>> expectedPermissions = Collections.singleton(expectedPermission);
+        
+        if (!controllerId.isEmpty()) {
+            // controllerId permissions
+            for (Map.Entry<UniqueRole, PermissionsPerRole> permission : permissions.entrySet()) {
+                Set<String> permissions = permission.getValue().permissions().getOrDefault(controllerId, Collections.emptySet());
+                if (permissions.isEmpty()) {
+                    continue;
+                } else {
+                    permissionsOfControllerIdAreSpecified = true;
+                }
+                if (hasFolders(permission.getValue(), controllerId)) {
+                    foldersAreSpecified = true;
+                    if (expectedPermissionsAreAllowed(expectedPermissions, permissions)) {
+                        return true;
+                    }
+                }
+            }
+            if (!permissionsOfControllerIdAreSpecified) {
+                // Defaults permissions
+                for (Map.Entry<UniqueRole, PermissionsPerRole> permission : permissions.entrySet()) {
+                    Set<String> permissions = permission.getValue().permissions().getOrDefault("", Collections.emptySet());
+                    if (hasFolders(permission.getValue(), "")) {
+                        foldersAreSpecified = true;
+                        if (expectedPermissionsAreAllowed(expectedPermissions, permissions)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            
+            if (!foldersAreSpecified) {
+                permissionsOfControllerIdAreSpecified = false;
+                for (Map.Entry<UniqueRole, PermissionsPerRole> permission : permissions.entrySet()) {
+                    Set<String> permissions = permission.getValue().permissions().getOrDefault(controllerId, Collections.emptySet());
+                    if (permissions.isEmpty()) {
+                        continue;
+                    } else {
+                        permissionsOfControllerIdAreSpecified = true;
+                    }
+                    if (!hasFolders(permission.getValue(), controllerId)) {
+                        if (expectedPermissionsAreAllowed(expectedPermissions, permissions)) {
+                            return true;
+                        }
+                    }
+                }
+                if (!permissionsOfControllerIdAreSpecified) {
+                    // Defaults permissions
+                    for (Map.Entry<UniqueRole, PermissionsPerRole> permission : permissions.entrySet()) {
+                        Set<String> permissions = permission.getValue().permissions().getOrDefault("", Collections.emptySet());
+                        if (!hasFolders(permission.getValue(), "")) {
+                            if (expectedPermissionsAreAllowed(expectedPermissions, permissions)) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            // Defaults permissions
+            foldersAreSpecified = false;
+            for (Map.Entry<UniqueRole, PermissionsPerRole> permission : permissions.entrySet()) {
+                Set<String> permissions = permission.getValue().permissions().getOrDefault("", Collections.emptySet());
+                if (hasFolders(permission.getValue(), "")) {
+                    foldersAreSpecified = true;
+                    if (expectedPermissionsAreAllowed(expectedPermissions, permissions)) {
+                        return true;
+                    }
+                }
+            }
+            if (!foldersAreSpecified) {
+                for (Map.Entry<UniqueRole, PermissionsPerRole> permission : permissions.entrySet()) {
+                    Set<String> permissions = permission.getValue().permissions().getOrDefault("", Collections.emptySet());
+                    if (!hasFolders(permission.getValue(), "")) {
+                        if (expectedPermissionsAreAllowed(expectedPermissions, permissions)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        
+        return false;
     }
 
     private boolean expectedPermissionsAreAllowed(Collection<Predicate<String>> expectedPermissions, Set<String> perms) {

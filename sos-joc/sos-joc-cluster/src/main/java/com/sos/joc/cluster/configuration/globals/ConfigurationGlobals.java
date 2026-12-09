@@ -20,7 +20,7 @@ public class ConfigurationGlobals {
     public static final ConfigurationObjectType OBJECT_TYPE = null;
 
     public enum DefaultSections {
-       dailyplan, cleanup, joc, user, git, lognotification, identityService, kiosk
+       dailyplan, cleanup, joc, user, git, lognotification, identityService, kiosk, certificate
     }
 
     private GlobalSettings defaults = null;
@@ -36,6 +36,7 @@ public class ConfigurationGlobals {
         addDefaultSection(DefaultSections.git, 5);
         addDefaultSection(DefaultSections.kiosk, 6);
         addDefaultSection(DefaultSections.user, 7);
+        addDefaultSection(DefaultSections.certificate, 8);
     }
 
     public void setConfigurationValues(GlobalSettings values) {
@@ -114,6 +115,8 @@ public class ConfigurationGlobals {
             return new ConfigurationGlobalsIdentityService();
         case kiosk:
             return new ConfigurationGlobalsKiosk();
+        case certificate:
+            return new ConfigurationGlobalsCertificate();
         default:
             return null;
         }
