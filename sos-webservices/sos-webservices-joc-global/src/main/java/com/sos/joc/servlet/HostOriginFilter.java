@@ -17,6 +17,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 public class HostOriginFilter implements Filter {
     
@@ -37,6 +38,10 @@ public class HostOriginFilter implements Filter {
                     Optional<String> hostHost = hostHeader.map(s -> s.replace('_', '-')).map(URI::create).map(this::resolveHostname);
                     Optional<String> originHost = originHeader.map(s -> s.replace('_', '-')).map(URI::create).map(this::resolveHostname);
                     // Validate that if Origin is present, it targets your trusted host environment
+                    String errorMsg = String.format(
+                            "Warning: Request rejected because mismatch occurred comparing Host Header: %s against Origin Header: %s.", hostHeader.orElse(""),
+                            originHeader.orElse(""));
+                    
                     if (originHost.isPresent()) {
                         String ppa = Globals.sosCockpitProperties.getProperty("policy_proxy_allowlist");
                         // check forwarded only if policy_proxy_allowlist is available
@@ -44,25 +49,23 @@ public class HostOriginFilter implements Filter {
                             // proxy checks first
                             List<String> proxyAllowList = Arrays.asList(ppa.split(",")).stream().map(String::trim).toList();
                             Optional<String> forwardedHeader = Optional.ofNullable(req.getHeader("Forwarded")).filter(s -> !s.isBlank());
-                            Optional<String> forwardedHost = forwardedHeader.flatMap(this::extractForwardedHostname).map(s -> s.replace('_', '-')).map(URI::create)
-                                    .map(this::resolveHostname);
+                            Optional<String> forwardedHost = forwardedHeader.flatMap(this::extractForwardedHostname)
+                                .filter(s -> !s.isBlank())
+                                .map(s -> s.replace('_', '-'))
+                                .map(URI::create)
+                                .map(this::resolveHostname);
                             if (forwardedHost.isEmpty()) {
                                 forwardedHeader = Optional.ofNullable(req.getHeader("X-Forwarded-Host")).filter(s -> !s.isBlank());
                                 forwardedHost = forwardedHeader.map(s -> s.replace('_', '-')).map(URI::create).map(this::resolveHostname);
                             }
                             if (forwardedHost.isPresent()) {
                                 if (!proxyAllowList.contains(forwardedHost.get())) {
-                                    System.out.println("Warning: Request rejected because mismatch occurred. client address: " + 
-                                            request.getRemoteAddr() + " does not match any entry from policy_proxy_allowlist.");
                                     LOGGER.warn("Warning: Request rejected because mismatch occurred. client address: " + 
                                             request.getRemoteAddr() + " does not match any entry from policy_proxy_allowlist.");
                                     // if proxies do not match no error is raised, only a warning is logged 
                                     // instead Origin-Host check is performed, which may raise an error
                                     if (hostHost.isPresent() && !originHost.equals(hostHost)) {
-                                        System.out.println("Warning: Request rejected because mismatch occurred comparing Host Header: " + hostHeader.orElse("")
-                                                + " against Origin Header: " + originHeader.orElse("") + ".");
-                                        LOGGER.warn("Warning: Request rejected because mismatch occurred comparing Host Header: " + hostHeader.orElse("")
-                                                + " against Origin Header: " + originHeader.orElse("") + ".");
+                                        send400(errorMsg, response);
                                         return;
                                     }
 //                                if (!originHost.equals(forwardedHost)) {
@@ -74,22 +77,26 @@ public class HostOriginFilter implements Filter {
                         } else {
                             // Origin-Host check only
                             if (hostHost.isPresent() && !originHost.equals(hostHost)) {
-                                System.out.println("Warning: Request rejected because mismatch occurred comparing Host Header: " + hostHeader.orElse("")
-                                        + " against Origin Header: " + originHeader.orElse("") + ".");
-                                LOGGER.warn("Warning: Request rejected because mismatch occurred comparing Host Header: " + hostHeader.orElse("")
-                                        + " against Origin Header: " + originHeader.orElse("") + ".");
+                                send400(errorMsg, response);
                                 return;
                             }
                         }
                     }
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                LOGGER.warn(e.toString());
             }
         }
         chain.doFilter(request, response);
     }
-
+    
+    private void send400(String errorMsg, ServletResponse response) {
+        LOGGER.warn(errorMsg);
+        HttpServletResponse resp = (HttpServletResponse) response;
+        resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+        //throw new ServletException(errorMsg);
+    }
+    
     private Optional<String> extractForwardedHostname(String forwarded) {
         return Arrays.asList(forwarded.split(";")).stream().filter(part -> part.startsWith("host=")).findAny().map(host -> host.substring(5)
                 .replaceAll("\"", ""));
