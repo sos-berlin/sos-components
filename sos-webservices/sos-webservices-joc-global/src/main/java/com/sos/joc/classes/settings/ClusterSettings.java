@@ -12,11 +12,13 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.sos.joc.cluster.configuration.globals.ConfigurationGlobalsCertificate;
 import com.sos.joc.cluster.configuration.globals.ConfigurationGlobalsJoc;
 import com.sos.joc.cluster.configuration.globals.ConfigurationGlobalsJoc.ShowViewName;
 import com.sos.joc.cluster.configuration.globals.ConfigurationGlobalsKiosk;
 import com.sos.joc.cluster.configuration.globals.ConfigurationGlobalsUser;
 import com.sos.joc.cluster.configuration.globals.common.ConfigurationEntry;
+import com.sos.joc.model.CertificateProperties;
 import com.sos.joc.model.KioskViewProperties;
 import com.sos.joc.model.ShowViewProperties;
 import com.sos.joc.model.SuffixPrefix;
@@ -206,5 +208,24 @@ public class ClusterSettings {
             return Optional.of(msg.toString());
         }
         return Optional.empty();
+    }
+
+    public static CertificateProperties getCertificates(ConfigurationGlobalsCertificate certSettings) {
+        CertificateProperties props = new CertificateProperties();
+        props.setSslCertificateExpiration(getIntValue(certSettings.getSslCertExpiration(), 30));
+        props.setSigningCertificateExpiration(getIntValue(certSettings.getSigningCertExpiration(), 60));
+        return props;
+    }
+    
+    private static Integer getIntValue(ConfigurationEntry entry, int _default) {
+        String val = entry.getValue();
+        if (val == null || val.isBlank()) {
+            val = entry.getDefault();
+        }
+        try {
+            return Integer.valueOf(val);
+        } catch (NumberFormatException ex) {
+            return _default;
+        }
     }
 }

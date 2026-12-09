@@ -48,6 +48,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
     "licenseType",
     "kioskRole",
     "kioskViews",
+    "certificates",
     "enableLinkChecker",
     "policies"
 })
@@ -213,6 +214,8 @@ public class Properties {
      */
     @JsonProperty("kioskViews")
     private KioskViewProperties kioskViews;
+    @JsonProperty("certificates")
+    private CertificateProperties certificates;
     /**
      * 
      * (Required)
@@ -687,6 +690,16 @@ public class Properties {
         this.kioskViews = kioskViews;
     }
 
+    @JsonProperty("certificates")
+    public CertificateProperties getCertificates() {
+        return certificates;
+    }
+
+    @JsonProperty("certificates")
+    public void setCertificates(CertificateProperties certificates) {
+        this.certificates = certificates;
+    }
+
     /**
      * 
      * (Required)
@@ -719,12 +732,12 @@ public class Properties {
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this).append("deliveryDate", deliveryDate).append("title", title).append("securityLevel", securityLevel).append("defaultProfileAccount", defaultProfileAccount).append("apiVersion", apiVersion).append("inventoryVersion", inventoryVersion).append("forceCommentsForAuditLog", forceCommentsForAuditLog).append("comments", comments).append("copy", copy).append("restore", restore).append("_import", _import).append("showViews", showViews).append("displayFoldersInViews", displayFoldersInViews).append("welcomeDoNotRemindMe", welcomeDoNotRemindMe).append("welcomeGotIt", welcomeGotIt).append("allowEmptyArguments", allowEmptyArguments).append("allowUndeclaredVariables", allowUndeclaredVariables).append("numOfTagsDisplayedAsOrderId", numOfTagsDisplayedAsOrderId).append("numOfWorkflowTagsDisplayed", numOfWorkflowTagsDisplayed).append("clusterLicense", clusterLicense).append("licenseValidFrom", licenseValidFrom).append("licenseValidUntil", licenseValidUntil).append("licenseType", licenseType).append("kioskRole", kioskRole).append("kioskViews", kioskViews).append("enableLinkChecker", enableLinkChecker).append("policies", policies).toString();
+        return new ToStringBuilder(this).append("deliveryDate", deliveryDate).append("title", title).append("securityLevel", securityLevel).append("defaultProfileAccount", defaultProfileAccount).append("apiVersion", apiVersion).append("inventoryVersion", inventoryVersion).append("forceCommentsForAuditLog", forceCommentsForAuditLog).append("comments", comments).append("copy", copy).append("restore", restore).append("_import", _import).append("showViews", showViews).append("displayFoldersInViews", displayFoldersInViews).append("welcomeDoNotRemindMe", welcomeDoNotRemindMe).append("welcomeGotIt", welcomeGotIt).append("allowEmptyArguments", allowEmptyArguments).append("allowUndeclaredVariables", allowUndeclaredVariables).append("numOfTagsDisplayedAsOrderId", numOfTagsDisplayedAsOrderId).append("numOfWorkflowTagsDisplayed", numOfWorkflowTagsDisplayed).append("clusterLicense", clusterLicense).append("licenseValidFrom", licenseValidFrom).append("licenseValidUntil", licenseValidUntil).append("licenseType", licenseType).append("kioskRole", kioskRole).append("kioskViews", kioskViews).append("certificates", certificates).append("enableLinkChecker", enableLinkChecker).append("policies", policies).toString();
     }
 
     @Override
     public int hashCode() {
-        return new HashCodeBuilder().append(enableLinkChecker).append(policies).append(clusterLicense).append(welcomeDoNotRemindMe).append(title).append(licenseValidFrom).append(securityLevel).append(licenseType).append(apiVersion).append(kioskViews).append(_import).append(allowUndeclaredVariables).append(licenseValidUntil).append(copy).append(deliveryDate).append(numOfWorkflowTagsDisplayed).append(comments).append(restore).append(displayFoldersInViews).append(numOfTagsDisplayedAsOrderId).append(kioskRole).append(defaultProfileAccount).append(forceCommentsForAuditLog).append(allowEmptyArguments).append(welcomeGotIt).append(inventoryVersion).append(showViews).toHashCode();
+        return new HashCodeBuilder().append(enableLinkChecker).append(policies).append(clusterLicense).append(welcomeDoNotRemindMe).append(title).append(licenseValidFrom).append(securityLevel).append(licenseType).append(apiVersion).append(kioskViews).append(_import).append(allowUndeclaredVariables).append(licenseValidUntil).append(copy).append(deliveryDate).append(numOfWorkflowTagsDisplayed).append(comments).append(restore).append(displayFoldersInViews).append(numOfTagsDisplayedAsOrderId).append(kioskRole).append(defaultProfileAccount).append(forceCommentsForAuditLog).append(allowEmptyArguments).append(certificates).append(welcomeGotIt).append(inventoryVersion).append(showViews).toHashCode();
     }
 
     @Override
@@ -736,7 +749,7 @@ public class Properties {
             return false;
         }
         Properties rhs = ((Properties) other);
-        return new EqualsBuilder().append(enableLinkChecker, rhs.enableLinkChecker).append(policies, rhs.policies).append(clusterLicense, rhs.clusterLicense).append(welcomeDoNotRemindMe, rhs.welcomeDoNotRemindMe).append(title, rhs.title).append(licenseValidFrom, rhs.licenseValidFrom).append(securityLevel, rhs.securityLevel).append(licenseType, rhs.licenseType).append(apiVersion, rhs.apiVersion).append(kioskViews, rhs.kioskViews).append(_import, rhs._import).append(allowUndeclaredVariables, rhs.allowUndeclaredVariables).append(licenseValidUntil, rhs.licenseValidUntil).append(copy, rhs.copy).append(deliveryDate, rhs.deliveryDate).append(numOfWorkflowTagsDisplayed, rhs.numOfWorkflowTagsDisplayed).append(comments, rhs.comments).append(restore, rhs.restore).append(displayFoldersInViews, rhs.displayFoldersInViews).append(numOfTagsDisplayedAsOrderId, rhs.numOfTagsDisplayedAsOrderId).append(kioskRole, rhs.kioskRole).append(defaultProfileAccount, rhs.defaultProfileAccount).append(forceCommentsForAuditLog, rhs.forceCommentsForAuditLog).append(allowEmptyArguments, rhs.allowEmptyArguments).append(welcomeGotIt, rhs.welcomeGotIt).append(inventoryVersion, rhs.inventoryVersion).append(showViews, rhs.showViews).isEquals();
+        return new EqualsBuilder().append(enableLinkChecker, rhs.enableLinkChecker).append(policies, rhs.policies).append(clusterLicense, rhs.clusterLicense).append(welcomeDoNotRemindMe, rhs.welcomeDoNotRemindMe).append(title, rhs.title).append(licenseValidFrom, rhs.licenseValidFrom).append(securityLevel, rhs.securityLevel).append(licenseType, rhs.licenseType).append(apiVersion, rhs.apiVersion).append(kioskViews, rhs.kioskViews).append(_import, rhs._import).append(allowUndeclaredVariables, rhs.allowUndeclaredVariables).append(licenseValidUntil, rhs.licenseValidUntil).append(copy, rhs.copy).append(deliveryDate, rhs.deliveryDate).append(numOfWorkflowTagsDisplayed, rhs.numOfWorkflowTagsDisplayed).append(comments, rhs.comments).append(restore, rhs.restore).append(displayFoldersInViews, rhs.displayFoldersInViews).append(numOfTagsDisplayedAsOrderId, rhs.numOfTagsDisplayedAsOrderId).append(kioskRole, rhs.kioskRole).append(defaultProfileAccount, rhs.defaultProfileAccount).append(forceCommentsForAuditLog, rhs.forceCommentsForAuditLog).append(allowEmptyArguments, rhs.allowEmptyArguments).append(certificates, rhs.certificates).append(welcomeGotIt, rhs.welcomeGotIt).append(inventoryVersion, rhs.inventoryVersion).append(showViews, rhs.showViews).isEquals();
     }
 
 }
