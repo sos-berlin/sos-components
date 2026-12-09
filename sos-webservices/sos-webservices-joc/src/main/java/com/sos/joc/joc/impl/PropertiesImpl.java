@@ -9,7 +9,6 @@ import com.sos.joc.classes.JOCResourceImpl;
 import com.sos.joc.classes.JocCockpitProperties;
 import com.sos.joc.classes.cluster.JocClusterService;
 import com.sos.joc.classes.settings.ClusterSettings;
-import com.sos.joc.cluster.configuration.globals.ConfigurationGlobalsCertificate;
 import com.sos.joc.cluster.configuration.globals.ConfigurationGlobalsJoc;
 import com.sos.joc.cluster.configuration.globals.ConfigurationGlobalsKiosk;
 import com.sos.joc.cluster.configuration.globals.ConfigurationGlobalsUser;
@@ -74,8 +73,9 @@ public class PropertiesImpl extends JOCResourceImpl implements IPropertiesResour
             entity.setWelcomeDoNotRemindMe(ClusterSettings.getWelcomeDoNotRemindMe(userSettings));
             entity.setWelcomeGotIt(ClusterSettings.getWelcomeGotIt(userSettings));
             
-            ConfigurationGlobalsCertificate certSettings = Globals.getConfigurationGlobalsCertificate();
-            entity.setCertificates(ClusterSettings.getCertificates(certSettings));
+            //until JOC-2326 is no longer deferred
+//            ConfigurationGlobalsCertificate certSettings = Globals.getConfigurationGlobalsCertificate();
+//            entity.setCertificates(ClusterSettings.getCertificates(certSettings));
             
             if(JocClusterService.getInstance().getCluster() != null) {
                 JocClusterService.getInstance().getCluster().getConfig().rereadClusterMode();
