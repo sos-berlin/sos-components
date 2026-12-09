@@ -13,6 +13,8 @@ import java.util.stream.Collectors;
 import com.sos.auth.records.AuthFolders;
 import com.sos.commons.hibernate.SOSHibernateSession;
 import com.sos.commons.util.SOSString;
+import com.sos.controller.model.common.SyncState;
+import com.sos.controller.model.common.SyncStateText;
 import com.sos.inventory.model.schedule.Schedule;
 import com.sos.joc.Globals;
 import com.sos.joc.classes.JOCDefaultResponse;
@@ -40,6 +42,7 @@ public abstract class AReadFolder extends JOCResourceImpl {
     private static final String INVENTORY_IMPL_PATH = JocInventory.getResourceImplPath("read/folder");
     private static final String INVENTORY_TRASH_IMPL_PATH = JocInventory.getResourceImplPath("trash/read/folder");
     private static final String DESCRIPTOR_TRASH_IMPL_PATH = "./descriptor/trash/read/folder";
+    private static final Set<SyncStateText> IN_SYNC = Set.of(SyncStateText.IN_SYNC, SyncStateText.SUSPENDED, SyncStateText.OUTSTANDING);
 
     public ResponseFolder readFolder(RequestFolder in, String action, AuthFolders authFolders) throws Exception {
         SOSHibernateSession session = null;
@@ -87,14 +90,28 @@ public abstract class AReadFolder extends JOCResourceImpl {
                     if (config == null) {// e.g. unknown type
                         continue;
                     }
+                    if (!in.getForInventory()) {
+                        if (!config.getHasDeployments() && !config.getHasReleases()) {
+                            continue;
+                        }
+                    }
+                    
                     // for in.getRecursive() == false: the folder permissions are already checked earlier
                     if (in.getRecursive() == Boolean.TRUE && !canAdd(config.getPath(), authFolders)) {
                         continue;
                     }
                     ConfigurationType type = config.getObjectType();
                     if (withSync) {
-                        config.setSyncState(SyncStateHelper.getState(currentstate, config.getId(), type, deloyedNames.get(type.intValue())));
+                        SyncState syncState = SyncStateHelper.getState(currentstate, config.getId(), type, deloyedNames.get(type.intValue()));
+                        if (!in.getForInventory()) {
+                            if (!IN_SYNC.contains(syncState.get_text())) {
+                                continue;
+                            }
+                        } else {
+                            config.setSyncState(syncState);
+                        }
                     }
+                    
                     if (type != null) {
                         switch (type) {
                         case WORKFLOW:
