@@ -23,7 +23,14 @@ public class FolderResourceImpl extends AReadFolder implements IFolderResource {
             RequestFolder in = Globals.objectMapper.readValue(inBytes, RequestFolder.class);
 
             in.setPath(normalizeFolder(in.getPath()));
-            JOCDefaultResponse response = checkPermissions(in, getBasicJocPermissions().getInventory().getView());
+            JOCDefaultResponse response = null;
+            if (in.getForInventory()) {
+                response = checkPermissions(in, getBasicJocPermissions().getInventory().getView());
+            } else {
+                checkRequiredParameter("controllerId", in.getControllerId());
+                response = checkPermissions(in, getBasicJocPermissions().getDailyPlan().getView() || getBasicJocPermissions().getFileTransfer()
+                    .getView());
+            }
             if (response == null) {
                 ResponseFolder folder = readFolder(in, IMPL_PATH);
                 folder.setDeploymentDescriptors(null);
@@ -43,6 +50,7 @@ public class FolderResourceImpl extends AReadFolder implements IFolderResource {
             RequestFolder in = Globals.objectMapper.readValue(inBytes, RequestFolder.class);
 
             in.setPath(normalizeFolder(in.getPath()));
+            in.setForInventory(true);
             JOCDefaultResponse response = checkPermissions(in, getBasicJocPermissions().getInventory().getView());
             if (response == null) {
                 ResponseFolder folder = readFolder(in, TRASH_IMPL_PATH);
