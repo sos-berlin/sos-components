@@ -23,6 +23,7 @@ import com.sos.joc.classes.ProblemHelper;
 import com.sos.joc.classes.common.SyncStateHelper;
 import com.sos.joc.classes.inventory.JocInventory;
 import com.sos.joc.classes.proxy.Proxy;
+import com.sos.joc.classes.workflow.WorkflowPaths;
 import com.sos.joc.db.deploy.DeployedConfigurationDBLayer;
 import com.sos.joc.db.deploy.DeployedConfigurationFilter;
 import com.sos.joc.db.inventory.InventoryDBLayer;
@@ -63,27 +64,38 @@ public abstract class AReadFolder extends JOCResourceImpl {
             folder.setDeliveryDate(Date.from(Instant.now()));
             folder.setPath(in.getPath());
 
-            boolean withSync = action.equals(INVENTORY_IMPL_PATH) && in.getControllerId() != null && !in.getControllerId().isEmpty();
-            JControllerState currentstate = null;
-            Map<Integer, Map<Long, String>> deloyedNames = Collections.emptyMap();
-            if (withSync) {
-                try {
-                    DeployedConfigurationDBLayer deployedDbLayer = new DeployedConfigurationDBLayer(session);
-                    DeployedConfigurationFilter deployedFilter = new DeployedConfigurationFilter();
-                    deployedFilter.setControllerId(in.getControllerId());
-                    Folder fld = new Folder();
-                    fld.setFolder(in.getPath());
-                    fld.setRecursive(in.getRecursive());
-                    deployedFilter.setFolders(Collections.singleton(fld));
-                    deployedFilter.setObjectTypes(configTypes);
-                    currentstate = Proxy.of(in.getControllerId()).currentState();
-                    deloyedNames = deployedDbLayer.getDeployedNames(deployedFilter);
-                } catch (Exception e) {
-                    ProblemHelper.postExceptionEventIfExist(Either.left(e), null, getJocError(), null);
-                }
-            }
 
             if (items != null && !items.isEmpty()) {
+                
+                boolean withSync = action.equals(INVENTORY_IMPL_PATH) && in.getControllerId() != null && !in.getControllerId().isEmpty();
+                JControllerState currentstate = null;
+                Map<Integer, Map<Long, String>> deloyedNames = Collections.emptyMap();
+                if (withSync) {
+                    try {
+                        DeployedConfigurationDBLayer deployedDbLayer = new DeployedConfigurationDBLayer(session);
+                        DeployedConfigurationFilter deployedFilter = new DeployedConfigurationFilter();
+                        deployedFilter.setControllerId(in.getControllerId());
+                        Folder fld = new Folder();
+                        fld.setFolder(in.getPath());
+                        fld.setRecursive(in.getRecursive());
+                        deployedFilter.setFolders(Collections.singleton(fld));
+                        deployedFilter.setObjectTypes(configTypes);
+                        currentstate = Proxy.of(in.getControllerId()).currentState();
+                        deloyedNames = deployedDbLayer.getDeployedNames(deployedFilter);
+                    } catch (Exception e) {
+                        ProblemHelper.postExceptionEventIfExist(Either.left(e), null, getJocError(), null);
+                    }
+                }
+                
+                Map<String, Set<String>> workflowsPerSchedule = Collections.emptyMap();
+                if (!in.getForInventory()) {
+                    Set<String> scheduleNames = items.stream()
+                        .filter(item -> ConfigurationType.SCHEDULE.equals(item.getObjectType()))
+                        .map(InventoryTreeFolderItem::getName)
+                        .collect(Collectors.toSet());
+                    workflowsPerSchedule = dbLayer.getWorkflowsPerReleasedSchedules(scheduleNames);
+                }
+                
                 ResponseFolderFileTransfer fileTransfer = new ResponseFolderFileTransfer();
                 for (InventoryTreeFolderItem item : items) {
                     ResponseFolderItem config = item.toResponseFolderItem();
@@ -94,17 +106,33 @@ public abstract class AReadFolder extends JOCResourceImpl {
                         if (!config.getHasDeployments() && !config.getHasReleases()) {
                             continue;
                         }
-                    }
-                    
-                    // for in.getRecursive() == false: the folder permissions are already checked earlier
-                    if (in.getRecursive() == Boolean.TRUE && !canAdd(config.getPath(), authFolders)) {
-                        continue;
+                        if (ConfigurationType.SCHEDULE.equals(config.getObjectType())) {
+                            // determine the referenced Workflows and use these Workflows for canAdd
+                            if (workflowsPerSchedule.getOrDefault(config.getName(), Collections.emptySet())
+                                .stream()
+                                .map(WorkflowPaths::getPath)
+                                .filter(w -> canAdd(w, authFolders))
+                                .count() == 0L) {
+                                continue;
+                            }
+                        }
+                        if (ConfigurationType.WORKFLOW.equals(config.getObjectType())) {
+                            if (!canAdd(config.getPath(), authFolders)) {
+                                continue;
+                            }
+                        }
+                    } else {
+
+                        // for in.getRecursive() == false: the folder permissions are already checked earlier
+                        if (in.getRecursive() == Boolean.TRUE && !canAdd(config.getPath(), authFolders)) {
+                            continue;
+                        }
                     }
                     ConfigurationType type = config.getObjectType();
                     if (withSync) {
                         SyncState syncState = SyncStateHelper.getState(currentstate, config.getId(), type, deloyedNames.get(type.intValue()));
                         if (!in.getForInventory()) {
-                            if (!IN_SYNC.contains(syncState.get_text())) {
+                            if (syncState != null && !IN_SYNC.contains(syncState.get_text())) {
                                 continue;
                             }
                         } else {
@@ -136,7 +164,12 @@ public abstract class AReadFolder extends JOCResourceImpl {
                             folder.getFileOrderSources().add(config);
                             break;
                         case SCHEDULE:
-                            config.setWorkflowNames(getWorkflowNames(dbLayer, config.getId(), forTrash));
+                            if (in.getForInventory()) {
+                                config.setWorkflowNames(getWorkflowNames(dbLayer, config.getId(), forTrash));
+                            } else {
+                                Set<String> workflowNames = workflowsPerSchedule.get(config.getName());
+                                config.setWorkflowNames(workflowNames == null ? null : workflowNames.stream().toList());
+                            }
                             folder.getSchedules().add(config);
                             break;
                         case INCLUDESCRIPT:
@@ -199,21 +232,38 @@ public abstract class AReadFolder extends JOCResourceImpl {
                         }
                     }
                 }
+                
+                if (!in.getForInventory()) {
+                    folder.setWorkflows(sort(folder.getWorkflows()));
+                    folder.setJobTemplates(null);
+                    folder.setJobClasses(null);
+                    folder.setJobResources(null);
+                    folder.setLocks(null);
+                    folder.setNoticeBoards(null);
+                    folder.setFileOrderSources(null);
+                    folder.setSchedules(sort(folder.getSchedules()));
+                    folder.setIncludeScripts(null);
+                    folder.setCalendars(null);
+                    folder.setReports(null);
+                    folder.setDeploymentDescriptors(null);
 
-                folder.setWorkflows(sort(folder.getWorkflows()));
-                folder.setJobTemplates(sort(folder.getJobTemplates()));
-                folder.setJobClasses(sort(folder.getJobClasses()));
-                folder.setJobResources(sort(folder.getJobResources()));
-                folder.setLocks(sort(folder.getLocks()));
-                folder.setNoticeBoards(sort(folder.getNoticeBoards()));
-                folder.setFileOrderSources(sort(folder.getFileOrderSources()));
-                folder.setSchedules(sort(folder.getSchedules()));
-                folder.setIncludeScripts(sort(folder.getIncludeScripts()));
-                folder.setCalendars(sort(folder.getCalendars()));
-                folder.setReports(sort(folder.getReports()));
-                folder.setDeploymentDescriptors(sort(folder.getDeploymentDescriptors()));
-                folder.setFileTransfer(sort(fileTransfer));
-                // folder.setFolders(sort(folder.getFolders()));
+                } else {
+
+                    folder.setWorkflows(sort(folder.getWorkflows()));
+                    folder.setJobTemplates(sort(folder.getJobTemplates()));
+                    folder.setJobClasses(sort(folder.getJobClasses()));
+                    folder.setJobResources(sort(folder.getJobResources()));
+                    folder.setLocks(sort(folder.getLocks()));
+                    folder.setNoticeBoards(sort(folder.getNoticeBoards()));
+                    folder.setFileOrderSources(sort(folder.getFileOrderSources()));
+                    folder.setSchedules(sort(folder.getSchedules()));
+                    folder.setIncludeScripts(sort(folder.getIncludeScripts()));
+                    folder.setCalendars(sort(folder.getCalendars()));
+                    folder.setReports(sort(folder.getReports()));
+                    folder.setDeploymentDescriptors(sort(folder.getDeploymentDescriptors()));
+                    folder.setFileTransfer(sort(fileTransfer));
+                    // folder.setFolders(sort(folder.getFolders()));
+                }
             }
             return folder;
         } catch (Throwable e) {
