@@ -112,7 +112,8 @@ public class ControllerSettings {
 
         Flux<JUpdateItemOperation> itemOperation = Flux.just(JUpdateItemOperation.addOrChangeSimple(calendar));
         for (String controllerId : Proxies.getControllerDbInstances().keySet()) {
-            DailyPlanSummary.getInstance(controllerId).update();
+//            JOC-2103 version 2.9.3 
+//            DailyPlanSummary.getInstance(controllerId).update();
             Map<CalendarPath, JCalendar> knownCalendars = null;
             try {
                 // JControllerApi api = ControllerApi.of(controllerId);
