@@ -227,9 +227,10 @@ public class Proxies {
                         loadApi(newCredentials);
                     }
                     EventBus.getInstance().post(new ProxyStarted(account.name(), controllerId));
-                    if (account == ProxyUser.JOC) {
-                       JOCMBeanServer.update(controllerId); 
-                    }
+//                    JOC-2103 version 2.9.3 
+//                    if (account == ProxyUser.JOC) {
+//                       JOCMBeanServer.update(controllerId); 
+//                    }
                 } else {
                     if ((account == ProxyUser.JOC && restart(newCredentials, force)) || (account == ProxyUser.HISTORY && reloadApi(newCredentials))) {
                         EventBus.getInstance().post(new ProxyRestarted(account.name(), controllerId));

@@ -500,9 +500,10 @@ public class Globals {
 
     public synchronized static void setConfigurationGlobals(ConfigurationGlobals val) {
         configurationGlobals = val;
-        if (!clusterInitialized) {
-            Proxies.getControllerDbInstances().keySet().forEach(cId -> DailyPlanSummary.getInstance(cId).update());
-        }
+//        JOC-2103 version 2.9.3 
+//        if (!clusterInitialized) {
+//            Proxies.getControllerDbInstances().keySet().forEach(cId -> DailyPlanSummary.getInstance(cId).update());
+//        }
         clusterInitialized = true;
     }
 

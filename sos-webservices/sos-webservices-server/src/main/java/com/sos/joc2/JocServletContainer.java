@@ -7,7 +7,6 @@ import org.slf4j.LoggerFactory;
 import com.sos.commons.hibernate.exception.SOSHibernateException;
 import com.sos.commons.util.SOSShell;
 import com.sos.joc.Globals;
-import com.sos.joc.bean.JOCMBeanServer;
 import com.sos.joc.classes.DependencyUpdate;
 import com.sos.joc.classes.JOCJsonCommand;
 import com.sos.joc.classes.JocCertificate;
@@ -87,7 +86,7 @@ public class JocServletContainer extends ServletContainer {
                 SOSShell.printSystemInfos();
                 SOSShell.printJVMInfos();
             }, "servlet-init2").start();
-            JOCMBeanServer.register();
+            //JOC-2103 version 2.9.3 JOCMBeanServer.register();
             if (withClusterService) {
                 JocClusterService.getInstance().start(StartupMode.automatic, true);
             }
@@ -108,7 +107,7 @@ public class JocServletContainer extends ServletContainer {
         
         // 2 - close proxies
         QuickSearchStore.close(); //insert
-        JOCMBeanServer.unregister();
+        //JOC-2103 version 2.9.3 JOCMBeanServer.unregister();
         Proxies.closeAll();
         DependencyUpdate.getInstance().close();
 
