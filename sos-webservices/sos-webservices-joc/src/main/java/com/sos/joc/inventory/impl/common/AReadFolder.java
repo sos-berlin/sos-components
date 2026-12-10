@@ -104,7 +104,7 @@ public abstract class AReadFolder extends JOCResourceImpl {
                     if (withSync) {
                         SyncState syncState = SyncStateHelper.getState(currentstate, config.getId(), type, deloyedNames.get(type.intValue()));
                         if (!in.getForInventory()) {
-                            if (!IN_SYNC.contains(syncState.get_text())) {
+                            if (syncState != null && !IN_SYNC.contains(syncState.get_text())) {
                                 continue;
                             }
                         } else {
