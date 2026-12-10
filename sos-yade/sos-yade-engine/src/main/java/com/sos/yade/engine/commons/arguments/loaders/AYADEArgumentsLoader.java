@@ -1,18 +1,28 @@
 package com.sos.yade.engine.commons.arguments.loaders;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import com.sos.commons.util.SOSMapVariableReplacer;
+import com.sos.commons.util.SOSPath;
+import com.sos.commons.util.SOSString;
+import com.sos.commons.util.arguments.base.SOSArgument;
+import com.sos.commons.util.arguments.base.SOSArgumentHelper;
 import com.sos.commons.util.loggers.base.ISOSLogger;
+import com.sos.yade.engine.commons.YADEReturnCode;
 import com.sos.yade.engine.commons.arguments.YADEArguments;
 import com.sos.yade.engine.commons.arguments.YADEClientArguments;
 import com.sos.yade.engine.commons.arguments.YADEJumpHostArguments;
 import com.sos.yade.engine.commons.arguments.YADENotificationArguments;
 import com.sos.yade.engine.commons.arguments.YADESourceArguments;
+import com.sos.yade.engine.commons.arguments.YADESourceTargetArguments;
 import com.sos.yade.engine.commons.arguments.YADETargetArguments;
+import com.sos.yade.engine.commons.arguments.loaders.json.YADEJsonArgumentsLoader;
+import com.sos.yade.engine.commons.arguments.loaders.xml.YADEXMLArgumentsLoader;
 import com.sos.yade.engine.exceptions.YADEEngineSettingsLoadException;
 
 public abstract class AYADEArgumentsLoader {
@@ -26,10 +36,26 @@ public abstract class AYADEArgumentsLoader {
     private YADENotificationArguments notificationArgs;
 
     private SOSMapVariableReplacer varReplacer;
-
     private Set<String> visitedProfiles = new HashSet<>();
 
-    public AYADEArgumentsLoader() {
+    public static AYADEArgumentsLoader createInstance(Path settings, Map<String, String> replacerMap, boolean replaceCaseSensitive,
+            boolean replacerKeepUnresolvedVariables) throws YADEEngineSettingsLoadException {
+        if (settings == null) {
+            throw new YADEEngineSettingsLoadException("missing settings file", YADEReturnCode.MISSING_REQUIRED_ARGUMENT);
+        }
+        Path s = SOSPath.toAbsoluteNormalizedPath(settings);
+        if (!Files.exists(s)) {
+            throw new YADEEngineSettingsLoadException("[" + s + "] settings file not found", YADEReturnCode.CONFIGURATION_FILE_NOT_FOUND);
+        }
+
+        AYADEArgumentsLoader loader = s.getFileName().toString().toLowerCase().endsWith(".xml") ? new YADEXMLArgumentsLoader()
+                : new YADEJsonArgumentsLoader();
+        loader.getArgs().getSettings().setValue(settings);
+        loader.setVarReplacer(new SOSMapVariableReplacer(replacerMap, replaceCaseSensitive, replacerKeepUnresolvedVariables));
+        return loader;
+    }
+
+    protected AYADEArgumentsLoader() {
         this.args = new YADEArguments();
         this.clientArgs = new YADEClientArguments();
         this.sourceArgs = new YADESourceArguments();
@@ -49,9 +75,87 @@ public abstract class AYADEArgumentsLoader {
         this.jumpHostArgs = jumpHostArgs;
     }
 
-    public abstract AYADEArgumentsLoader load(ISOSLogger logger, Path settings, String profile, String alternativeProfile,
-            Map<String, String> replacerMap, boolean replaceCaseSensitive, boolean replacerKeepUnresolvedVariables)
+    public abstract AYADEArgumentsLoader load(ISOSLogger logger, String profile, String alternativeProfile) throws YADEEngineSettingsLoadException;
+
+    public abstract AYADEArgumentsLoader loadAlternativeProfile(ISOSLogger logger, AYADEArgumentsLoader previousArgsLoader)
             throws YADEEngineSettingsLoadException;
+
+    public String getValue(String value) {
+        if (value == null) {
+            return null;
+        }
+        return getVarReplacer().replaceAllVars(value.trim());
+    }
+
+    public void setStringArgumentValue(SOSArgument<String> arg, String value) {
+        if (arg == null) {
+            return;
+        }
+        arg.setValue(getValue(value));
+    }
+
+    public void setIntegerArgumentValue(SOSArgument<Integer> arg, String value) {
+        if (arg == null) {
+            return;
+        }
+        String val = getValue(value);
+        arg.setValue(val == null ? null : Integer.parseInt(val));
+    }
+
+    public void setBooleanArgumentValue(SOSArgument<Boolean> arg, String value) {
+        if (arg == null) {
+            return;
+        }
+        String val = getValue(value);
+        arg.setValue(val == null ? null : Boolean.parseBoolean(val));
+    }
+
+    public void setBooleanArgumentValueFromEnv(SOSArgument<Boolean> arg, String envVar) {
+        if (arg == null) {
+            return;
+        }
+        String value = System.getenv(envVar);
+        if (!SOSString.isBoolean(value)) {
+            return;
+        }
+        arg.setValue(Boolean.parseBoolean(value));
+    }
+
+    public void setOppositeBooleanArgumentValue(SOSArgument<Boolean> arg, String value) {
+        if (arg == null) {
+            return;
+        }
+        String val = getValue(value);
+        arg.setValue(val == null ? null : !Boolean.parseBoolean(val));
+    }
+
+    public void setListStringArgumentValue(SOSArgument<List<String>> arg, String value) {
+        if (arg == null) {
+            return;
+        }
+        SOSArgumentHelper.setListStringArgumentValue(arg, getValue(value));
+    }
+
+    public void setListPathArgumentValue(SOSArgument<List<Path>> arg, String value) {
+        if (arg == null) {
+            return;
+        }
+        SOSArgumentHelper.setListPathArgumentValue(arg, getValue(value));
+    }
+
+    public void setSourceOrTargetLabel(ISOSLogger logger, boolean isSource) {
+        YADESourceTargetArguments args = isSource ? getSourceArgs() : getTargetArgs();
+        if (args != null) {
+            args.getLabel().setValue(args.getLabel().getValue() + " (via " + YADEJumpHostArguments.LABEL + ")");
+        }
+    }
+
+    public void setPathArgumentValue(SOSArgument<Path> arg, String value) {
+        if (arg == null) {
+            return;
+        }
+        arg.setValue(value == null ? null : Path.of(getValue(value)));
+    }
 
     public YADEArguments getArgs() {
         return args;
@@ -148,4 +252,5 @@ public abstract class AYADEArgumentsLoader {
     public void clearVisitedProfiles() {
         visitedProfiles.clear();
     }
+
 }

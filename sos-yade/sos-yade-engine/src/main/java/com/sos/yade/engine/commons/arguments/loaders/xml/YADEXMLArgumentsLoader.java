@@ -6,18 +6,15 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
 
 import com.sos.commons.util.SOSDate;
-import com.sos.commons.util.SOSMapVariableReplacer;
 import com.sos.commons.util.SOSPath;
 import com.sos.commons.util.SOSString;
 import com.sos.commons.util.arguments.base.SOSArgument;
-import com.sos.commons.util.arguments.base.SOSArgumentHelper;
 import com.sos.commons.util.loggers.base.ISOSLogger;
 import com.sos.commons.xml.SOSXML;
 import com.sos.commons.xml.SOSXML.SOSXMLXPath;
@@ -41,11 +38,7 @@ public class YADEXMLArgumentsLoader extends AYADEArgumentsLoader {
     }
 
     @Override
-    public YADEXMLArgumentsLoader load(ISOSLogger logger, Path settings, String profile, String alternativeProfile, Map<String, String> replacerMap,
-            boolean replaceCaseSensitive, boolean replacerKeepUnresolvedVariables) throws YADEEngineSettingsLoadException {
-        if (settings == null) {
-            throw new YADEEngineSettingsLoadException("missing settings file", YADEReturnCode.MISSING_REQUIRED_ARGUMENT);
-        }
+    public YADEXMLArgumentsLoader load(ISOSLogger logger, String profile, String alternativeProfile) throws YADEEngineSettingsLoadException {
         if (SOSString.isEmpty(profile)) {
             throw new YADEEngineSettingsLoadException("missing profile", YADEReturnCode.MISSING_REQUIRED_ARGUMENT);
         }
@@ -53,7 +46,6 @@ public class YADEXMLArgumentsLoader extends AYADEArgumentsLoader {
         try {
             getArgs().programStart();
 
-            getArgs().getSettings().setValue(settings);
             getArgs().getProfile().setValue(profile);
             setVisitedProfile(getArgs().getProfile().getValue());
 
@@ -66,22 +58,28 @@ public class YADEXMLArgumentsLoader extends AYADEArgumentsLoader {
                         + "]profile not found", YADEReturnCode.PROFILE_NOT_FOUND);
             }
 
-            setVarReplacer(new SOSMapVariableReplacer(replacerMap, replaceCaseSensitive, replacerKeepUnresolvedVariables));
             YADEXMLGeneralHelper.parse(logger, this, xpath.selectNode(root, "General"));
             YADEXMLProfileHelper.parse(logger, this, profileNode);
 
             // overrides the xml alternative profile if enables
             if (!SOSString.isEmpty(alternativeProfile)) {
                 if (logger.isDebugEnabled()) {
-                    logger.debug("[%s][load][alternative profile][configured=%s]use from argument=%s", YADEXMLArgumentsLoader.class.getSimpleName(),
-                            getArgs().getAlternativeProfile().getValue(), alternativeProfile);
+                    logger
+                        .debug(
+                            "[%s][load][alternative profile][configured=%s]use from argument=%s",
+                            YADEXMLArgumentsLoader.class.getSimpleName(),
+                            getArgs().getAlternativeProfile().getValue(),
+                            alternativeProfile);
                 }
                 getArgs().getAlternativeProfile().setValue(alternativeProfile);
             }
 
             if (logger.isDebugEnabled()) {
-                logger.debug("[%s][load][duration]%s", YADEXMLArgumentsLoader.class.getSimpleName(), SOSDate.getDuration(getArgs().getProgramStart(),
-                        Instant.now()));
+                logger
+                    .debug(
+                        "[%s][load][duration]%s",
+                        YADEXMLArgumentsLoader.class.getSimpleName(),
+                        SOSDate.getDuration(getArgs().getProgramStart(), Instant.now()));
             }
         } catch (YADEEngineSettingsLoadException e) {
             throw e;
@@ -108,7 +106,8 @@ public class YADEXMLArgumentsLoader extends AYADEArgumentsLoader {
      * <li>This avoids keeping the complete DOM tree in memory during normal execution.</li>
      * </ul>
      */
-    public static YADEXMLArgumentsLoader loadAlternativeProfile(ISOSLogger logger, AYADEArgumentsLoader previousArgsLoader)
+    @Override
+    public AYADEArgumentsLoader loadAlternativeProfile(ISOSLogger logger, AYADEArgumentsLoader previousArgsLoader)
             throws YADEEngineSettingsLoadException {
         if (previousArgsLoader.getArgs().getAlternativeProfile().isEmpty()) {
             throw new YADEEngineSettingsLoadException("Missing " + YADEArguments.STARTUP_ARG_ALTERNATIVE_PROFILE,
@@ -116,8 +115,10 @@ public class YADEXMLArgumentsLoader extends AYADEArgumentsLoader {
         }
         if (previousArgsLoader.profileEqualsAlternativeProfile()) {
             previousArgsLoader.getArgs().getAlternativeProfile().setValue(null);
-            throw new YADEEngineSettingsLoadException("The profile and the alternative profile are identical - " + previousArgsLoader.getArgs()
-                    .getProfile().getValue(), YADEReturnCode.CONFIGURATION_ERROR);
+            throw new YADEEngineSettingsLoadException("The profile and the alternative profile are identical - " + previousArgsLoader
+                .getArgs()
+                .getProfile()
+                .getValue(), YADEReturnCode.CONFIGURATION_ERROR);
         }
 
         YADEXMLArgumentsLoader argsLoader = new YADEXMLArgumentsLoader();
@@ -133,11 +134,13 @@ public class YADEXMLArgumentsLoader extends AYADEArgumentsLoader {
             argsLoader.root = SOSXML.parse(argsLoader.getArgs().getSettings().getValue()).getDocumentElement();
             argsLoader.xpath = SOSXML.newXPath();
 
-            Node profile = argsLoader.xpath.selectNode(argsLoader.root, "Profiles/Profile[@profile_id='" + argsLoader.getArgs().getProfile()
-                    .getValue() + "']");
+            Node profile = argsLoader.xpath
+                .selectNode(argsLoader.root, "Profiles/Profile[@profile_id='" + argsLoader.getArgs().getProfile().getValue() + "']");
             if (profile == null) {
-                throw new YADEEngineSettingsLoadException("[" + argsLoader.getArgs().getSettings().getValue() + "][profile=" + argsLoader.getArgs()
-                        .getProfile().getValue() + "]not found", YADEReturnCode.PROFILE_NOT_FOUND);
+                throw new YADEEngineSettingsLoadException("[" + argsLoader.getArgs().getSettings().getValue() + "][profile=" + argsLoader
+                    .getArgs()
+                    .getProfile()
+                    .getValue() + "]not found", YADEReturnCode.PROFILE_NOT_FOUND);
             }
 
             argsLoader.setVarReplacer(previousArgsLoader.getVarReplacer());
@@ -145,8 +148,11 @@ public class YADEXMLArgumentsLoader extends AYADEArgumentsLoader {
             YADEXMLProfileHelper.parse(logger, argsLoader, profile);
 
             if (logger.isDebugEnabled()) {
-                logger.debug("[%s][load][duration]%s", YADEXMLArgumentsLoader.class.getSimpleName(), SOSDate.getDuration(argsLoader.getArgs()
-                        .getProgramStart(), Instant.now()));
+                logger
+                    .debug(
+                        "[%s][load][duration]%s",
+                        YADEXMLArgumentsLoader.class.getSimpleName(),
+                        SOSDate.getDuration(argsLoader.getArgs().getProgramStart(), Instant.now()));
             }
 
         } catch (YADEEngineSettingsLoadException e) {
@@ -171,89 +177,67 @@ public class YADEXMLArgumentsLoader extends AYADEArgumentsLoader {
         return xpath;
     }
 
-    protected String getValue(Node node, String attrName) {
-        if (node == null) {
-            return null;
-        }
-        String attrValue = SOSXML.getAttributeValue(node, attrName);
-        if (attrValue == null) {
-            return null;
-        }
-        return getVarReplacer().replaceAllVars(attrValue);
-    }
-
     protected String getValue(Node node) {
         if (node == null) {
             return null;
         }
-        return getVarReplacer().replaceAllVars(SOSXML.getTrimmedValue(node));
+        return getValue(SOSXML.getValue(node));
     }
 
-    protected void setIntegerArgumentValue(SOSArgument<Integer> arg, Node node) {
-        if (arg == null || node == null) {
-            return;
+    protected String getValue(Node node, String attrName) {
+        if (node == null) {
+            return null;
         }
-        arg.setValue(Integer.parseInt(getValue(node)));
-    }
-
-    protected void setBooleanArgumentValue(SOSArgument<Boolean> arg, Node node) {
-        if (arg == null || node == null) {
-            return;
-        }
-        arg.setValue(Boolean.parseBoolean(getValue(node)));
-    }
-
-    protected void setBooleanArgumentValue(SOSArgument<Boolean> arg, String value) {
-        if (arg == null || !SOSString.isBoolean(value)) {
-            return;
-        }
-        arg.setValue(Boolean.parseBoolean(value));
-    }
-
-    protected void setBooleanArgumentValueFromEnv(SOSArgument<Boolean> arg, String envVar) {
-        if (arg == null) {
-            return;
-        }
-        String value = System.getenv(envVar);
-        if (!SOSString.isBoolean(value)) {
-            return;
-        }
-        arg.setValue(Boolean.parseBoolean(value));
-    }
-
-    protected void setOppositeBooleanArgumentValue(SOSArgument<Boolean> arg, Node node) {
-        if (arg == null || node == null) {
-            return;
-        }
-        arg.setValue(!Boolean.parseBoolean(getValue(node)));
+        return getValue(SOSXML.getAttributeValue(node, attrName));
     }
 
     protected void setStringArgumentValue(SOSArgument<String> arg, Node node) {
-        if (arg == null || node == null) {
+        if (node == null) {
             return;
         }
-        arg.setValue(getValue(node));
+        setStringArgumentValue(arg, SOSXML.getValue(node));
+    }
+
+    protected void setIntegerArgumentValue(SOSArgument<Integer> arg, Node node) {
+        if (node == null) {
+            return;
+        }
+        setIntegerArgumentValue(arg, SOSXML.getValue(node));
+    }
+
+    protected void setBooleanArgumentValue(SOSArgument<Boolean> arg, Node node) {
+        if (node == null) {
+            return;
+        }
+        setBooleanArgumentValue(arg, SOSXML.getValue(node));
+    }
+
+    protected void setOppositeBooleanArgumentValue(SOSArgument<Boolean> arg, Node node) {
+        if (node == null) {
+            return;
+        }
+        setOppositeBooleanArgumentValue(arg, SOSXML.getValue(node));
     }
 
     protected void setListStringArgumentValue(SOSArgument<List<String>> arg, Node node) {
-        if (arg == null || node == null) {
+        if (node == null) {
             return;
         }
-        SOSArgumentHelper.setListStringArgumentValue(arg, getValue(node));
+        setListStringArgumentValue(arg, SOSXML.getValue(node));
     }
 
     protected void setListPathArgumentValue(SOSArgument<List<Path>> arg, Node node) {
-        if (arg == null || node == null) {
+        if (node == null) {
             return;
         }
-        SOSArgumentHelper.setListPathArgumentValue(arg, getValue(node));
+        setListPathArgumentValue(arg, SOSXML.getValue(node));
     }
 
     protected void setPathArgumentValue(SOSArgument<Path> arg, Node node) {
-        if (arg == null || node == null) {
+        if (node == null) {
             return;
         }
-        arg.setValue(Path.of(getValue(node)));
+        setPathArgumentValue(arg, SOSXML.getValue(node));
     }
 
     private void clear() {
@@ -264,4 +248,5 @@ public class YADEXMLArgumentsLoader extends AYADEArgumentsLoader {
             clearVisitedProfiles();
         }
     }
+
 }

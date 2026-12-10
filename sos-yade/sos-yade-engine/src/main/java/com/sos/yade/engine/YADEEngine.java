@@ -20,7 +20,6 @@ import com.sos.yade.engine.commons.arguments.YADENotificationArguments;
 import com.sos.yade.engine.commons.arguments.YADENotificationMailArguments;
 import com.sos.yade.engine.commons.arguments.YADENotificationMailServerArguments;
 import com.sos.yade.engine.commons.arguments.loaders.AYADEArgumentsLoader;
-import com.sos.yade.engine.commons.arguments.loaders.xml.YADEXMLArgumentsLoader;
 import com.sos.yade.engine.commons.delegators.AYADEProviderDelegator;
 import com.sos.yade.engine.commons.delegators.YADEProviderDelegatorFactory;
 import com.sos.yade.engine.commons.delegators.YADESourceProviderDelegator;
@@ -141,8 +140,8 @@ public class YADEEngine {
                     argsLoader.getArgs().executionStart();
 
                     /** 8) Source: connect */
-                    sourceDelegator = (YADESourceProviderDelegator) YADEProviderDelegatorHelper.ensureConnectedOnStart(logger, argsLoader.getArgs(),
-                            sourceDelegator);
+                    sourceDelegator = (YADESourceProviderDelegator) YADEProviderDelegatorHelper
+                        .ensureConnectedOnStart(logger, argsLoader.getArgs(), sourceDelegator);
 
                     /** 9) Source (test mode only): start connectivity fault simulation if enabled */
                     simulator.simulate(logger, sourceDelegator);
@@ -168,8 +167,8 @@ public class YADEEngine {
                     if (!SOSCollection.isEmpty(files)) {
                         hasSourceFiles = true;
                         /** 15) Target: connect */
-                        targetDelegator = (YADETargetProviderDelegator) YADEProviderDelegatorHelper.ensureConnectedOnStart(logger, argsLoader
-                                .getArgs(), targetDelegator);
+                        targetDelegator = (YADETargetProviderDelegator) YADEProviderDelegatorHelper
+                            .ensureConnectedOnStart(logger, argsLoader.getArgs(), targetDelegator);
 
                         /** 16) Target (test mode only): start connectivity fault simulation if enabled */
                         simulator.simulate(logger, targetDelegator);
@@ -183,8 +182,8 @@ public class YADEEngine {
                         onBeforeOperation(logger, argsLoader, targetDelegator);
 
                         /** 19) Source/Target: process operation(COPY,MOVE,GETLIST,REMOVE) */
-                        operationDuration = YADEOperationsManager.process(logger, argsLoader.getArgs(), argsLoader.getClientArgs(), sourceDelegator,
-                                targetDelegator, files, cancel);
+                        operationDuration = YADEOperationsManager
+                            .process(logger, argsLoader.getArgs(), argsLoader.getClientArgs(), sourceDelegator, targetDelegator, files, cancel);
                     }
 
                     /** 20) Source(always)/Target(only if hasSourceFiles = true): execute commands after operation on success */
@@ -197,8 +196,17 @@ public class YADEEngine {
                     simulator.shutdown(logger);
 
                     /** 22) Finalize */
-                    onOperationFinal(logger, argsLoader, operationDuration, sourceDelegator, targetDelegator, hasSourceFiles, jumpHostAddon, files,
-                            exception, true);
+                    onOperationFinal(
+                        logger,
+                        argsLoader,
+                        operationDuration,
+                        sourceDelegator,
+                        targetDelegator,
+                        hasSourceFiles,
+                        jumpHostAddon,
+                        files,
+                        exception,
+                        true);
                 }
             } catch (YADEEngineConnectionException ce) {
                 handleAlternativeProfileOnConnectionException(logger, argsLoader, ce);
@@ -250,8 +258,8 @@ public class YADEEngine {
                             hasSourceFiles = true;
 
                             /** 15) Target: connect */
-                            targetDelegator = (YADETargetProviderDelegator) YADEProviderDelegatorHelper.ensureConnectedOnStart(logger, argsLoader
-                                    .getArgs(), targetDelegator);
+                            targetDelegator = (YADETargetProviderDelegator) YADEProviderDelegatorHelper
+                                .ensureConnectedOnStart(logger, argsLoader.getArgs(), targetDelegator);
 
                             /** 16) Target (test mode only): start connectivity fault simulation if enabled */
                             simulator.simulate(logger, targetDelegator);
@@ -266,8 +274,8 @@ public class YADEEngine {
                             onBeforeOperation(logger, argsLoader, targetDelegator);
 
                             /** 19) Source/Target: process operation(COPY,MOVE,GETLIST,REMOVE) */
-                            operationDuration = YADEOperationsManager.process(logger, argsLoader.getArgs(), argsLoader.getClientArgs(),
-                                    sourceDelegator, targetDelegator, files, cancel);
+                            operationDuration = YADEOperationsManager
+                                .process(logger, argsLoader.getArgs(), argsLoader.getClientArgs(), sourceDelegator, targetDelegator, files, cancel);
                         }
 
                         /** 20) Source(always)/Target(only if hasSourceFiles = true): execute commands after operation on success */
@@ -281,23 +289,38 @@ public class YADEEngine {
 
                         /** 22) Finalize */
                         boolean startNextPollingCycle = sourcePolling.startNextPollingCycle(logger, exception);
-                        onOperationFinal(logger, argsLoader, operationDuration, sourceDelegator, targetDelegator, hasSourceFiles, jumpHostAddon,
-                                files, exception, !startNextPollingCycle);
+                        onOperationFinal(
+                            logger,
+                            argsLoader,
+                            operationDuration,
+                            sourceDelegator,
+                            targetDelegator,
+                            hasSourceFiles,
+                            jumpHostAddon,
+                            files,
+                            exception,
+                            !startNextPollingCycle);
                         if (!startNextPollingCycle) {
-                            logger.info(sourcePolling.getMainLogPrefix() + "[Total duration=" + SOSDate.getDuration(sourcePolling.getStart(), Instant
-                                    .now()) + "]end");
+                            logger
+                                .info(
+                                    sourcePolling.getMainLogPrefix() + "[Total duration=" + SOSDate
+                                        .getDuration(sourcePolling.getStart(), Instant.now()) + "]end");
                             break pl;
                         }
                     }
                 }
             } catch (YADEEngineConnectionException ce) {
-                logger.info(sourcePolling.getMainLogPrefix() + "[Total duration=" + SOSDate.getDuration(sourcePolling.getStart(), Instant.now())
-                        + "]end");
+                logger
+                    .info(
+                        sourcePolling.getMainLogPrefix() + "[Total duration=" + SOSDate.getDuration(sourcePolling.getStart(), Instant.now())
+                                + "]end");
 
                 handleAlternativeProfileOnConnectionException(logger, argsLoader, ce);
             } catch (Exception e) {
-                logger.info(sourcePolling.getMainLogPrefix() + "[Total duration=" + SOSDate.getDuration(sourcePolling.getStart(), Instant.now())
-                        + "]end");
+                logger
+                    .info(
+                        sourcePolling.getMainLogPrefix() + "[Total duration=" + SOSDate.getDuration(sourcePolling.getStart(), Instant.now())
+                                + "]end");
                 throw e;
             }
         }
@@ -350,7 +373,11 @@ public class YADEEngine {
      * @throws YADEEngineException */
     private void onOperationSuccess(ISOSLogger logger, AYADEArgumentsLoader argsLoader, YADESourceProviderDelegator sourceDelegator,
             YADETargetProviderDelegator targetDelegator, boolean hasSourceFiles, YADEEngineJumpHostAddon jumpHostAddon) throws YADEEngineException {
-        YADECommandResult r = YADECommandExecutor.executeAfterOperationOnSuccess(logger, sourceDelegator, hasSourceFiles ? targetDelegator : null,
+        YADECommandResult r = YADECommandExecutor
+            .executeAfterOperationOnSuccess(
+                logger,
+                sourceDelegator,
+                hasSourceFiles ? targetDelegator : null,
                 argsLoader.getArgs().getRetryOnConnectionError());
 
         if (jumpHostAddon != null) {
@@ -373,8 +400,13 @@ public class YADEEngine {
     private void onOperationError(ISOSLogger logger, AYADEArgumentsLoader argsLoader, YADESourceProviderDelegator sourceDelegator,
             YADETargetProviderDelegator targetDelegator, boolean hasSourceFiles, Throwable exception) {
         /** Source/Target: execute commands after operation on error */
-        YADECommandResult r = YADECommandExecutor.executeAfterOperationOnError(logger, sourceDelegator, hasSourceFiles ? targetDelegator : null,
-                exception, argsLoader.getArgs().getRetryOnConnectionError());
+        YADECommandResult r = YADECommandExecutor
+            .executeAfterOperationOnError(
+                logger,
+                sourceDelegator,
+                hasSourceFiles ? targetDelegator : null,
+                exception,
+                argsLoader.getArgs().getRetryOnConnectionError());
         // YADE1 behavior - TODO or provide possible commands exceptions to printSummary?
         r.logExceptionIfPresentAsError(logger);
         // r.logExceptionIfPresentAsInfo(logger);
@@ -405,8 +437,13 @@ public class YADEEngine {
             YADEEngineJumpHostAddon jumpHostAddon, List<ProviderFile> files, Throwable exception, boolean disconnectSource)
             throws YADEEngineException {
         /** Source/Target: execute commands after operation final */
-        YADECommandResult r = YADECommandExecutor.executeAfterOperationFinal(logger, sourceDelegator, hasSourceFiles ? targetDelegator : null,
-                exception, argsLoader.getArgs().getRetryOnConnectionError());
+        YADECommandResult r = YADECommandExecutor
+            .executeAfterOperationFinal(
+                logger,
+                sourceDelegator,
+                hasSourceFiles ? targetDelegator : null,
+                exception,
+                argsLoader.getArgs().getRetryOnConnectionError());
         // YADE1 behavior - TODO or provide possible commands exceptions to printSummary?
         r.logExceptionIfPresentAsError(logger);
         // r.logExceptionIfPresentAsInfo(logger);
@@ -440,8 +477,8 @@ public class YADEEngine {
         sendNotifications(logger, argsLoader, files, exceptions);
 
         argsLoader.getArgs().executionEnd();
-        YADEClientBannerWriter.writeSummary(logger, argsLoader.getArgs(), operationDuration, sourceDelegator, targetDelegator, jumpHostAddon, files,
-                exception);
+        YADEClientBannerWriter
+            .writeSummary(logger, argsLoader.getArgs(), operationDuration, sourceDelegator, targetDelegator, jumpHostAddon, files, exception);
 
         // disconnectSource means - YADE execution(one-time operation or polling) is completed
         if (exceptions.size() > 0 && disconnectSource) {
@@ -621,7 +658,7 @@ public class YADEEngine {
         }
 
         YADEClientBannerWriter.writeExecuteAlternativeProfile(logger, argsLoader);
-        argsLoader = YADEXMLArgumentsLoader.loadAlternativeProfile(logger, argsLoader);
+        argsLoader = argsLoader.loadAlternativeProfile(logger, argsLoader);
         execute(logger, argsLoader, false);
     }
 }

@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import com.sos.commons.util.SOSDate;
 import com.sos.commons.util.loggers.base.ISOSLogger;
 import com.sos.commons.util.loggers.impl.Slf4jLogger;
+import com.sos.yade.engine.commons.arguments.loaders.AYADEArgumentsLoader;
 import com.sos.yade.engine.commons.helpers.YADEArgumentsHelper;
 
 public class YADEXMLArgumentsLoaderTest {
@@ -27,8 +28,8 @@ public class YADEXMLArgumentsLoaderTest {
             String alternativeProfile = "";
 
             Instant start = Instant.now();
-            YADEXMLArgumentsLoader argsLoader = new YADEXMLArgumentsLoader();
-            argsLoader.load(new Slf4jLogger(), Path.of(settingsFile), profile, alternativeProfile, System.getenv(), true, true);
+            AYADEArgumentsLoader argsLoader = AYADEArgumentsLoader.createInstance(Path.of(settingsFile), System.getenv(), true, true);
+            argsLoader.load(new Slf4jLogger(), profile, alternativeProfile);
             LOGGER.info("[duration]" + SOSDate.getDuration(start, Instant.now()));
 
             ISOSLogger logger = new Slf4jLogger();

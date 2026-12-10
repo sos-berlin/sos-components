@@ -3,8 +3,6 @@ package com.sos.yade.engine.commons.arguments;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.w3c.dom.Node;
-
 import com.sos.commons.util.SOSString;
 import com.sos.commons.util.arguments.base.ASOSArguments;
 import com.sos.commons.util.arguments.base.SOSArgument;
@@ -17,7 +15,8 @@ public class YADEJumpHostArguments extends ASOSArguments {
     public static final String LABEL = "Jump";
 
     public enum JumpPlatform {
-        UNIX, WINDOWS
+        UNIX,
+        WINDOWS
     }
 
     private SSHProviderArguments provider;
@@ -31,9 +30,9 @@ public class YADEJumpHostArguments extends ASOSArguments {
     /** internal usage */
     private SOSArgument<Boolean> configuredOnSource = new SOSArgument<>(null, false);
 
-    private Map<String, Node> configuredProtocolFragments;
-    private Map<String, Node> configuredCsFragments;
-    private Map<String, Node> configuredDecryptionFragments;
+    private Map<String, Object> configuredProtocolFragments;
+    private Map<String, Object> configuredCsFragments;
+    private Map<String, Object> configuredDecryptionFragments;
 
     public SSHProviderArguments getProvider() {
         if (provider == null) {
@@ -94,7 +93,7 @@ public class YADEJumpHostArguments extends ASOSArguments {
         return provider == null ? null : provider.getAdvancedAccessInfo();
     }
 
-    public void addConfiguredProtocolFragment(Node fragment, AProviderArguments args) {
+    public void addConfiguredProtocolFragment(Object fragment, AProviderArguments args) {
         if (args.getKey().isEmpty()) {
             return;
         }
@@ -104,18 +103,18 @@ public class YADEJumpHostArguments extends ASOSArguments {
         configuredProtocolFragments.put(args.getKey().getValue(), fragment);
     }
 
-    public Node getConfiguredProtocolFragment(String key) {
+    public Object getConfiguredProtocolFragment(String key) {
         if (configuredProtocolFragments == null) {
             return null;
         }
         return configuredProtocolFragments.get(key);
     }
-    
-    public Map<String, Node> getConfiguredProtocolFragments() {
+
+    public Map<String, Object> getConfiguredProtocolFragments() {
         return configuredProtocolFragments;
     }
 
-    public void addConfiguredCsFragment(Node fragment, String name) {
+    public void addConfiguredCsFragment(Object fragment, String name) {
         if (fragment == null || name == null) {
             return;
         }
@@ -125,11 +124,11 @@ public class YADEJumpHostArguments extends ASOSArguments {
         configuredCsFragments.put(name, fragment);
     }
 
-    public Map<String, Node> getConfiguredCsFragments() {
+    public Map<String, Object> getConfiguredCsFragments() {
         return configuredCsFragments;
     }
 
-    public void addConfiguredDecryptionFragment(Node fragment, String name) {
+    public void addConfiguredDecryptionFragment(Object fragment, String name) {
         if (fragment == null || name == null) {
             return;
         }
@@ -139,7 +138,7 @@ public class YADEJumpHostArguments extends ASOSArguments {
         configuredDecryptionFragments.put(name, fragment);
     }
 
-    public Map<String, Node> getConfiguredDecryptionFragments() {
+    public Map<String, Object> getConfiguredDecryptionFragments() {
         return configuredDecryptionFragments;
     }
 

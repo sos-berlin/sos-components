@@ -49,8 +49,14 @@ public class YADEXMLJumpHostSettingsWriter {
         YADESourceArguments sourceArgs = argsLoader.getSourceArgs();
 
         StringBuilder fragments = generateFragments(logger, argsLoader.getJumpHostArgs(), sourceArgs);
-        StringBuilder profile = generateProfileSourceToJumpHost(argsLoader.getArgs(), argsLoader.getClientArgs(), sourceArgs, argsLoader
-                .getTargetArgs(), config, "Copy", true);
+        StringBuilder profile = generateProfileSourceToJumpHost(
+            argsLoader.getArgs(),
+            argsLoader.getClientArgs(),
+            sourceArgs,
+            argsLoader.getTargetArgs(),
+            config,
+            "Copy",
+            true);
         return generateConfiguration(fragments, profile).toString();
     }
 
@@ -59,8 +65,14 @@ public class YADEXMLJumpHostSettingsWriter {
         YADESourceArguments sourceArgs = argsLoader.getSourceArgs();
 
         StringBuilder fragments = generateFragments(logger, argsLoader.getJumpHostArgs(), sourceArgs);
-        StringBuilder profile = generateProfileSourceToJumpHost(argsLoader.getArgs(), argsLoader.getClientArgs(), sourceArgs, argsLoader
-                .getTargetArgs(), config, "GetList", false);
+        StringBuilder profile = generateProfileSourceToJumpHost(
+            argsLoader.getArgs(),
+            argsLoader.getClientArgs(),
+            sourceArgs,
+            argsLoader.getTargetArgs(),
+            config,
+            "GetList",
+            false);
         return generateConfiguration(fragments, profile).toString();
     }
 
@@ -69,8 +81,14 @@ public class YADEXMLJumpHostSettingsWriter {
         YADESourceArguments sourceArgs = argsLoader.getSourceArgs();
 
         StringBuilder fragments = generateFragments(logger, argsLoader.getJumpHostArgs(), sourceArgs);
-        StringBuilder profile = generateProfileSourceToJumpHost(argsLoader.getArgs(), argsLoader.getClientArgs(), sourceArgs, argsLoader
-                .getTargetArgs(), config, "Remove", false);
+        StringBuilder profile = generateProfileSourceToJumpHost(
+            argsLoader.getArgs(),
+            argsLoader.getClientArgs(),
+            sourceArgs,
+            argsLoader.getTargetArgs(),
+            config,
+            "Remove",
+            false);
         return generateConfiguration(fragments, profile).toString();
     }
 
@@ -134,7 +152,7 @@ public class YADEXMLJumpHostSettingsWriter {
                     if (key == null) {
                         continue;
                     }
-                    Node fragment = jumpHostArgs.getConfiguredProtocolFragment(a.getKey().getValue());
+                    Node fragment = (Node) jumpHostArgs.getConfiguredProtocolFragment(a.getKey().getValue());
                     if (fragment == null) {
                         if (logger.isDebugEnabled()) {
                             logger.debug("[generateFragments][getConfiguredProtocolFragment=%s]not found", a.getKey().getValue());
@@ -152,36 +170,82 @@ public class YADEXMLJumpHostSettingsWriter {
 
             switch (providerArgs.getProtocol().getValue()) {
             case SFTP:
-                sb.append(generateProtocolFragmentSFTP((SSHProviderArguments) providerArgs, generateCSRef, generateDecryptionRef,
-                        protocolFragmentAlternatives));
+                sb
+                    .append(
+                        generateProtocolFragmentSFTP(
+                            (SSHProviderArguments) providerArgs,
+                            generateCSRef,
+                            generateDecryptionRef,
+                            protocolFragmentAlternatives));
                 break;
             case FTP:
-                sb.append(generateProtocolFragmentFTP((FTPProviderArguments) providerArgs, generateCSRef, generateDecryptionRef, false,
-                        protocolFragmentAlternatives));
+                sb
+                    .append(
+                        generateProtocolFragmentFTP(
+                            (FTPProviderArguments) providerArgs,
+                            generateCSRef,
+                            generateDecryptionRef,
+                            false,
+                            protocolFragmentAlternatives));
                 break;
             case FTPS:
-                sb.append(generateProtocolFragmentFTP((FTPSProviderArguments) providerArgs, generateCSRef, generateDecryptionRef, true,
-                        protocolFragmentAlternatives));
+                sb
+                    .append(
+                        generateProtocolFragmentFTP(
+                            (FTPSProviderArguments) providerArgs,
+                            generateCSRef,
+                            generateDecryptionRef,
+                            true,
+                            protocolFragmentAlternatives));
                 break;
             case HTTP:
-                sb.append(generateProtocolFragmentHTTP((HTTPProviderArguments) providerArgs, generateCSRef, generateDecryptionRef, false,
-                        protocolFragmentAlternatives));
+                sb
+                    .append(
+                        generateProtocolFragmentHTTP(
+                            (HTTPProviderArguments) providerArgs,
+                            generateCSRef,
+                            generateDecryptionRef,
+                            false,
+                            protocolFragmentAlternatives));
                 break;
             case HTTPS:
-                sb.append(generateProtocolFragmentHTTP((HTTPSProviderArguments) providerArgs, generateCSRef, generateDecryptionRef, true,
-                        protocolFragmentAlternatives));
+                sb
+                    .append(
+                        generateProtocolFragmentHTTP(
+                            (HTTPSProviderArguments) providerArgs,
+                            generateCSRef,
+                            generateDecryptionRef,
+                            true,
+                            protocolFragmentAlternatives));
                 break;
             case WEBDAV:
-                sb.append(generateProtocolFragmentWEBDAV((WebDAVProviderArguments) providerArgs, generateCSRef, generateDecryptionRef, false,
-                        protocolFragmentAlternatives));
+                sb
+                    .append(
+                        generateProtocolFragmentWEBDAV(
+                            (WebDAVProviderArguments) providerArgs,
+                            generateCSRef,
+                            generateDecryptionRef,
+                            false,
+                            protocolFragmentAlternatives));
                 break;
             case WEBDAVS:
-                sb.append(generateProtocolFragmentWEBDAV((WebDAVProviderArguments) providerArgs, generateCSRef, generateDecryptionRef, true,
-                        protocolFragmentAlternatives));
+                sb
+                    .append(
+                        generateProtocolFragmentWEBDAV(
+                            (WebDAVProviderArguments) providerArgs,
+                            generateCSRef,
+                            generateDecryptionRef,
+                            true,
+                            protocolFragmentAlternatives));
                 break;
             case SMB:
-                sb.append(generateProtocolFragmentSMB((SMBProviderArguments) providerArgs, generateCSRef, generateDecryptionRef,
-                        protocolFragmentAlternatives));
+                sb
+                    .append(
+                        generateProtocolFragmentSMB(
+                            (SMBProviderArguments) providerArgs,
+                            generateCSRef,
+                            generateDecryptionRef,
+                            protocolFragmentAlternatives));
                 break;
             case LOCAL:
             case SSH:
@@ -192,15 +256,15 @@ public class YADEXMLJumpHostSettingsWriter {
             }
             sb.append("</ProtocolFragments>");
 
-            Map<String, Node> configuredCsFragments = jumpHostArgs.getConfiguredCsFragments();
+            Map<String, Object> configuredCsFragments = jumpHostArgs.getConfiguredCsFragments();
             if (generateCSRef || configuredCsFragments != null) {
                 /** CredentialStore Fragment */
                 sb.append("<CredentialStoreFragments>");
 
                 if (configuredCsFragments != null) {
-                    for (Map.Entry<String, Node> entry : configuredCsFragments.entrySet()) {
+                    for (Map.Entry<String, Object> entry : configuredCsFragments.entrySet()) {
                         try {
-                            sb.append(SOSXmlTransformer.nodeToString(entry.getValue()));
+                            sb.append(SOSXmlTransformer.nodeToString((Node) entry.getValue()));
                         } catch (Exception e) {
                             logger.warn("[generateFragments][configure credential store fragment=%s failed]%s", entry.getKey(), e.toString());
                         }
@@ -215,8 +279,10 @@ public class YADEXMLJumpHostSettingsWriter {
                         sb.append("<KeyFileAuthentication>");
                         sb.append("<CSKeyFile>").append(cdata(providerArgs.getCredentialStore().getKeyFile().getValue())).append("</CSKeyFile>");
                         if (providerArgs.getCredentialStore().getPassword().isDirty()) {
-                            sb.append("<CSPassword>").append(cdata(providerArgs.getCredentialStore().getPassword().getValue())).append(
-                                    "</CSPassword>");
+                            sb
+                                .append("<CSPassword>")
+                                .append(cdata(providerArgs.getCredentialStore().getPassword().getValue()))
+                                .append("</CSPassword>");
                         }
                         sb.append("</KeyFileAuthentication>");
                     } else if (providerArgs.getCredentialStore().getPassword().isDirty()) {
@@ -229,15 +295,15 @@ public class YADEXMLJumpHostSettingsWriter {
                 }
                 sb.append("</CredentialStoreFragments>");
             }
-            Map<String, Node> configuredDecryptionFragments = jumpHostArgs.getConfiguredDecryptionFragments();
+            Map<String, Object> configuredDecryptionFragments = jumpHostArgs.getConfiguredDecryptionFragments();
             if (generateDecryptionRef || configuredDecryptionFragments != null) {
                 /** Decryption Fragment */
                 sb.append("<DecryptionFragments>");
 
                 if (configuredDecryptionFragments != null) {
-                    for (Map.Entry<String, Node> entry : configuredDecryptionFragments.entrySet()) {
+                    for (Map.Entry<String, Object> entry : configuredDecryptionFragments.entrySet()) {
                         try {
-                            sb.append(SOSXmlTransformer.nodeToString(entry.getValue()));
+                            sb.append(SOSXmlTransformer.nodeToString((Node) entry.getValue()));
                         } catch (Exception e) {
                             logger.warn("[generateFragments][configure decryption fragment=%s failed]%s", entry.getKey(), e.toString());
                         }
@@ -246,8 +312,10 @@ public class YADEXMLJumpHostSettingsWriter {
 
                 if (generateDecryptionRef) {
                     sb.append("<DecryptionFragment name=\"" + DECRYPTION_FRAGMENT_NAME + "\">");
-                    sb.append("<EnciphermentPrivateKey>").append(cdata(providerArgs.getEncryptionDecrypt().getPrivateKeyPath().getValue())).append(
-                            "</EnciphermentPrivateKey>");
+                    sb
+                        .append("<EnciphermentPrivateKey>")
+                        .append(cdata(providerArgs.getEncryptionDecrypt().getPrivateKeyPath().getValue()))
+                        .append("</EnciphermentPrivateKey>");
                     sb.append("</DecryptionFragment>");
                 }
                 sb.append("</DecryptionFragments>");

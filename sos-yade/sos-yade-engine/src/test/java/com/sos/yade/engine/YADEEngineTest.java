@@ -14,7 +14,6 @@ import com.sos.commons.util.loggers.base.ISOSLogger;
 import com.sos.commons.util.loggers.impl.Slf4jLogger;
 import com.sos.commons.vfs.commons.file.ProviderFile;
 import com.sos.yade.engine.commons.arguments.loaders.AYADEArgumentsLoader;
-import com.sos.yade.engine.commons.arguments.loaders.xml.YADEXMLArgumentsLoader;
 
 public class YADEEngineTest {
 
@@ -37,9 +36,10 @@ public class YADEEngineTest {
         try {
             ISOSLogger logger = new Slf4jLogger();
 
-            // Load Arguments from Settings XML
-            AYADEArgumentsLoader argsLoader = new YADEXMLArgumentsLoader().load(logger, settings, profile, alternativeProfile, map,
-                    settingsReplacerCaseSensitive, settingsReplacerKeepUnresolved);
+            // Load Arguments from settings file
+            AYADEArgumentsLoader argsLoader = AYADEArgumentsLoader
+                .createInstance(settings, map, settingsReplacerCaseSensitive, settingsReplacerKeepUnresolved)
+                .load(logger, profile, alternativeProfile);
 
             // Set YADE parallelism from the Job Argument
             argsLoader.getArgs().getParallelism().setValue(parallelism);
@@ -73,9 +73,10 @@ public class YADEEngineTest {
         try {
             ISOSLogger logger = new Slf4jLogger();
 
-            // Load Arguments from Settings XML
-            AYADEArgumentsLoader argsLoader = new YADEXMLArgumentsLoader().load(logger, settings, profile, alternativeProfile, map,
-                    settingsReplacerCaseSensitive, settingsReplacerKeepUnresolved);
+            // Load Arguments from settings file
+            AYADEArgumentsLoader argsLoader = AYADEArgumentsLoader
+                .createInstance(settings, map, settingsReplacerCaseSensitive, settingsReplacerKeepUnresolved)
+                .load(logger, profile, alternativeProfile);
 
             argsLoader.getArgs().getParallelism().setValue(parallelism);
             // argsLoader.getArgs().getBufferSize().setValue(128 * 1_024);
