@@ -246,6 +246,7 @@ public abstract class AReadFolder extends JOCResourceImpl {
                     folder.setCalendars(null);
                     folder.setReports(null);
                     folder.setDeploymentDescriptors(null);
+                    folder.setFileTransfer(null);
 
                 } else {
 
