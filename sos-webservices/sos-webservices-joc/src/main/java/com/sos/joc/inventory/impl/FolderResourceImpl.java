@@ -29,7 +29,8 @@ public class FolderResourceImpl extends AReadFolder implements IFolderResource {
             } else {
                 checkRequiredParameter("controllerId", in.getControllerId());
                 response = checkPermissions(in, getBasicJocPermissions().getDailyPlan().getView() || getBasicJocPermissions().getFileTransfer()
-                    .getView());
+                    .getView() || getBasicControllerPermissions(in.getControllerId()).getOrders().getView());
+                in.setOnlyValidObjects(false);
             }
             if (response == null) {
                 ResponseFolder folder = readFolder(in, IMPL_PATH);
