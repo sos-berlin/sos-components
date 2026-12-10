@@ -212,8 +212,7 @@ public class ClusterSettings {
 
     public static CertificateProperties getCertificates(ConfigurationGlobalsCertificate certSettings) {
         CertificateProperties props = new CertificateProperties();
-        props.setSslCertificateExpiration(null);
-//        props.setSslCertificateExpiration(getIntValue(certSettings.getSslCertExpiration(), 30));
+        props.setSslCertificateExpiration(getIntValue(certSettings.getSslCertExpiration(), 30));
         props.setSigningCertificateExpiration(getIntValue(certSettings.getSigningCertExpiration(), 60));
         return props;
     }

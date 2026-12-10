@@ -6,20 +6,20 @@ import com.sos.joc.model.configuration.globals.GlobalSettingsSectionValueType;
 
 public class ConfigurationGlobalsCertificate extends AConfigurationSection {
 
-//    private ConfigurationEntry sslCertExpiration = new ConfigurationEntry("ssl_certificate_expiration", "30",
-//            GlobalSettingsSectionValueType.NONNEGATIVEINTEGER);
+    private ConfigurationEntry sslCertExpiration = new ConfigurationEntry("ssl_certificate_expiration", "30",
+            GlobalSettingsSectionValueType.NONNEGATIVEINTEGER);
     private ConfigurationEntry signingCertExpiration = new ConfigurationEntry("signing_certificate_expiration", "60",
             GlobalSettingsSectionValueType.NONNEGATIVEINTEGER);
 
     public ConfigurationGlobalsCertificate() {
         int index = -1;
-//        sslCertExpiration.setOrdering(++index);
+        sslCertExpiration.setOrdering(++index);
         signingCertExpiration.setOrdering(++index);
     }
 
-//    public ConfigurationEntry getSslCertExpiration() {
-//        return sslCertExpiration;
-//    }
+    public ConfigurationEntry getSslCertExpiration() {
+        return sslCertExpiration;
+    }
 
     public ConfigurationEntry getSigningCertExpiration() {
         return signingCertExpiration;
