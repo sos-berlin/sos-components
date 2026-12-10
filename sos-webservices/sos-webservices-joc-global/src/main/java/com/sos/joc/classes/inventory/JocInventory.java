@@ -137,6 +137,7 @@ public class JocInventory {
         private static final long serialVersionUID = 1L;
 
         {
+            // @formatter:off
             put(ConfigurationType.WORKINGDAYSCALENDAR, "classpath:/raml/inventory/schemas/calendar/calendar-schema.json");
             put(ConfigurationType.NONWORKINGDAYSCALENDAR, "classpath:/raml/inventory/schemas/calendar/calendar-schema.json");
             put(ConfigurationType.JOBTEMPLATE, "classpath:/raml/inventory/schemas/jobTemplate/jobTemplate-schema.json");
@@ -153,20 +154,12 @@ public class JocInventory {
             put(ConfigurationType.DEPLOYMENTDESCRIPTOR, "classpath:/raml/inventory/schemas/deploymentDescriptor/deploymentDescriptor-schema.json");
             put(ConfigurationType.DESCRIPTORFOLDER, "classpath:/raml/api/schemas/inventory/folder-schema.json");
 
-            put(
-                ConfigurationType.FT_FRAGMENT_CREDENTIAL_STORE,
-                "classpath:/raml/inventory/schemas/filetransfer/fragments/cs/credentialStoreFragment-schema-schema.json");
-            put(
-                ConfigurationType.FT_FRAGMENT_DECRYPTION,
-                "classpath:/raml/inventory/schemas/filetransfer/fragments/decryption/decryptionFragment-schema.json");
+            put(ConfigurationType.FT_FRAGMENT_CREDENTIAL_STORE, "classpath:/raml/inventory/schemas/filetransfer/fragments/cs/credentialStoreFragment-schema-schema.json");
+            put(ConfigurationType.FT_FRAGMENT_DECRYPTION, "classpath:/raml/inventory/schemas/filetransfer/fragments/decryption/decryptionFragment-schema.json");
             put(ConfigurationType.FT_FRAGMENT_MAIL, "classpath:/raml/inventory/schemas/filetransfer/fragments/mail/mailFragment-schema.json");
-            put(
-                ConfigurationType.FT_FRAGMENT_HTTP_PROXY,
-                "classpath:/raml/inventory/schemas/filetransfer/fragments/proxy/httpProxyFragment-schema.json");
+            put(ConfigurationType.FT_FRAGMENT_HTTP_PROXY, "classpath:/raml/inventory/schemas/filetransfer/fragments/proxy/httpProxyFragment-schema.json");
             put(ConfigurationType.FT_FRAGMENT_SOCKS_PROXY, "classpath:/raml/inventory/schemas/filetransfer/fragments/proxy/socksProxyFragment.json");
-            put(
-                ConfigurationType.FT_FRAGMENT_AZURE_BLOB_STORAGE,
-                "classpath:/raml/inventory/schemas/filetransfer/fragments/protocol/azureBlobStorageFragment-schema.json");
+            put(ConfigurationType.FT_FRAGMENT_AZURE_BLOB_STORAGE, "classpath:/raml/inventory/schemas/filetransfer/fragments/protocol/azureBlobStorageFragment-schema.json");
             put(ConfigurationType.FT_FRAGMENT_FTP, "classpath:/raml/inventory/schemas/filetransfer/fragments/protocol/ftpFragment-schema.json");
             put(ConfigurationType.FT_FRAGMENT_HTTP, "classpath:/raml/inventory/schemas/filetransfer/fragments/protocol/httpFragment-schema.json");
             put(ConfigurationType.FT_FRAGMENT_JUMP, "classpath:/raml/inventory/schemas/filetransfer/fragments/protocol/jumpFragment-schema.json");
@@ -174,6 +167,7 @@ public class JocInventory {
             put(ConfigurationType.FT_FRAGMENT_SMB, "classpath:/raml/inventory/schemas/filetransfer/fragments/protocol/smbFragment-schema.json");
             put(ConfigurationType.FT_FRAGMENT_WEBDAV, "classpath:/raml/inventory/schemas/filetransfer/fragments/protocol/webdavFragment-schema.json");
             put(ConfigurationType.FT_PROFILE, "classpath:/raml/inventory/schemas/filetransfer/filetransferProfile-schema.json");
+            // @formatter:on
         }
     });
 
@@ -1340,14 +1334,13 @@ public class JocInventory {
                         }
                     }
                     if (isDebugEnabled) {
-                        LOGGER
-                            .debug(
-                                String
-                                    .format(
+                        // @formatter:off
+                        LOGGER.debug(String.format(
                                         "[deepCopy][%s][workflow=%s][after worflow level]changed=%s",
                                         config.getTypeAsEnum(),
                                         workflow.getPath(),
                                         changed));
+                        // @formatter:on
                     }
                     // JobResources on Job level
                     if (w.getJobs() != null) {
@@ -1364,14 +1357,13 @@ public class JocInventory {
                         }
                     }
                     if (isDebugEnabled) {
-                        LOGGER
-                            .debug(
-                                String
-                                    .format(
+                        // @formatter:off
+                        LOGGER.debug(String.format(
                                         "[deepCopy][%s][workflow=%s][after worflow job level]changed=%s",
                                         config.getTypeAsEnum(),
                                         workflow.getPath(),
                                         changed));
+                        // @formatter:on
                     }
                     if (changed) {
                         workflow.setContent(Globals.objectMapper.writeValueAsString(w));
@@ -1401,10 +1393,9 @@ public class JocInventory {
                         }
 
                         if (isDebugEnabled) {
-                            LOGGER
-                                .debug(
-                                    String
-                                        .format("[deepCopy][%s][jobTemplate=%s]changed=%s", config.getTypeAsEnum(), jobTemplate.getPath(), changed));
+                            // @formatter:off
+                            LOGGER.debug(String.format("[deepCopy][%s][jobTemplate=%s]changed=%s", config.getTypeAsEnum(), jobTemplate.getPath(), changed));
+                            // @formatter:on
                         }
 
                         if (changed) {
@@ -1507,14 +1498,13 @@ public class JocInventory {
                     boolean changed = workflowNamePredicate.test(fileOrderSource.getContent());
 
                     if (isDebugEnabled) {
-                        LOGGER
-                            .debug(
-                                String
-                                    .format(
+                        // @formatter:off
+                        LOGGER.debug(String.format(
                                         "[deepCopy][%s][fileOrderSource=%s]changed=%s",
                                         config.getTypeAsEnum(),
                                         fileOrderSource.getPath(),
                                         changed));
+                        // @formatter:on
                     }
                     if (changed) {
                         fileOrderSource
@@ -1567,15 +1557,14 @@ public class JocInventory {
                     Optional.ofNullable(s.getCalendars()).ifPresent(cs -> cs.forEach(ac -> {
                         if (ac.getCalendarName().equals(config.getName())) {
                             if (isDebugEnabled) {
-                                LOGGER
-                                    .debug(
-                                        String
-                                            .format(
+                                // @formatter:off
+                                LOGGER.debug(String.format(
                                                 "[deepCopy][%s][schedule=%s, calendarName=%s]new calendar name=%s",
                                                 config.getTypeAsEnum(),
                                                 schedule.getPath(),
                                                 ac.getCalendarName(),
                                                 newName));
+                                // @formatter:on
                             }
 
                             ac.setCalendarName(newName);
@@ -1589,15 +1578,14 @@ public class JocInventory {
                     Optional.ofNullable(s.getNonWorkingDayCalendars()).ifPresent(cs -> cs.forEach(ac -> {
                         if (!ac.getCalendarName().equals(config.getName())) {
                             if (isDebugEnabled) {
-                                LOGGER
-                                    .debug(
-                                        String
-                                            .format(
+                                // @formatter:off
+                                LOGGER.debug(String.format(
                                                 "[deepCopy][%s][schedule=%s, calendarName=%s]new calendar name=%s",
                                                 config.getTypeAsEnum(),
                                                 schedule.getPath(),
                                                 ac.getCalendarName(),
                                                 newName));
+                                // @formatter:on
                             }
                             ac.setCalendarName(newName);
                         }

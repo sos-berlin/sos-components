@@ -75,6 +75,8 @@ public class DependencyResolver {
     public static final String WORKFLOWNAMES_SEARCH = "workflowNames";
     public static final String JOBRESOURCENAMES_SEARCH = "jobResourceNames";
     public static final String JOBRESOURCES_SEARCH = "jobResources";
+    public static final String FT_PROFILE_NAMES_SEARCH = "fileTransferProfileNames";
+    public static final String FT_PROFILE_NAME_SEARCH = "fileTransferProfileName";
     public static final String LOCKNAME_SEARCH = "lockName";
     public static final String CALENDARNAME_SEARCH = "calendarName";
     public static final String NW_CALENDARS_SEARCH = "nonWorkingDayCalendars";
@@ -129,6 +131,7 @@ public class DependencyResolver {
                         add(ConfigurationType.LOCK);
                         add(ConfigurationType.NOTICEBOARD);
                         add(ConfigurationType.INCLUDESCRIPT);
+                        add(ConfigurationType.FT_PROFILE);
                     }
                 }));
                 put(ConfigurationType.FILEORDERSOURCE, Collections.unmodifiableSet(new HashSet<ConfigurationType>() {
@@ -295,14 +298,15 @@ public class DependencyResolver {
         // this method is in use
         InventoryDBLayer dbLayer = new InventoryDBLayer(session);
         String json = item.getReferencedItem().getContent();
-        JsonObject wfsearchInstructions = null;
-        JsonObject wfsearchJobs = null;
-        JsonObject wfsearchScripts = null;
 
         switch (item.getReferencedItem().getTypeAsEnum()) {
         // determine references in configurations json
         case WORKFLOW:
             DBItemSearchWorkflow wfSearch = dbLayer.getSearchWorkflow(item.getId());
+            JsonObject wfsearchInstructions = null;
+            JsonObject wfsearchJobs = null;
+            JsonObject wfsearchScripts = null;
+
             if (wfSearch != null) {
                 wfsearchInstructions = jsonObjectFromString(wfSearch.getInstructions());
                 wfsearchJobs = jsonObjectFromString(wfSearch.getJobs());
@@ -410,6 +414,40 @@ public class DependencyResolver {
                                     .filter(getPredicate(wfJobResourceNames))
                                     .forEach(item.getReferences()::add);
                             }
+                        }
+                    }
+                }
+
+                List<String> wfSearchProfileNames = getValuesFromObject(wfsearchJobs, FT_PROFILE_NAMES_SEARCH);
+                if (!wfSearchProfileNames.isEmpty()) {
+                    wfSearchProfileNames.forEach(n -> n.replaceAll("\"", ""));
+                    if (allItemsGrouped.isEmpty()) {
+                        item
+                            .getReferences()
+                            .addAll(dbLayer.getConfigurationsByNames(wfSearchProfileNames.stream(), ConfigurationType.FT_PROFILE.intValue()));
+                    } else {
+                        allItemsGrouped
+                            .getOrDefault(ConfigurationType.FT_PROFILE, Collections.emptySet())
+                            .stream()
+                            .filter(getPredicate(wfSearchProfileNames))
+                            .forEach(item.getReferences()::add);
+                    }
+                } else {
+                    // fallback: if result in WindowsSearch is empty check again directly in json
+                    List<String> wfProfileNames = new ArrayList<String>();
+                    getValuesRecursively("", workflow, FT_PROFILE_NAME_SEARCH, wfProfileNames);
+                    if (!wfProfileNames.isEmpty()) {
+                        wfProfileNames.forEach(n -> n.replaceAll("\"", ""));
+                        if (allItemsGrouped.isEmpty()) {
+                            item
+                                .getReferences()
+                                .addAll(dbLayer.getConfigurationsByNames(wfProfileNames.stream(), ConfigurationType.FT_PROFILE.intValue()));
+                        } else {
+                            allItemsGrouped
+                                .getOrDefault(ConfigurationType.FT_PROFILE, Collections.emptySet())
+                                .stream()
+                                .filter(getPredicate(wfProfileNames))
+                                .forEach(item.getReferences()::add);
                         }
                     }
                 }

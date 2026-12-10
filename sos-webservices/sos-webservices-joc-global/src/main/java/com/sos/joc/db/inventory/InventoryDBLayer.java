@@ -645,7 +645,7 @@ public class InventoryDBLayer extends DBLayer {
         return getConfiguration(path, type, DBLayer.DBITEM_INV_CONFIGURATION_TRASH);
     }
 
-    public <T extends DBItem> T getConfiguration(String path, Integer type, String tableName) throws SOSHibernateException {
+    private <T extends DBItem> T getConfiguration(String path, Integer type, String tableName) throws SOSHibernateException {
         List<Integer> types = null;
         if (JocInventory.isCalendar(type)) {
             types = JocInventory.getCalendarTypes();
@@ -1695,11 +1695,8 @@ public class InventoryDBLayer extends DBLayer {
             return result;
         } else if (!folders.isEmpty()) {
             StringBuilder sql = new StringBuilder();
-            sql
-                .append("select new ")
-                .append(FolderItem.class.getName())
-                .append("(path, deleted, repoControlled) from ")
-                .append(DBLayer.DBITEM_INV_CONFIGURATIONS);
+            sql.append("select new ").append(FolderItem.class.getName());
+            sql.append("(path, deleted, repoControlled) from ").append(DBLayer.DBITEM_INV_CONFIGURATIONS);
             // sql.append("select new ").append(FolderItem.class.getName()).append("(path, deleted) from ").append(DBLayer.DBITEM_INV_CONFIGURATIONS);
             sql.append(" where path in (:folders) and type in (:types)");
             Query<FolderItem> query = getSession().createQuery(sql.toString());
@@ -1924,6 +1921,26 @@ public class InventoryDBLayer extends DBLayer {
 
         Query<DBItemInventoryConfiguration> query = getSession().createQuery(hql.toString());
         query.setParameter("jobResourceName", getRegexpParameter(jobResourceName, "\""));
+        query.setParameter("type", ConfigurationType.WORKFLOW.intValue());
+        List<DBItemInventoryConfiguration> result = getSession().getResultList(query);
+        if (result == null) {
+            return Collections.emptySet();
+        }
+        return result.stream().collect(Collectors.toSet());
+    }
+
+    public Set<DBItemInventoryConfiguration> getUsedWorkflowsByFileTransferProfileName(String name) throws SOSHibernateException {
+        StringBuilder hql = new StringBuilder("select ic from ").append(DBLayer.DBITEM_INV_CONFIGURATIONS).append(" ic ");
+        hql.append("left join ").append(DBLayer.DBITEM_SEARCH_WORKFLOWS).append(" sw ");
+        hql.append("on ic.id=sw.inventoryConfigurationId ");
+        hql.append("where ic.type=:type ");
+        // hql.append("and ic.deployed=sw.deployed ");
+        hql.append("and ");
+        String jsonFunc = SOSHibernateJsonValue.getFunction(ReturnType.JSON, "sw.jobs", "$.fileTransferProfileNames");
+        hql.append(SOSHibernateRegexp.getFunction(jsonFunc, ":name"));
+
+        Query<DBItemInventoryConfiguration> query = getSession().createQuery(hql.toString());
+        query.setParameter("name", getRegexpParameter(name, "\""));
         query.setParameter("type", ConfigurationType.WORKFLOW.intValue());
         List<DBItemInventoryConfiguration> result = getSession().getResultList(query);
         if (result == null) {

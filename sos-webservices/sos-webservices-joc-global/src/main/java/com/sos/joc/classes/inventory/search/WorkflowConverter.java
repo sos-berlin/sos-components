@@ -133,8 +133,10 @@ public class WorkflowConverter {
         private void handleParameter(String paramName, Parameter param) {
             boolean isDebugEnabled = LOGGER.isDebugEnabled();
             if (isDebugEnabled) {
-                LOGGER.debug("[handleParameter][" + paramName + "]TYPE=" + param.getType() + ", default=" + param.getDefault() + ", final=" + param
-                        .getFinal());
+                LOGGER
+                    .debug(
+                        "[handleParameter][" + paramName + "]TYPE=" + param.getType() + ", default=" + param.getDefault() + ", final=" + param
+                            .getFinal());
             }
 
             paramNames.add(paramName);
@@ -156,8 +158,8 @@ public class WorkflowConverter {
                             param.getListParameters().getAdditionalProperties().forEach((listParamName, listParam) -> {
                                 // can only be: String, Boolean, Number
                                 if (isDebugEnabled) {
-                                    LOGGER.debug("    [" + listParamName + "]LIST TYPE=" + listParam.getType() + ", default=" + listParam
-                                            .getDefault());
+                                    LOGGER
+                                        .debug("    [" + listParamName + "]LIST TYPE=" + listParam.getType() + ", default=" + listParam.getDefault());
                                 }
 
                                 paramNames.add(listParamName);
@@ -194,6 +196,7 @@ public class WorkflowConverter {
         private List<String> jobClasses;
         private Map<String, Set<String>> jobTemplates;
         private List<String> jobResources;
+        private List<String> fileTransferProfileNames;
         private List<String> criticalities;
         private List<String> documentationNames;
         private List<String> scripts;
@@ -212,6 +215,7 @@ public class WorkflowConverter {
             jobClasses = new ArrayList<String>();
             jobTemplates = new HashMap<String, Set<String>>();
             jobResources = new ArrayList<String>();
+            fileTransferProfileNames = new ArrayList<String>();
             criticalities = new ArrayList<String>();
             documentationNames = new ArrayList<String>();
             scripts = new ArrayList<String>();
@@ -239,6 +243,7 @@ public class WorkflowConverter {
             jsonAddStringValues(builder, "agentIds", agentIds);
             jsonAddStringValues(builder, "jobClasses", jobClasses);
             jsonAddStringValues(builder, "jobResources", jobResources);
+            jsonAddStringValues(builder, "fileTransferProfileNames", fileTransferProfileNames);
             jsonAddStringValues(builder, "criticalities", criticalities);
             jsonAddStringValues(builder, "documentationNames", documentationNames);
             if (!jobTemplates.isEmpty()) {
@@ -287,6 +292,10 @@ public class WorkflowConverter {
             return jobResources;
         }
 
+        public List<String> getFileTransferProfileNames() {
+            return fileTransferProfileNames;
+        }
+
         public List<String> getCriticalities() {
             return criticalities;
         }
@@ -332,6 +341,9 @@ public class WorkflowConverter {
                 }
                 if (job.getJobResourceNames() != null && !job.getJobResourceNames().isEmpty()) {
                     jobResources.addAll(job.getJobResourceNames());
+                }
+                if (!SOSString.isEmpty(job.getFileTransferProfileName())) {
+                    fileTransferProfileNames.add(job.getFileTransferProfileName());
                 }
                 if (!SOSString.isEmpty(job.getDocumentationName())) {
                     documentationNames.add(job.getDocumentationName());
@@ -407,6 +419,7 @@ public class WorkflowConverter {
             agentIds = WorkflowConverter.removeDuplicates(agentIds);
             jobClasses = WorkflowConverter.removeDuplicates(jobClasses);
             jobResources = WorkflowConverter.removeDuplicates(jobResources);
+            fileTransferProfileNames = WorkflowConverter.removeDuplicates(fileTransferProfileNames);
             criticalities = WorkflowConverter.removeDuplicates(criticalities);
             documentationNames = WorkflowConverter.removeDuplicates(documentationNames);
             scripts = WorkflowConverter.removeDuplicates(scripts);
@@ -559,8 +572,10 @@ public class WorkflowConverter {
                     if (!SOSString.isEmpty(job.getInstruction().getLabel())) {
                         jobLabels.add(job.getInstruction().getLabel());
                     }
-                    if (job.getInstruction().getDefaultArguments() != null && job.getInstruction().getDefaultArguments()
-                            .getAdditionalProperties() != null) {
+                    if (job.getInstruction().getDefaultArguments() != null && job
+                        .getInstruction()
+                        .getDefaultArguments()
+                        .getAdditionalProperties() != null) {
                         job.getInstruction().getDefaultArguments().getAdditionalProperties().forEach((name, value) -> {
                             if (!SOSString.isEmpty(name)) {
                                 jobArgNames.add(name);
@@ -629,8 +644,9 @@ public class WorkflowConverter {
             if (eNoticess != null) {
                 for (WorkflowInstruction<ExpectNotices> notice : eNoticess) {
                     if (!SOSString.isEmpty(notice.getInstruction().getNoticeBoardNames())) {
-                        NoticeToNoticesConverter.expectNoticeBoardsToStream(notice.getInstruction().getNoticeBoardNames()).forEach(n -> expectNotices
-                                .add(n));
+                        NoticeToNoticesConverter
+                            .expectNoticeBoardsToStream(notice.getInstruction().getNoticeBoardNames())
+                            .forEach(n -> expectNotices.add(n));
                     }
                 }
             }
@@ -638,8 +654,9 @@ public class WorkflowConverter {
             if (cNoticess != null) {
                 for (WorkflowInstruction<ConsumeNotices> notice : cNoticess) {
                     if (!SOSString.isEmpty(notice.getInstruction().getNoticeBoardNames())) {
-                        NoticeToNoticesConverter.expectNoticeBoardsToStream(notice.getInstruction().getNoticeBoardNames()).forEach(n -> consumeNotices
-                                .add(n));
+                        NoticeToNoticesConverter
+                            .expectNoticeBoardsToStream(notice.getInstruction().getNoticeBoardNames())
+                            .forEach(n -> consumeNotices.add(n));
                     }
                 }
             }

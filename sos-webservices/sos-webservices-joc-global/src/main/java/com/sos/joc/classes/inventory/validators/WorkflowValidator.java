@@ -24,6 +24,7 @@ import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.sos.commons.hibernate.exception.SOSHibernateException;
+import com.sos.commons.util.SOSCollection;
 import com.sos.commons.util.SOSString;
 import com.sos.inventory.model.instruction.AddOrder;
 import com.sos.inventory.model.instruction.AdmissionTime;
@@ -99,39 +100,42 @@ import js7.data_for_java.value.JExpression;
 
 public class WorkflowValidator {
 
+    // @formatter:off
     private final static Predicate<String> checkKey = Pattern.compile("^[a-zA-Z_][a-zA-Z0-9_]*$").asPredicate();
     private final static Predicate<String> firstCharOfKeyIsNumber = Pattern.compile("^[0-9]").asPredicate();
-    private final static Pattern scriptIncludePattern = Pattern.compile("^" + JsonConverter.scriptIncludeComments + JsonConverter.scriptInclude
-            + "[ \t]+(\\S+)[ \t]*(.*)$", Pattern.MULTILINE);
-    private final static Pattern scriptIncludeWithoutScriptPattern = Pattern.compile("^" + JsonConverter.scriptIncludeComments
-            + JsonConverter.scriptInclude + "[ \t]*$", Pattern.MULTILINE);
-    private final static String noticesInstructions = String.join("|", InstructionType.POST_NOTICES.value(), InstructionType.POST_NOTICE.value(),
-            InstructionType.EXPECT_NOTICE.value(), InstructionType.EXPECT_NOTICES.value(), InstructionType.CONSUME_NOTICES.value());
-    private final static Predicate<String> hasNoticesInstruction = Pattern.compile("\"TYPE\"\\s*:\\s*\"(" + noticesInstructions + ")\"")
-            .asPredicate();
-    private final static EnumSet<InternalExecutableType> executableTypesWithScript = EnumSet.of(InternalExecutableType.JavaScript_Graal,
-            InternalExecutableType.Python_Graal, InternalExecutableType.JavaScript_Node);
+    private final static Pattern scriptIncludePattern = Pattern.compile("^" + JsonConverter.scriptIncludeComments + JsonConverter.scriptInclude + "[ \t]+(\\S+)[ \t]*(.*)$", Pattern.MULTILINE);
+    private final static Pattern scriptIncludeWithoutScriptPattern = Pattern.compile("^" + JsonConverter.scriptIncludeComments + JsonConverter.scriptInclude + "[ \t]*$", Pattern.MULTILINE);
+    private final static String noticesInstructions = String.join(
+            "|",
+            InstructionType.POST_NOTICES.value(),
+            InstructionType.POST_NOTICE.value(),
+            InstructionType.EXPECT_NOTICE.value(),
+            InstructionType.EXPECT_NOTICES.value(),
+            InstructionType.CONSUME_NOTICES.value());
+    private final static Predicate<String> hasNoticesInstruction = Pattern.compile("\"TYPE\"\\s*:\\s*\"(" + noticesInstructions + ")\"").asPredicate();
+    private final static EnumSet<InternalExecutableType> executableTypesWithScript = EnumSet
+        .of(InternalExecutableType.JavaScript_Graal, InternalExecutableType.Python_Graal, InternalExecutableType.JavaScript_Node);
     private static boolean hasLicense = false;
+   
+    public static final Map<AdmissionTimePeriodType, String> ADMISSION_TIME_PERIOD_SCHEMA_LOCATION = Collections
+        .unmodifiableMap(new HashMap<AdmissionTimePeriodType, String>() {
 
-    public static final Map<AdmissionTimePeriodType, String> ADMISSION_TIME_PERIOD_SCHEMA_LOCATION = Collections.unmodifiableMap(
-            new HashMap<AdmissionTimePeriodType, String>() {
+            private static final long serialVersionUID = 1L;
 
-                private static final long serialVersionUID = 1L;
+            {
+                put(AdmissionTimePeriodType.DAILY_PERIOD, "classpath:/raml/inventory/schemas/job/dailyPeriod-schema.json");
+                put(AdmissionTimePeriodType.MONTHLY_DATE_PERIOD, "classpath:/raml/inventory/schemas/job/monthlyDatePeriod-schema.json");
+                put(AdmissionTimePeriodType.MONTHLY_LAST_DATE_PERIOD, "classpath:/raml/inventory/schemas/job/monthlyLastDatePeriod-schema.json");
+                put(AdmissionTimePeriodType.MONTHLY_LAST_WEEKDAY_PERIOD,"classpath:/raml/inventory/schemas/job/monthlyLastWeekdayPeriod-schema.json");
+                put(AdmissionTimePeriodType.MONTHLY_WEEKDAY_PERIOD, "classpath:/raml/inventory/schemas/job/monthlyWeekdayPeriod-schema.json");
+                put(AdmissionTimePeriodType.SPECIFIC_DATE_PERIOD, "classpath:/raml/inventory/schemas/job/specificDatePeriod-schema.json");
+                put(AdmissionTimePeriodType.WEEKDAY_PERIOD, "classpath:/raml/inventory/schemas/job/weekdayPeriod-schema.json");
+            }
+        });
+    // @formatter:on
 
-                {
-                    put(AdmissionTimePeriodType.DAILY_PERIOD, "classpath:/raml/inventory/schemas/job/dailyPeriod-schema.json");
-                    put(AdmissionTimePeriodType.MONTHLY_DATE_PERIOD, "classpath:/raml/inventory/schemas/job/monthlyDatePeriod-schema.json");
-                    put(AdmissionTimePeriodType.MONTHLY_LAST_DATE_PERIOD, "classpath:/raml/inventory/schemas/job/monthlyLastDatePeriod-schema.json");
-                    put(AdmissionTimePeriodType.MONTHLY_LAST_WEEKDAY_PERIOD,
-                            "classpath:/raml/inventory/schemas/job/monthlyLastWeekdayPeriod-schema.json");
-                    put(AdmissionTimePeriodType.MONTHLY_WEEKDAY_PERIOD, "classpath:/raml/inventory/schemas/job/monthlyWeekdayPeriod-schema.json");
-                    put(AdmissionTimePeriodType.SPECIFIC_DATE_PERIOD, "classpath:/raml/inventory/schemas/job/specificDatePeriod-schema.json");
-                    put(AdmissionTimePeriodType.WEEKDAY_PERIOD, "classpath:/raml/inventory/schemas/job/weekdayPeriod-schema.json");
-                }
-            });
-
-    public static void validate(byte[] configBytes, IConfigurationObject config, InventoryDBLayer dbLayer,
-            Set<String> visibleAgentNames) throws Exception {
+    public static void validate(byte[] configBytes, IConfigurationObject config, InventoryDBLayer dbLayer, Set<String> visibleAgentNames)
+            throws Exception {
 
         String json = new String(configBytes, StandardCharsets.UTF_8);
         InventoryAgentInstancesDBLayer agentDBLayer = null;
@@ -139,7 +143,8 @@ public class WorkflowValidator {
             agentDBLayer = new InventoryAgentInstancesDBLayer(dbLayer.getSession());
         }
         Workflow workflow = (Workflow) config;
-        List<String> jobResources = validateWorkflowJobs(workflow, dbLayer.getScriptNames());
+        Set<String> fileTransferProfileNames = new HashSet<>();
+        List<String> jobResources = validateWorkflowJobs(workflow, dbLayer.getScriptNames(), fileTransferProfileNames);
         if (workflow.getJobResourceNames() != null) {
             jobResources.addAll(workflow.getJobResourceNames());
         }
@@ -154,8 +159,18 @@ public class WorkflowValidator {
         hasLicense = AgentHelper.hasClusterLicense();
         Set<String> retryConfs = new HashSet<>();
         long dayOffsetSeconds = getDayOffsetSeconds(workflow);
-        validateInstructions(workflow.getInstructions(), "instructions", jobs, workflow.getOrderPreparation(), dayOffsetSeconds,
-                new HashMap<String, String>(), invalidAgentRefs, boardNames, retryConfs, false, dbLayer);
+        validateInstructions(
+            workflow.getInstructions(),
+            "instructions",
+            jobs,
+            workflow.getOrderPreparation(),
+            dayOffsetSeconds,
+            new HashMap<String, String>(),
+            invalidAgentRefs,
+            boardNames,
+            retryConfs,
+            false,
+            dbLayer);
         validateRetries(retryConfs);
         // validateJobArguments(workflow.getJobs(), workflow.getOrderPreparation());
         // validateJobTags(jobs);
@@ -163,17 +178,22 @@ public class WorkflowValidator {
         validateLockRefs(json, dbLayer);
         // validateBoardRefs(json, dbLayer);
         Validator.validateJobResourceRefs(jobResources, dbLayer);
+        validateFileTransferProfileRefs(fileTransferProfileNames, dbLayer);
         // validateAgentRefs(json, agentDBLayer, visibleAgentNames);
         validateTimeZone(workflow.getTimeZone());
     }
 
-    public static void revalidate(byte[] configBytes, IConfigurationObject config,
-            Map<ConfigurationType, Set<String>> invObjNames, Map<String, String> workflowJsonsByName, Set<String> visibleAgentNames)
-            throws SOSJsonSchemaException, IOException, JocConfigurationException {
+    public static void revalidate(byte[] configBytes, IConfigurationObject config, Map<ConfigurationType, Set<String>> invObjNames,
+            Map<String, String> workflowJsonsByName, Set<String> visibleAgentNames) throws SOSJsonSchemaException, IOException,
+            JocConfigurationException {
         String json = new String(configBytes, StandardCharsets.UTF_8);
         InventoryAgentInstancesDBLayer agentDBLayer = null;
         Workflow workflow = (Workflow) config;
-        List<String> jobResources = validateWorkflowJobs(workflow, invObjNames.getOrDefault(ConfigurationType.INCLUDESCRIPT, Collections.emptySet()));
+        Set<String> fileTransferProfileNames = new HashSet<>();
+        List<String> jobResources = validateWorkflowJobs(
+            workflow,
+            invObjNames.getOrDefault(ConfigurationType.INCLUDESCRIPT, Collections.emptySet()),
+            fileTransferProfileNames);
         if (workflow.getJobResourceNames() != null) {
             jobResources.addAll(workflow.getJobResourceNames());
         }
@@ -183,13 +203,23 @@ public class WorkflowValidator {
         hasLicense = AgentHelper.hasClusterLicense();
         Set<String> retryConfs = new HashSet<>();
         long dayOffsetSeconds = getDayOffsetSeconds(workflow);
-        validateInstructions(workflow.getInstructions(), "instructions", jobs, workflow.getOrderPreparation(), dayOffsetSeconds,
-                new HashMap<String, String>(), invalidAgentRefs, invObjNames.getOrDefault(ConfigurationType.NOTICEBOARD, Collections.emptySet()),
-                retryConfs, false, workflowJsonsByName);
+        validateInstructions(
+            workflow.getInstructions(),
+            "instructions",
+            jobs,
+            workflow.getOrderPreparation(),
+            dayOffsetSeconds,
+            new HashMap<String, String>(),
+            invalidAgentRefs,
+            invObjNames.getOrDefault(ConfigurationType.NOTICEBOARD, Collections.emptySet()),
+            retryConfs,
+            false,
+            workflowJsonsByName);
         validateRetries(retryConfs);
         // validateJobTags(jobs);
         validateAdmissionTime(jobs);
         validateLockRefs(json, invObjNames.getOrDefault(ConfigurationType.LOCK, Collections.emptySet()));
+        validateFileTransferProfileRefs(fileTransferProfileNames, invObjNames.getOrDefault(ConfigurationType.FT_PROFILE, Collections.emptySet()));
         validateJobResourceRefs(jobResources, invObjNames.getOrDefault(ConfigurationType.JOBRESOURCE, Collections.emptySet()));
         validateTimeZone(workflow.getTimeZone());
     }
@@ -294,8 +324,8 @@ public class WorkflowValidator {
             }
         }
         if (!locks.isEmpty()) {
-            List<DBItemInventoryConfiguration> dbLocks = dbLayer.getConfigurationByNames(locks.stream().collect(Collectors.toList()),
-                    ConfigurationType.LOCK.intValue());
+            List<DBItemInventoryConfiguration> dbLocks = dbLayer
+                .getConfigurationByNames(locks.stream().collect(Collectors.toList()), ConfigurationType.LOCK.intValue());
             if (dbLocks == null || dbLocks.isEmpty()) {
                 throw new JocConfigurationException("Missing assigned Locks: " + locks.toString());
             } else {
@@ -323,6 +353,18 @@ public class WorkflowValidator {
         }
     }
 
+    private static void validateFileTransferProfileRefs(Set<String> names, Set<String> allNames) throws JocConfigurationException {
+        if (SOSCollection.isEmpty(names)) {
+            return;
+        }
+
+        names.removeAll(allNames);
+        if (!names.isEmpty()) {
+            throw new JocConfigurationException("Missing assigned Profiles: " + String.join(", ", names));
+        }
+
+    }
+
     // private static void validateBoardRefs(String json, InventoryDBLayer dbLayer) throws SOSHibernateException, JocConfigurationException {
     // Matcher m = Pattern.compile("\"(?:noticeB|b)oardName\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
     // Set<String> boards = new HashSet<>();
@@ -345,8 +387,8 @@ public class WorkflowValidator {
     // }
     // }
 
-    private static List<String> validateWorkflowJobs(Workflow workflow, Set<String> releasedScripts) throws JsonProcessingException, IOException,
-            SOSJsonSchemaException {
+    private static List<String> validateWorkflowJobs(Workflow workflow, Set<String> releasedScripts, Set<String> fileTransferProfileNames)
+            throws JsonProcessingException, IOException, SOSJsonSchemaException {
         List<String> jobResources = new ArrayList<>();
         if (workflow.getJobs() == null) {
             return jobResources;
@@ -356,14 +398,17 @@ public class WorkflowValidator {
             // TODO check JobResources references in Job
             Job job = entry.getValue();
             try {
-                JsonValidator.validate(Globals.objectMapper.writeValueAsBytes(job), URI.create(
-                        "classpath:/raml/inventory/schemas/job/job-schema.json"), true);
+                JsonValidator
+                    .validate(Globals.objectMapper.writeValueAsBytes(job), URI.create("classpath:/raml/inventory/schemas/job/job-schema.json"), true);
                 if (job.getJobResourceNames() != null) {
                     jobResources.addAll(job.getJobResourceNames());
                 }
             } catch (SOSJsonSchemaException e) {
                 String msg = e.getMessage().replaceAll("(\\$\\.)", "$1jobs['" + entry.getKey() + "'].");
                 throw new SOSJsonSchemaException(msg);
+            }
+            if (!SOSString.isEmpty(job.getFileTransferProfileName())) {
+                fileTransferProfileNames.add(job.getFileTransferProfileName());
             }
             Validator.validateExpression("$.jobs['" + entry.getKey() + "'].subagentClusterIdExpr: ", entry.getValue().getSubagentClusterIdExpr());
             switch (job.getExecutable().getTYPE()) {
@@ -383,8 +428,8 @@ public class WorkflowValidator {
                 }
                 if (ej.getArguments() != null) {
                     validateEmptyExpressions(ej.getArguments(), "$.jobs['" + entry.getKey() + "'].executable.arguments", allowEmptyArguments);
-                    Validator.validateExpression("$.jobs['" + entry.getKey() + "'].executable.arguments", ej.getArguments()
-                            .getAdditionalProperties());
+                    Validator
+                        .validateExpression("$.jobs['" + entry.getKey() + "'].executable.arguments", ej.getArguments().getAdditionalProperties());
                 }
                 break;
             case ScriptExecutable:
@@ -403,6 +448,24 @@ public class WorkflowValidator {
             validateOnErrWritten(job.getFailOnErrWritten(), job.getWarnOnErrWritten());
         }
         return jobResources;
+    }
+
+    private static void validateFileTransferProfileRefs(Set<String> names, InventoryDBLayer dbLayer) throws SOSHibernateException,
+            JocConfigurationException {
+        if (SOSCollection.isEmpty(names)) {
+            return;
+        }
+
+        List<DBItemInventoryConfiguration> l = dbLayer
+            .getConfigurationByNames(names.stream().collect(Collectors.toList()), ConfigurationType.FT_PROFILE.intValue());
+        if (SOSCollection.isEmpty(l)) {
+            throw new JocConfigurationException("Missing assigned Profiles: " + String.join(", ", names));
+        }
+
+        l.stream().map(DBItemInventoryConfiguration::getName).forEach(n -> names.remove(n));
+        if (!names.isEmpty()) {
+            throw new JocConfigurationException("Missing assigned Profiles: " + String.join(", ", names));
+        }
     }
 
     protected static void checkScriptIncludes(String script, String position, Set<String> releasedScripts) {
@@ -435,8 +498,11 @@ public class WorkflowValidator {
             }
             if (es.getReturnCodeMeaning().getWarning() != null) {
                 try {
-                    JsonValidator.validate(Globals.objectMapper.writeValueAsBytes(es.getReturnCodeMeaning()), URI.create(
-                            "classpath:/raml/inventory/schemas/job/jobReturnCodeWarning-schema.json"), true);
+                    JsonValidator
+                        .validate(
+                            Globals.objectMapper.writeValueAsBytes(es.getReturnCodeMeaning()),
+                            URI.create("classpath:/raml/inventory/schemas/job/jobReturnCodeWarning-schema.json"),
+                            true);
                 } catch (SOSJsonSchemaException e) {
                     throw new SOSJsonSchemaException(position + e.getMessage().substring(1));
                 }
@@ -459,9 +525,12 @@ public class WorkflowValidator {
         try {
             String content = Globals.objectMapper.writeValueAsString(job.getNotification());
             if (content.length() > HistoryConstants.MAX_LEN_NOTIFICATION) {
-                throw new JocConfigurationException(String.format(
-                        "$.jobs['%s'].notification: reduce recipients, max json length %s (current length=%s) exceeded", jobName,
-                        HistoryConstants.MAX_LEN_NOTIFICATION, content.length()));
+                throw new JocConfigurationException(String
+                    .format(
+                        "$.jobs['%s'].notification: reduce recipients, max json length %s (current length=%s) exceeded",
+                        jobName,
+                        HistoryConstants.MAX_LEN_NOTIFICATION,
+                        content.length()));
             }
 
         } catch (JsonProcessingException e) {
@@ -497,8 +566,8 @@ public class WorkflowValidator {
                 String instPosition = position + "[" + index + "].";
                 if (inst.getLabel() != null) {
                     if (labels.containsKey(inst.getLabel())) {
-                        throw new SOSJsonSchemaException("$." + instPosition + "label: duplicate label '" + inst.getLabel() + "' with " + labels.get(
-                                inst.getLabel()));
+                        throw new SOSJsonSchemaException("$." + instPosition + "label: duplicate label '" + inst.getLabel() + "' with " + labels
+                            .get(inst.getLabel()));
                     } else {
                         labels.put(inst.getLabel(), "$." + instPosition + "label");
                     }
@@ -506,11 +575,14 @@ public class WorkflowValidator {
                 boolean unLicensedForkList = inst.getTYPE().equals(InstructionType.FORKLIST) && !hasLicense;
                 try {
                     if (unLicensedForkList) {
-                        JsonValidator.validate(Globals.objectMapper.writeValueAsBytes(inst), URI.create(JocInventory.FORKLIST_SCHEMA_WITHOUT_LICENSE),
-                                true);
+                        JsonValidator
+                            .validate(Globals.objectMapper.writeValueAsBytes(inst), URI.create(JocInventory.FORKLIST_SCHEMA_WITHOUT_LICENSE), true);
                     } else {
-                        JsonValidator.validate(Globals.objectMapper.writeValueAsBytes(inst), URI.create(JocInventory.INSTRUCTION_SCHEMA_LOCATION.get(
-                                inst.getTYPE())), true);
+                        JsonValidator
+                            .validate(
+                                Globals.objectMapper.writeValueAsBytes(inst),
+                                URI.create(JocInventory.INSTRUCTION_SCHEMA_LOCATION.get(inst.getTYPE())),
+                                true);
                     }
                 } catch (SOSJsonSchemaException e) {
                     String msg = e.getMessage();
@@ -542,8 +614,10 @@ public class WorkflowValidator {
                     // }
                     // validateArguments(nj.getDefaultArguments(), orderPreparation, "$." + instPosition + "defaultArguments");
                     // validateArgumentKeys(nj.getDefaultArguments(), "$." + instPosition + "defaultArguments");
-                    validateEmptyExpressions(nj.getDefaultArguments(), "$." + instPosition + "defaultArguments", ClusterSettings
-                            .getAllowEmptyArguments(Globals.getConfigurationGlobalsJoc()));
+                    validateEmptyExpressions(
+                        nj.getDefaultArguments(),
+                        "$." + instPosition + "defaultArguments",
+                        ClusterSettings.getAllowEmptyArguments(Globals.getConfigurationGlobalsJoc()));
                     break;
                 case FORK:
                     ForkJoin fj = inst.cast();
@@ -573,7 +647,7 @@ public class WorkflowValidator {
                                         if (entry.getKey() != null) {
                                             if (resultKeys.containsKey(entry.getKey())) {
                                                 throw new JocConfigurationException("$." + branchInstPosition + ".result: duplicate key '" + entry
-                                                        .getKey() + "': already used in " + resultKeys.get(entry.getKey()));
+                                                    .getKey() + "': already used in " + resultKeys.get(entry.getKey()));
                                             } else {
                                                 resultKeys.put(entry.getKey(), branchInstPosition);
                                             }
@@ -588,8 +662,18 @@ public class WorkflowValidator {
                         for (Branch branch : fj.getBranches()) {
                             String branchInstPosition = branchPosition + "[" + branchIndex + "].";
                             if (branch.getWorkflow() != null) {
-                                validateInstructions(branch.getWorkflow().getInstructions(), branchInstPosition + "instructions", jobs,
-                                        orderPreparation, dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, dbLayer);
+                                validateInstructions(
+                                    branch.getWorkflow().getInstructions(),
+                                    branchInstPosition + "instructions",
+                                    jobs,
+                                    orderPreparation,
+                                    dayOffsetSeconds,
+                                    labels,
+                                    invalidAgentRefs,
+                                    boardNames,
+                                    retryConfs,
+                                    forkListExist,
+                                    dbLayer);
                             }
                             branchIndex++;
                         }
@@ -609,20 +693,50 @@ public class WorkflowValidator {
                     }
                     if (fl.getWorkflow() != null) {
                         firstChildIsForkInstruction(fl.getWorkflow().getInstructions(), instPosition + "workflow.instructions", "ForkList");
-                        validateInstructions(fl.getWorkflow().getInstructions(), instPosition + "workflow.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, true, dbLayer);
+                        validateInstructions(
+                            fl.getWorkflow().getInstructions(),
+                            instPosition + "workflow.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            true,
+                            dbLayer);
                     }
                     break;
                 case IF:
                     IfElse ifElse = inst.cast();
                     Validator.validateExpression("$." + instPosition + "predicate: ", ifElse.getPredicate());
                     if (ifElse.getThen() != null) {
-                        validateInstructions(ifElse.getThen().getInstructions(), instPosition + "then.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, dbLayer);
+                        validateInstructions(
+                            ifElse.getThen().getInstructions(),
+                            instPosition + "then.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            dbLayer);
                     }
                     if (ifElse.getElse() != null) {
-                        validateInstructions(ifElse.getElse().getInstructions(), instPosition + "else.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, dbLayer);
+                        validateInstructions(
+                            ifElse.getElse().getInstructions(),
+                            instPosition + "else.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            dbLayer);
                     }
                     break;
                 case CASE_WHEN:
@@ -631,14 +745,34 @@ public class WorkflowValidator {
                     for (When when : caseWhen.getCases()) {
                         Validator.validateExpression("$." + instPosition + "predicate[" + caseIndex + "]: ", when.getPredicate());
                         if (when.getThen() != null) {
-                            validateInstructions(when.getThen().getInstructions(), instPosition + "then[" + caseIndex + "].instructions", jobs,
-                                    orderPreparation, dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, dbLayer);
+                            validateInstructions(
+                                when.getThen().getInstructions(),
+                                instPosition + "then[" + caseIndex + "].instructions",
+                                jobs,
+                                orderPreparation,
+                                dayOffsetSeconds,
+                                labels,
+                                invalidAgentRefs,
+                                boardNames,
+                                retryConfs,
+                                forkListExist,
+                                dbLayer);
                         }
                         caseIndex++;
                     }
                     if (caseWhen.getElse() != null) {
-                        validateInstructions(caseWhen.getElse().getInstructions(), instPosition + "else.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, dbLayer);
+                        validateInstructions(
+                            caseWhen.getElse().getInstructions(),
+                            instPosition + "else.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            dbLayer);
                     }
                     break;
                 case TRY:
@@ -648,12 +782,32 @@ public class WorkflowValidator {
                         retryConfs.add(instPosition);
                     }
                     if (tryCatch.getTry() != null) {
-                        validateInstructions(tryCatch.getTry().getInstructions(), instPosition + "try.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, dbLayer);
+                        validateInstructions(
+                            tryCatch.getTry().getInstructions(),
+                            instPosition + "try.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            dbLayer);
                     }
                     if (tryCatch.getCatch() != null) {
-                        validateInstructions(tryCatch.getCatch().getInstructions(), instPosition + "catch.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, dbLayer);
+                        validateInstructions(
+                            tryCatch.getCatch().getInstructions(),
+                            instPosition + "catch.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            dbLayer);
                     }
                     break;
                 case RETRY:
@@ -662,8 +816,18 @@ public class WorkflowValidator {
                 case LOCK:
                     Lock lock = inst.cast();
                     if (lock.getLockedWorkflow() != null) {
-                        validateInstructions(lock.getLockedWorkflow().getInstructions(), instPosition + "lockedWorkflow.instructions", jobs,
-                                orderPreparation, dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, dbLayer);
+                        validateInstructions(
+                            lock.getLockedWorkflow().getInstructions(),
+                            instPosition + "lockedWorkflow.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            dbLayer);
                     }
                     break;
                 case PROMPT:
@@ -682,14 +846,15 @@ public class WorkflowValidator {
                         }
 
                         Predicate<OrderPositions> hasPositionSetting = p -> p.getStartPosition() != null || (p.getEndPositions() != null && !p
-                                .getEndPositions().isEmpty()) || p.getBlockPosition() != null;
+                            .getEndPositions()
+                            .isEmpty()) || p.getBlockPosition() != null;
                         OrderPositions op = new OrderPositions();
                         op.setBlockPosition(ao.getBlockPosition());
                         op.setStartPosition(ao.getStartPosition());
                         op.setEndPositions(ao.getEndPositions());
                         if (hasPositionSetting.test(op)) {
-                            Set<BlockPosition> availableBlockPositions = WorkflowsHelper.getWorkflowBlockPositions(workflowOfAddOrder
-                                    .getInstructions());
+                            Set<BlockPosition> availableBlockPositions = WorkflowsHelper
+                                .getWorkflowBlockPositions(workflowOfAddOrder.getInstructions());
                             Map<String, List<Object>> labelMap = WorkflowsHelper.getLabelToPositionsMap(workflowOfAddOrder, true);
                             Validator.checkAddOrderPositions(op, availableBlockPositions, ao.getWorkflowName(), labelMap, "$." + instPosition);
                         }
@@ -702,18 +867,30 @@ public class WorkflowValidator {
                     String cnsNamesExpr2 = cnsNamesExpr.replaceAll("'[^']*'", "true").replaceAll("\"[^\"]*\"", "true");
                     Either<Problem, JExpression> cnsE = JExpression.parse(cnsNamesExpr2);
                     if (cnsE.isLeft()) {
-                        throw new JocConfigurationException("$." + instPosition + "noticeBoardNames: " + cnsE.getLeft().message().replace("true",
-                                "'...'"));
+                        throw new JocConfigurationException("$." + instPosition + "noticeBoardNames: " + cnsE
+                            .getLeft()
+                            .message()
+                            .replace("true", "'...'"));
                     }
                     Set<String> cnsNames = NoticeToNoticesConverter.expectNoticeBoardsToSet(cnsNamesExpr);
                     cnsNames.removeAll(boardNames);
                     if (boardNames.isEmpty() || !cnsNames.isEmpty()) {
                         throw new JocConfigurationException("$." + instPosition + "noticeBoardNames: Missing assigned Notice Boards: " + cnsNames
-                                .toString());
+                            .toString());
                     }
                     if (cns.getSubworkflow() != null && cns.getSubworkflow().getInstructions() != null) {
-                        validateInstructions(cns.getSubworkflow().getInstructions(), instPosition + "subworkflow.instructions", jobs,
-                                orderPreparation, dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, dbLayer);
+                        validateInstructions(
+                            cns.getSubworkflow().getInstructions(),
+                            instPosition + "subworkflow.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            dbLayer);
                     }
                     break;
                 case POST_NOTICE:
@@ -729,7 +906,7 @@ public class WorkflowValidator {
                     pnsNames.removeAll(boardNames);
                     if (boardNames.isEmpty() || !pnsNames.isEmpty()) {
                         throw new JocConfigurationException("$." + instPosition + "noticeBoardNames: Missing assigned Notice Boards: " + pnsNames
-                                .toString());
+                            .toString());
                     }
                     break;
                 case EXPECT_NOTICE:
@@ -745,22 +922,34 @@ public class WorkflowValidator {
                     String ensNamesExpr2 = ensNamesExpr.replaceAll("'[^']*'", "true").replaceAll("\"[^\"]*\"", "true");
                     Either<Problem, JExpression> enE = JExpression.parse(ensNamesExpr2);
                     if (enE.isLeft()) {
-                        throw new JocConfigurationException("$." + instPosition + "noticeBoardNames: " + enE.getLeft().message().replace("true",
-                                "'...'"));
+                        throw new JocConfigurationException("$." + instPosition + "noticeBoardNames: " + enE
+                            .getLeft()
+                            .message()
+                            .replace("true", "'...'"));
                     }
                     Set<String> ensNames = NoticeToNoticesConverter.expectNoticeBoardsToSet(ensNamesExpr);
                     ensNames.removeAll(boardNames);
                     if (boardNames.isEmpty() || !ensNames.isEmpty()) {
                         throw new JocConfigurationException("$." + instPosition + "noticeBoardNames: Missing assigned Notice Boards: " + ensNames
-                                .toString());
+                            .toString());
                     }
                     break;
                 case CYCLE:
                     Cycle cycle = inst.cast();
                     validateSchedule(cycle.getSchedule(), dayOffsetSeconds, instPosition + "schedule");
                     if (cycle.getCycleWorkflow() != null) {
-                        validateInstructions(cycle.getCycleWorkflow().getInstructions(), instPosition + "cycleWorkflow.instructions", jobs,
-                                orderPreparation, dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, dbLayer);
+                        validateInstructions(
+                            cycle.getCycleWorkflow().getInstructions(),
+                            instPosition + "cycleWorkflow.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            dbLayer);
                     }
                     break;
                 case STICKY_SUBAGENT:
@@ -773,32 +962,74 @@ public class WorkflowValidator {
                         throw new JocConfigurationException("$." + instPosition + "agentName: Missing assigned Agent: " + sticky.getAgentName());
                     }
                     if (sticky.getSubworkflow() != null) {
-                        firstChildIsForkInstruction(sticky.getSubworkflow().getInstructions(), instPosition + "subworkflow.instructions",
-                                "StickySubagent");
-                        validateInstructions(sticky.getSubworkflow().getInstructions(), instPosition + "subworkflow.instructions", jobs,
-                                orderPreparation, dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, dbLayer);
+                        firstChildIsForkInstruction(
+                            sticky.getSubworkflow().getInstructions(),
+                            instPosition + "subworkflow.instructions",
+                            "StickySubagent");
+                        validateInstructions(
+                            sticky.getSubworkflow().getInstructions(),
+                            instPosition + "subworkflow.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            dbLayer);
                     }
                     break;
                 case OPTIONS:
                     Options opts = inst.cast();
                     if (opts.getBlock() != null) {
-                        validateInstructions(opts.getBlock().getInstructions(), instPosition + "block.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, dbLayer);
+                        validateInstructions(
+                            opts.getBlock().getInstructions(),
+                            instPosition + "block.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            dbLayer);
                     }
                     break;
                 case ADMISSION_TIME:
                     AdmissionTime at = inst.cast();
                     validateAdmissionTime(at.getAdmissionTimeScheme(), instPosition);
                     if (at.getBlock() != null) {
-                        validateInstructions(at.getBlock().getInstructions(), instPosition + "block.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, dbLayer);
+                        validateInstructions(
+                            at.getBlock().getInstructions(),
+                            instPosition + "block.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            dbLayer);
                     }
                     break;
                 case SEGMENT:
                     Segment seg = inst.cast();
                     if (seg.getBlock() != null) {
-                        validateInstructions(seg.getBlock().getInstructions(), instPosition + "nodes.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, dbLayer);
+                        validateInstructions(
+                            seg.getBlock().getInstructions(),
+                            instPosition + "nodes.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            dbLayer);
                     }
                     break;
                 case SLEEP:
@@ -824,8 +1055,8 @@ public class WorkflowValidator {
                 String instPosition = position + "[" + index + "].";
                 if (inst.getLabel() != null) {
                     if (labels.containsKey(inst.getLabel())) {
-                        throw new SOSJsonSchemaException("$." + instPosition + "label: duplicate label '" + inst.getLabel() + "' with " + labels.get(
-                                inst.getLabel()));
+                        throw new SOSJsonSchemaException("$." + instPosition + "label: duplicate label '" + inst.getLabel() + "' with " + labels
+                            .get(inst.getLabel()));
                     } else {
                         labels.put(inst.getLabel(), "$." + instPosition + "label");
                     }
@@ -833,11 +1064,14 @@ public class WorkflowValidator {
                 boolean unLicensedForkList = inst.getTYPE().equals(InstructionType.FORKLIST) && !hasLicense;
                 try {
                     if (unLicensedForkList) {
-                        JsonValidator.validate(Globals.objectMapper.writeValueAsBytes(inst), URI.create(JocInventory.FORKLIST_SCHEMA_WITHOUT_LICENSE),
-                                true);
+                        JsonValidator
+                            .validate(Globals.objectMapper.writeValueAsBytes(inst), URI.create(JocInventory.FORKLIST_SCHEMA_WITHOUT_LICENSE), true);
                     } else {
-                        JsonValidator.validate(Globals.objectMapper.writeValueAsBytes(inst), URI.create(JocInventory.INSTRUCTION_SCHEMA_LOCATION.get(
-                                inst.getTYPE())), true);
+                        JsonValidator
+                            .validate(
+                                Globals.objectMapper.writeValueAsBytes(inst),
+                                URI.create(JocInventory.INSTRUCTION_SCHEMA_LOCATION.get(inst.getTYPE())),
+                                true);
                     }
                 } catch (SOSJsonSchemaException e) {
                     String msg = e.getMessage();
@@ -869,8 +1103,10 @@ public class WorkflowValidator {
                     // }
                     // validateArguments(nj.getDefaultArguments(), orderPreparation, "$." + instPosition + "defaultArguments");
                     // validateArgumentKeys(nj.getDefaultArguments(), "$." + instPosition + "defaultArguments");
-                    validateEmptyExpressions(nj.getDefaultArguments(), "$." + instPosition + "defaultArguments", ClusterSettings
-                            .getAllowEmptyArguments(Globals.getConfigurationGlobalsJoc()));
+                    validateEmptyExpressions(
+                        nj.getDefaultArguments(),
+                        "$." + instPosition + "defaultArguments",
+                        ClusterSettings.getAllowEmptyArguments(Globals.getConfigurationGlobalsJoc()));
                     break;
                 case FORK:
                     ForkJoin fj = inst.cast();
@@ -900,7 +1136,7 @@ public class WorkflowValidator {
                                         if (entry.getKey() != null) {
                                             if (resultKeys.containsKey(entry.getKey())) {
                                                 throw new JocConfigurationException("$." + branchInstPosition + ".result: duplicate key '" + entry
-                                                        .getKey() + "': already used in " + resultKeys.get(entry.getKey()));
+                                                    .getKey() + "': already used in " + resultKeys.get(entry.getKey()));
                                             } else {
                                                 resultKeys.put(entry.getKey(), branchInstPosition);
                                             }
@@ -915,9 +1151,18 @@ public class WorkflowValidator {
                         for (Branch branch : fj.getBranches()) {
                             String branchInstPosition = branchPosition + "[" + branchIndex + "].";
                             if (branch.getWorkflow() != null) {
-                                validateInstructions(branch.getWorkflow().getInstructions(), branchInstPosition + "instructions", jobs,
-                                        orderPreparation, dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist,
-                                        allWorkflowJsonsByName);
+                                validateInstructions(
+                                    branch.getWorkflow().getInstructions(),
+                                    branchInstPosition + "instructions",
+                                    jobs,
+                                    orderPreparation,
+                                    dayOffsetSeconds,
+                                    labels,
+                                    invalidAgentRefs,
+                                    boardNames,
+                                    retryConfs,
+                                    forkListExist,
+                                    allWorkflowJsonsByName);
                             }
                             branchIndex++;
                         }
@@ -937,20 +1182,50 @@ public class WorkflowValidator {
                     }
                     if (fl.getWorkflow() != null) {
                         firstChildIsForkInstruction(fl.getWorkflow().getInstructions(), instPosition + "workflow.instructions", "ForkList");
-                        validateInstructions(fl.getWorkflow().getInstructions(), instPosition + "workflow.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, true, allWorkflowJsonsByName);
+                        validateInstructions(
+                            fl.getWorkflow().getInstructions(),
+                            instPosition + "workflow.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            true,
+                            allWorkflowJsonsByName);
                     }
                     break;
                 case IF:
                     IfElse ifElse = inst.cast();
                     Validator.validateExpression("$." + instPosition + "predicate: ", ifElse.getPredicate());
                     if (ifElse.getThen() != null) {
-                        validateInstructions(ifElse.getThen().getInstructions(), instPosition + "then.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, allWorkflowJsonsByName);
+                        validateInstructions(
+                            ifElse.getThen().getInstructions(),
+                            instPosition + "then.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            allWorkflowJsonsByName);
                     }
                     if (ifElse.getElse() != null) {
-                        validateInstructions(ifElse.getElse().getInstructions(), instPosition + "else.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, allWorkflowJsonsByName);
+                        validateInstructions(
+                            ifElse.getElse().getInstructions(),
+                            instPosition + "else.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            allWorkflowJsonsByName);
                     }
                     break;
                 case CASE_WHEN:
@@ -959,15 +1234,34 @@ public class WorkflowValidator {
                     for (When when : caseWhen.getCases()) {
                         Validator.validateExpression("$." + instPosition + "predicate[" + caseIndex + "]: ", when.getPredicate());
                         if (when.getThen() != null) {
-                            validateInstructions(when.getThen().getInstructions(), instPosition + "then[" + caseIndex + "].instructions", jobs,
-                                    orderPreparation, dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist,
-                                    allWorkflowJsonsByName);
+                            validateInstructions(
+                                when.getThen().getInstructions(),
+                                instPosition + "then[" + caseIndex + "].instructions",
+                                jobs,
+                                orderPreparation,
+                                dayOffsetSeconds,
+                                labels,
+                                invalidAgentRefs,
+                                boardNames,
+                                retryConfs,
+                                forkListExist,
+                                allWorkflowJsonsByName);
                         }
                         caseIndex++;
                     }
                     if (caseWhen.getElse() != null) {
-                        validateInstructions(caseWhen.getElse().getInstructions(), instPosition + "else.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, allWorkflowJsonsByName);
+                        validateInstructions(
+                            caseWhen.getElse().getInstructions(),
+                            instPosition + "else.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            allWorkflowJsonsByName);
                     }
                     break;
                 case TRY:
@@ -977,12 +1271,32 @@ public class WorkflowValidator {
                         retryConfs.add(instPosition);
                     }
                     if (tryCatch.getTry() != null) {
-                        validateInstructions(tryCatch.getTry().getInstructions(), instPosition + "try.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, allWorkflowJsonsByName);
+                        validateInstructions(
+                            tryCatch.getTry().getInstructions(),
+                            instPosition + "try.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            allWorkflowJsonsByName);
                     }
                     if (tryCatch.getCatch() != null) {
-                        validateInstructions(tryCatch.getCatch().getInstructions(), instPosition + "catch.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, allWorkflowJsonsByName);
+                        validateInstructions(
+                            tryCatch.getCatch().getInstructions(),
+                            instPosition + "catch.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            allWorkflowJsonsByName);
                     }
                     break;
                 case RETRY:
@@ -991,9 +1305,18 @@ public class WorkflowValidator {
                 case LOCK:
                     Lock lock = inst.cast();
                     if (lock.getLockedWorkflow() != null) {
-                        validateInstructions(lock.getLockedWorkflow().getInstructions(), instPosition + "lockedWorkflow.instructions", jobs,
-                                orderPreparation, dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist,
-                                allWorkflowJsonsByName);
+                        validateInstructions(
+                            lock.getLockedWorkflow().getInstructions(),
+                            instPosition + "lockedWorkflow.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            allWorkflowJsonsByName);
                     }
                     break;
                 case PROMPT:
@@ -1012,14 +1335,15 @@ public class WorkflowValidator {
                         }
 
                         Predicate<OrderPositions> hasPositionSetting = p -> p.getStartPosition() != null || (p.getEndPositions() != null && !p
-                                .getEndPositions().isEmpty()) || p.getBlockPosition() != null;
+                            .getEndPositions()
+                            .isEmpty()) || p.getBlockPosition() != null;
                         OrderPositions op = new OrderPositions();
                         op.setBlockPosition(ao.getBlockPosition());
                         op.setStartPosition(ao.getStartPosition());
                         op.setEndPositions(ao.getEndPositions());
                         if (hasPositionSetting.test(op)) {
-                            Set<BlockPosition> availableBlockPositions = WorkflowsHelper.getWorkflowBlockPositions(workflowOfAddOrder
-                                    .getInstructions());
+                            Set<BlockPosition> availableBlockPositions = WorkflowsHelper
+                                .getWorkflowBlockPositions(workflowOfAddOrder.getInstructions());
                             Map<String, List<Object>> labelMap = WorkflowsHelper.getLabelToPositionsMap(workflowOfAddOrder, true);
                             Validator.checkAddOrderPositions(op, availableBlockPositions, ao.getWorkflowName(), labelMap, "$." + instPosition);
                         }
@@ -1032,19 +1356,30 @@ public class WorkflowValidator {
                     String cnsNamesExpr2 = cnsNamesExpr.replaceAll("'[^']*'", "true").replaceAll("\"[^\"]*\"", "true");
                     Either<Problem, JExpression> cnsE = JExpression.parse(cnsNamesExpr2);
                     if (cnsE.isLeft()) {
-                        throw new JocConfigurationException("$." + instPosition + "noticeBoardNames: " + cnsE.getLeft().message().replace("true",
-                                "'...'"));
+                        throw new JocConfigurationException("$." + instPosition + "noticeBoardNames: " + cnsE
+                            .getLeft()
+                            .message()
+                            .replace("true", "'...'"));
                     }
                     Set<String> cnsNames = NoticeToNoticesConverter.expectNoticeBoardsToSet(cnsNamesExpr);
                     cnsNames.removeAll(boardNames);
                     if (boardNames.isEmpty() || !cnsNames.isEmpty()) {
                         throw new JocConfigurationException("$." + instPosition + "noticeBoardNames: Missing assigned Notice Boards: " + cnsNames
-                                .toString());
+                            .toString());
                     }
                     if (cns.getSubworkflow() != null && cns.getSubworkflow().getInstructions() != null) {
-                        validateInstructions(cns.getSubworkflow().getInstructions(), instPosition + "subworkflow.instructions", jobs,
-                                orderPreparation, dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist,
-                                allWorkflowJsonsByName);
+                        validateInstructions(
+                            cns.getSubworkflow().getInstructions(),
+                            instPosition + "subworkflow.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            allWorkflowJsonsByName);
                     }
                     break;
                 case POST_NOTICE:
@@ -1060,7 +1395,7 @@ public class WorkflowValidator {
                     pnsNames.removeAll(boardNames);
                     if (boardNames.isEmpty() || !pnsNames.isEmpty()) {
                         throw new JocConfigurationException("$." + instPosition + "noticeBoardNames: Missing assigned Notice Boards: " + pnsNames
-                                .toString());
+                            .toString());
                     }
                     break;
                 case EXPECT_NOTICE:
@@ -1076,23 +1411,34 @@ public class WorkflowValidator {
                     String ensNamesExpr2 = ensNamesExpr.replaceAll("'[^']*'", "true").replaceAll("\"[^\"]*\"", "true");
                     Either<Problem, JExpression> enE = JExpression.parse(ensNamesExpr2);
                     if (enE.isLeft()) {
-                        throw new JocConfigurationException("$." + instPosition + "noticeBoardNames: " + enE.getLeft().message().replace("true",
-                                "'...'"));
+                        throw new JocConfigurationException("$." + instPosition + "noticeBoardNames: " + enE
+                            .getLeft()
+                            .message()
+                            .replace("true", "'...'"));
                     }
                     Set<String> ensNames = NoticeToNoticesConverter.expectNoticeBoardsToSet(ensNamesExpr);
                     ensNames.removeAll(boardNames);
                     if (boardNames.isEmpty() || !ensNames.isEmpty()) {
                         throw new JocConfigurationException("$." + instPosition + "noticeBoardNames: Missing assigned Notice Boards: " + ensNames
-                                .toString());
+                            .toString());
                     }
                     break;
                 case CYCLE:
                     Cycle cycle = inst.cast();
                     validateSchedule(cycle.getSchedule(), dayOffsetSeconds, instPosition + "schedule");
                     if (cycle.getCycleWorkflow() != null) {
-                        validateInstructions(cycle.getCycleWorkflow().getInstructions(), instPosition + "cycleWorkflow.instructions", jobs,
-                                orderPreparation, dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist,
-                                allWorkflowJsonsByName);
+                        validateInstructions(
+                            cycle.getCycleWorkflow().getInstructions(),
+                            instPosition + "cycleWorkflow.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            allWorkflowJsonsByName);
                     }
                     break;
                 case STICKY_SUBAGENT:
@@ -1105,33 +1451,74 @@ public class WorkflowValidator {
                         throw new JocConfigurationException("$." + instPosition + "agentName: Missing assigned Agent: " + sticky.getAgentName());
                     }
                     if (sticky.getSubworkflow() != null) {
-                        firstChildIsForkInstruction(sticky.getSubworkflow().getInstructions(), instPosition + "subworkflow.instructions",
-                                "StickySubagent");
-                        validateInstructions(sticky.getSubworkflow().getInstructions(), instPosition + "subworkflow.instructions", jobs,
-                                orderPreparation, dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist,
-                                allWorkflowJsonsByName);
+                        firstChildIsForkInstruction(
+                            sticky.getSubworkflow().getInstructions(),
+                            instPosition + "subworkflow.instructions",
+                            "StickySubagent");
+                        validateInstructions(
+                            sticky.getSubworkflow().getInstructions(),
+                            instPosition + "subworkflow.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            allWorkflowJsonsByName);
                     }
                     break;
                 case OPTIONS:
                     Options opts = inst.cast();
                     if (opts.getBlock() != null) {
-                        validateInstructions(opts.getBlock().getInstructions(), instPosition + "block.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, allWorkflowJsonsByName);
+                        validateInstructions(
+                            opts.getBlock().getInstructions(),
+                            instPosition + "block.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            allWorkflowJsonsByName);
                     }
                     break;
                 case ADMISSION_TIME:
                     AdmissionTime at = inst.cast();
                     validateAdmissionTime(at.getAdmissionTimeScheme(), instPosition);
                     if (at.getBlock() != null) {
-                        validateInstructions(at.getBlock().getInstructions(), instPosition + "block.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, allWorkflowJsonsByName);
+                        validateInstructions(
+                            at.getBlock().getInstructions(),
+                            instPosition + "block.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            allWorkflowJsonsByName);
                     }
                     break;
                 case SEGMENT:
                     Segment seg = inst.cast();
                     if (seg.getBlock() != null) {
-                        validateInstructions(seg.getBlock().getInstructions(), instPosition + "block.instructions", jobs, orderPreparation,
-                                dayOffsetSeconds, labels, invalidAgentRefs, boardNames, retryConfs, forkListExist, allWorkflowJsonsByName);
+                        validateInstructions(
+                            seg.getBlock().getInstructions(),
+                            instPosition + "block.instructions",
+                            jobs,
+                            orderPreparation,
+                            dayOffsetSeconds,
+                            labels,
+                            invalidAgentRefs,
+                            boardNames,
+                            retryConfs,
+                            forkListExist,
+                            allWorkflowJsonsByName);
                     }
                     break;
                 case SLEEP:
@@ -1167,7 +1554,8 @@ public class WorkflowValidator {
 
     private static void validateOrderPreparation(Requirements orderRequirements) throws JocConfigurationException {
         final Map<String, Parameter> params = (orderRequirements != null && orderRequirements.getParameters() != null) ? orderRequirements
-                .getParameters().getAdditionalProperties() : Collections.emptyMap();
+            .getParameters()
+            .getAdditionalProperties() : Collections.emptyMap();
 
         params.forEach((key, value) -> {
             // if ("returnCode".equals(key)) {
@@ -1192,8 +1580,8 @@ public class WorkflowValidator {
                             new BigDecimal(_default.toString());
                             invalid = false;
                         } catch (Exception e) {
-                            throw new JocConfigurationException(String.format(
-                                    "$.orderPreparation.parameters['%s'].default: wrong number format: '%s'.", key, _default.toString()));
+                            throw new JocConfigurationException(String
+                                .format("$.orderPreparation.parameters['%s'].default: wrong number format: '%s'.", key, _default.toString()));
                         }
                     }
                     break;
@@ -1213,9 +1601,12 @@ public class WorkflowValidator {
                     break;
                 }
                 if (invalid) {
-                    throw new JocConfigurationException(String.format(
-                            "$.orderPreparation.parameters['%s'].default: Wrong data type %s (%s is expected).", key, _default.getClass()
-                                    .getSimpleName(), value.getType().value()));
+                    throw new JocConfigurationException(String
+                        .format(
+                            "$.orderPreparation.parameters['%s'].default: Wrong data type %s (%s is expected).",
+                            key,
+                            _default.getClass().getSimpleName(),
+                            value.getType().value()));
                 }
             }
             if (value.getFinal() != null) {
@@ -1229,8 +1620,11 @@ public class WorkflowValidator {
 
     private static void validateListParameters(ParameterType type, ListParameters listParameters, String key) throws JocConfigurationException {
         if (listParameters == null || listParameters.getAdditionalProperties() == null || listParameters.getAdditionalProperties().isEmpty()) {
-            throw new JocConfigurationException(String.format(
-                    "$.orderPreparation.parameters['%s'].listParameters: missing but required if the parameter is of type '%s'", key, type.value()));
+            throw new JocConfigurationException(String
+                .format(
+                    "$.orderPreparation.parameters['%s'].listParameters: missing but required if the parameter is of type '%s'",
+                    key,
+                    type.value()));
         }
         listParameters.getAdditionalProperties().forEach((listKey, listParam) -> {
             if (listParam.getDefault() != null) {
@@ -1248,9 +1642,13 @@ public class WorkflowValidator {
                     break;
                 }
                 if (invalid) {
-                    throw new JocConfigurationException(String.format(
-                            "$.orderPreparation.parameters['%s'].listParameters['%s'].default: Wrong data type %s (%s is expected).", key, listKey,
-                            _default.getClass().getSimpleName(), listParam.getType().value()));
+                    throw new JocConfigurationException(String
+                        .format(
+                            "$.orderPreparation.parameters['%s'].listParameters['%s'].default: Wrong data type %s (%s is expected).",
+                            key,
+                            listKey,
+                            _default.getClass().getSimpleName(),
+                            listParam.getType().value()));
                 }
             }
         });
@@ -1261,8 +1659,8 @@ public class WorkflowValidator {
             if (firstCharOfKeyIsNumber.test(key)) {
                 throw new JocConfigurationException(String.format("%s['%s']: the %s name must not start with a number.", position, key, argName));
             }
-            throw new JocConfigurationException(String.format("%s['%s']: only characters 'a-zA-Z0-9_' are allowed in the %s name.", position, key,
-                    argName));
+            throw new JocConfigurationException(String
+                .format("%s['%s']: only characters 'a-zA-Z0-9_' are allowed in the %s name.", position, key, argName));
         }
     }
 
@@ -1280,7 +1678,8 @@ public class WorkflowValidator {
     @SuppressWarnings("unused")
     private static void validateArguments(Environment arguments, Requirements orderPreparation, String position) throws JocConfigurationException {
         final Map<String, Parameter> params = (orderPreparation != null && orderPreparation.getParameters() != null) ? orderPreparation
-                .getParameters().getAdditionalProperties() : Collections.emptyMap();
+            .getParameters()
+            .getAdditionalProperties() : Collections.emptyMap();
         final Map<String, String> args = (arguments != null) ? arguments.getAdditionalProperties() : Collections.emptyMap();
 
         // jobs and job instructions can have arguments which are not declared in orderRequrirements ??
@@ -1323,8 +1722,13 @@ public class WorkflowValidator {
                         break;
                     }
                     if (invalid) {
-                        throw new JocConfigurationException(String.format("%s['%s']: Wrong data type %s (%s is expected).", key, position, curArg
-                                .getClass().getSimpleName(), value.getType().value()));
+                        throw new JocConfigurationException(String
+                            .format(
+                                "%s['%s']: Wrong data type %s (%s is expected).",
+                                key,
+                                position,
+                                curArg.getClass().getSimpleName(),
+                                value.getType().value()));
                     }
                 }
             });
@@ -1335,9 +1739,16 @@ public class WorkflowValidator {
             throws JocConfigurationException {
         if (!allowEmptyArguments) {
             final Map<String, String> args = (arguments != null) ? arguments.getAdditionalProperties() : Collections.emptyMap();
-            Optional<JocConfigurationException> optException = args.entrySet().stream().filter(e -> e.getValue().isEmpty() || e.getValue()
-                    .replaceFirst("^\"(.*)\"$", "$1").isEmpty() || e.getValue().replaceFirst("^'(.*)'$", "$1").isEmpty()).findAny().map(
-                            e -> new JocConfigurationException(String.format("%s['%s']: disallowed empty value", position, e.getKey())));
+            Optional<JocConfigurationException> optException = args
+                .entrySet()
+                .stream()
+                .filter(
+                    e -> e.getValue().isEmpty() || e.getValue().replaceFirst("^\"(.*)\"$", "$1").isEmpty() || e
+                        .getValue()
+                        .replaceFirst("^'(.*)'$", "$1")
+                        .isEmpty())
+                .findAny()
+                .map(e -> new JocConfigurationException(String.format("%s['%s']: disallowed empty value", position, e.getKey())));
             if (optException.isPresent()) {
                 throw optException.get();
             }
@@ -1419,8 +1830,11 @@ public class WorkflowValidator {
             for (AdmissionTimePeriod period : periods) {
                 String pos = position + "periods[" + index++ + "].";
                 try {
-                    JsonValidator.validate(Globals.objectMapper.writeValueAsBytes(period), URI.create(ADMISSION_TIME_PERIOD_SCHEMA_LOCATION.get(period
-                            .getTYPE())), true);
+                    JsonValidator
+                        .validate(
+                            Globals.objectMapper.writeValueAsBytes(period),
+                            URI.create(ADMISSION_TIME_PERIOD_SCHEMA_LOCATION.get(period.getTYPE())),
+                            true);
                 } catch (SOSJsonSchemaException e) {
                     throw new SOSJsonSchemaException(e.getMessage().replaceAll("(\\$\\.)", "$1" + pos));
                 } catch (Exception e) {
@@ -1447,8 +1861,11 @@ public class WorkflowValidator {
             switch (restriction.getTYPE()) {
             case MONTH_RESTRICTION:
                 try {
-                    JsonValidator.validate(Globals.objectMapper.writeValueAsBytes(restriction), URI.create(
-                            "classpath:/raml/inventory/schemas/job/monthRestriction-schema.json"), true);
+                    JsonValidator
+                        .validate(
+                            Globals.objectMapper.writeValueAsBytes(restriction),
+                            URI.create("classpath:/raml/inventory/schemas/job/monthRestriction-schema.json"),
+                            true);
                 } catch (SOSJsonSchemaException e) {
                     throw new SOSJsonSchemaException(e.getMessage().replaceAll("(\\$\\.)", "$1" + position + "restriction."));
                 } catch (Exception e) {

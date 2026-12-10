@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.StreamTokenizer;
 import java.io.StringReader;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -20,6 +21,7 @@ import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.databind.JsonMappingException;
+import com.sos.commons.util.SOSString;
 import com.sos.inventory.model.common.Variables;
 import com.sos.inventory.model.instruction.AddOrder;
 import com.sos.inventory.model.instruction.AdmissionTime;
@@ -143,7 +145,7 @@ public class JsonConverter {
             if (hasScriptIncludes.test(json)) {
                 includeScripts(workflowPath, signWorkflow.getJobs(), releasedScripts);
             }
-            considerReturnCodeWarningsAndSubagentClusterId(invWorkflow.getJobs(), signWorkflow.getJobs());
+            considerReturnCodeWarningsAndSubagentClusterIdAndFileTransfer(invWorkflow.getJobs(), signWorkflow.getJobs());
         }
 
         if (LOGGER.isDebugEnabled()) {
@@ -154,12 +156,13 @@ public class JsonConverter {
     }
    
     // not private because of unit test
-    protected static void considerReturnCodeWarningsAndSubagentClusterId(Jobs invJobs, com.sos.sign.model.workflow.Jobs signJobs) {
+    protected static void considerReturnCodeWarningsAndSubagentClusterIdAndFileTransfer(Jobs invJobs, com.sos.sign.model.workflow.Jobs signJobs) {
         if (signJobs.getAdditionalProperties() != null && invJobs.getAdditionalProperties() != null) {
             invJobs.getAdditionalProperties().forEach((jobName, invJob) -> {
 
                 com.sos.sign.model.job.Job signJob = signJobs.getAdditionalProperties().get(jobName);
                 considerSubagentClusterId(invJob, signJob);
+                considerFileTransferProfileName(invJob, signJob);
 
                 switch (invJob.getExecutable().getTYPE()) {
                 case InternalExecutable:
@@ -218,6 +221,17 @@ public class JsonConverter {
         }
     }
 
+    private static void considerFileTransferProfileName(Job invJob, com.sos.sign.model.job.Job signJob) {
+        if (signJob != null && !SOSString.isEmpty(invJob.getFileTransferProfileName())) {
+            if(signJob.getJobResourcePaths() == null) {
+                signJob.setJobResourcePaths(new ArrayList<>());
+            }
+            if(!signJob.getJobResourcePaths().contains(invJob.getFileTransferProfileName())) {
+                signJob.getJobResourcePaths().add(invJob.getFileTransferProfileName());
+            }
+        }
+    }
+    
     private static void includeScripts(String workflowName, com.sos.sign.model.workflow.Jobs signJobs, Map<String, String> releasedScripts) {
         Map<String, com.sos.sign.model.job.Job> replacedJobs = new HashMap<>();
         if (signJobs.getAdditionalProperties() != null) {
