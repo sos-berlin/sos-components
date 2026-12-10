@@ -6,7 +6,6 @@ import com.sos.joc.model.configuration.globals.GlobalSettingsSectionValueType;
 
 public class ConfigurationGlobalsCertificate extends AConfigurationSection {
 
-    //name of the role for kiosk mode
     private ConfigurationEntry sslCertExpiration = new ConfigurationEntry("ssl_certificate_expiration", "30",
             GlobalSettingsSectionValueType.NONNEGATIVEINTEGER);
     private ConfigurationEntry signingCertExpiration = new ConfigurationEntry("signing_certificate_expiration", "60",

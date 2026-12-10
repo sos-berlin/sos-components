@@ -1339,7 +1339,6 @@ public class InventoryDBLayer extends DBLayer {
             hql.append(" where range=:range");
             Query<DBItemJocLock> query = getSession().createQuery(hql.toString());
             query.setParameter("range", DBItemJocLock.LockRange.INVENTORY.value());
-            List<DBItemJocLock> result = getSession().getResultList(query);
             return getSession().getResultList(query);
         } catch (SOSHibernateInvalidSessionException ex) {
             throw new DBConnectionRefusedException(ex);
@@ -2690,6 +2689,25 @@ public class InventoryDBLayer extends DBLayer {
                 return Collections.emptyMap();
             }
             return result.stream().filter(s -> s[0] != null).collect(Collectors.toMap(s -> (String) s[0], s -> (String) s[1], (k1, k2) -> k2));
+        } catch (SOSHibernateInvalidSessionException ex) {
+            throw new DBConnectionRefusedException(ex);
+        } catch (Exception ex) {
+            throw new DBInvalidDataException(ex);
+        }
+    }
+    
+    public Map<String, Set<String>> getWorkflowsPerReleasedSchedules(Collection<String> scheduleNames) throws DBConnectionRefusedException,
+            DBInvalidDataException {
+        try {
+            StringBuilder hql = new StringBuilder("select scheduleName, workflowName from ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2WORKFLOWS)
+                .append(" where scheduleName in (:scheduleNames)");
+            Query<Object[]> query = getSession().createQuery(hql.toString());
+            query.setParameterList("scheduleNames", scheduleNames);
+            List<Object[]> result = getSession().getResultList(query);
+            if (result == null) {
+                return Collections.emptyMap();
+            }
+            return result.stream().collect(Collectors.groupingBy(s -> (String) s[0], Collectors.mapping(s -> (String) s[1], Collectors.toSet())));
         } catch (SOSHibernateInvalidSessionException ex) {
             throw new DBConnectionRefusedException(ex);
         } catch (Exception ex) {
