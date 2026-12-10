@@ -61,29 +61,30 @@ public abstract class AReadFolder extends JOCResourceImpl {
             folder.setDeliveryDate(Date.from(Instant.now()));
             folder.setPath(in.getPath());
 
-            boolean withSync = action.equals(INVENTORY_IMPL_PATH) && in.getControllerId() != null && !in.getControllerId().isEmpty();
-            JControllerState currentstate = null;
-            Map<Integer, Map<Long, String>> deloyedNames = Collections.emptyMap();
-            if (withSync) {
-                try {
-                    DeployedConfigurationDBLayer deployedDbLayer = new DeployedConfigurationDBLayer(session);
-                    DeployedConfigurationFilter deployedFilter = new DeployedConfigurationFilter();
-                    deployedFilter.setControllerId(in.getControllerId());
-                    Folder fld = new Folder();
-                    fld.setFolder(in.getPath());
-                    fld.setRecursive(in.getRecursive());
-                    deployedFilter.setFolders(Collections.singleton(fld));
-                    deployedFilter.setObjectTypes(configTypes);
-                    currentstate = Proxy.of(in.getControllerId()).currentState();
-                    deloyedNames = deployedDbLayer.getDeployedNames(deployedFilter);
-                } catch (Exception e) {
-                    ProblemHelper.postExceptionEventIfExist(Either.left(e), null, getJocError(), null);
-                }
-            }
-
             Set<Folder> permittedFolders = folderPermissions.getListOfFolders();
 
             if (items != null && !items.isEmpty()) {
+                
+                boolean withSync = action.equals(INVENTORY_IMPL_PATH) && in.getControllerId() != null && !in.getControllerId().isEmpty();
+                JControllerState currentstate = null;
+                Map<Integer, Map<Long, String>> deloyedNames = Collections.emptyMap();
+                if (withSync) {
+                    try {
+                        DeployedConfigurationDBLayer deployedDbLayer = new DeployedConfigurationDBLayer(session);
+                        DeployedConfigurationFilter deployedFilter = new DeployedConfigurationFilter();
+                        deployedFilter.setControllerId(in.getControllerId());
+                        Folder fld = new Folder();
+                        fld.setFolder(in.getPath());
+                        fld.setRecursive(in.getRecursive());
+                        deployedFilter.setFolders(Collections.singleton(fld));
+                        deployedFilter.setObjectTypes(configTypes);
+                        currentstate = Proxy.of(in.getControllerId()).currentState();
+                        deloyedNames = deployedDbLayer.getDeployedNames(deployedFilter);
+                    } catch (Exception e) {
+                        ProblemHelper.postExceptionEventIfExist(Either.left(e), null, getJocError(), null);
+                    }
+                }
+                
                 for (InventoryTreeFolderItem item : items) {
                     ResponseFolderItem config = item.toResponseFolderItem();
                     if (config == null) {// e.g. unknown type
@@ -111,6 +112,7 @@ public abstract class AReadFolder extends JOCResourceImpl {
                         }
                     }
                     
+                    config.setWorkflowNames(null);
                     if (type != null) {
                         switch (type) {
                         case WORKFLOW:
