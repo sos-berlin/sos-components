@@ -270,6 +270,10 @@ public class Validator {
                     }
                     validateTimeZone(schedule.getCalendars());
                 } else if (ConfigurationType.FILEORDERSOURCE.equals(type)) {
+                    InventoryAgentInstancesDBLayer agentDBLayer = null;
+                    if (visibleAgentNames == null) {
+                        agentDBLayer = new InventoryAgentInstancesDBLayer(dbLayer.getSession());
+                    }
                     FileOrderSource fileOrderSource = (FileOrderSource) config;
                     String position = "$.workflowName";
                     String json = validateWorkflowRef(fileOrderSource.getWorkflowName(), dbLayer, position);
@@ -277,6 +281,7 @@ public class Validator {
                     validateFileVariable(w.getOrderPreparation(), fileOrderSource.getWorkflowName(), position);
                     validateFileOrderSourceDirAndPattern(fileOrderSource);
                     validateTimeZone(fileOrderSource.getTimeZone());
+                    validateAgentRef(fileOrderSource.getAgentName(), agentDBLayer, visibleAgentNames, "$.agentName");
                 } else if (ConfigurationType.JOBTEMPLATE.equals(type)) {
                     JobTemplate jobTemplate = (JobTemplate) config;
                     validateJobTemplateJob(jobTemplate, dbLayer.getScriptNames());
@@ -362,6 +367,7 @@ public class Validator {
                 validateFileVariable(w.getOrderPreparation(), fileOrderSource.getWorkflowName(), position);
                 validateFileOrderSourceDirAndPattern(fileOrderSource);
                 validateTimeZone(fileOrderSource.getTimeZone());
+                validateAgentRef(fileOrderSource.getAgentName(), null, visibleAgentNames, "$.agentName");
             } else if (ConfigurationType.JOBTEMPLATE.equals(type)) {
                 JobTemplate jobTemplate = (JobTemplate) config;
                 validateJobTemplateJob(jobTemplate, invObjNames.getOrDefault(ConfigurationType.INCLUDESCRIPT, Collections.emptySet()));
@@ -571,27 +577,6 @@ public class Validator {
         }
     }
 
-    // private static void validateAgentRefs(String json, InventoryAgentInstancesDBLayer dbLayer, Set<String> visibleAgentNames)
-    // throws SOSHibernateException, JocConfigurationException {
-    // Matcher m = Pattern.compile("\"agentName\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
-    // Set<String> agents = new HashSet<>();
-    // while (m.find()) {
-    // if (m.group(1) != null && !m.group(1).isEmpty()) {
-    // agents.add(m.group(1));
-    // }
-    // }
-    // if (!agents.isEmpty()) {
-    // if (visibleAgentNames != null) {
-    // visibleAgentNames.forEach(a -> agents.remove(a));
-    // } else {
-    // dbLayer.getVisibleAgentNames().forEach(a -> agents.remove(a));
-    // }
-    // if (!agents.isEmpty()) {
-    // throw new JocConfigurationException("Missing assigned Agents: " + agents.toString());
-    // }
-    // }
-    // }
-
     private static Set<String> getInvalidAgentRefs(String json, InventoryAgentInstancesDBLayer dbLayer, Set<String> visibleAgentNames) {
         Matcher m = Pattern.compile("\"agentName\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
         Set<String> agents = new HashSet<>();
@@ -602,15 +587,30 @@ public class Validator {
         }
         if (!agents.isEmpty()) {
             if (visibleAgentNames != null) {
-                visibleAgentNames.forEach(a -> agents.remove(a));
+                visibleAgentNames.forEach(agents::remove);
             } else {
-                dbLayer.getVisibleAgentNames().forEach(a -> agents.remove(a));
+                if (dbLayer == null) {
+                    return new HashSet<>();
+                } else {
+                    dbLayer.getVisibleAgentNames().forEach(agents::remove);
+                }
             }
-            // if (!agents.isEmpty()) {
-            // throw new JocConfigurationException("Missing assigned Agents: " + agents.toString());
-            // }
         }
         return agents;
+    }
+    
+    private static void validateAgentRef(String agentName, InventoryAgentInstancesDBLayer dbLayer, Set<String> visibleAgentNames, String position) {
+        if (agentName != null && !agentName.isEmpty()) {
+            boolean isValid = true;
+            if (visibleAgentNames != null) {
+                isValid = visibleAgentNames.contains(agentName);
+            } else if (dbLayer != null) {
+                isValid = dbLayer.getVisibleAgentNames().contains(agentName);
+            }
+            if (!isValid) {
+                throw new JocConfigurationException(position + ": Missing assigned Agent: " + agentName);
+            }
+        }
     }
 
     // return map agentName -> List of jobnames
