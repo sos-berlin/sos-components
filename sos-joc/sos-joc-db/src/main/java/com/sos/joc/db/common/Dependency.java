@@ -58,6 +58,10 @@ public class Dependency extends RequestItem {
         return enforce;
     }
     
+    public void setEnforce(Boolean enforce) {
+        this.enforce = enforce;
+    }
+    
 //    @Override
 //    public int hashCode() {
 //        //return new HashCodeBuilder().append(id).toHashCode();
