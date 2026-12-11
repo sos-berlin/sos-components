@@ -155,7 +155,7 @@ public class ProblemHelper {
     public static synchronized void postExceptionsIfExist(Collection<ControllerCommandResponse> exeptionPerControllers, String accessToken,
             JocError err) throws JocException {
         String logContext = MDC.get("clusterService");
-        if (exeptionPerControllers != null && !exeptionPerControllers.stream().anyMatch(ControllerCommandResponse::hasException)) {
+        if (exeptionPerControllers != null && exeptionPerControllers.stream().anyMatch(ControllerCommandResponse::hasException)) {
 
             if (err != null) {
                 if (logContext != null) {
