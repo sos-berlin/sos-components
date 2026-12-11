@@ -30,6 +30,7 @@ public class FileSpecSelection {
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
      * <p>
      * 
+     * (Required)
      * 
      */
     @JsonProperty("directory")
@@ -101,6 +102,7 @@ public class FileSpecSelection {
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
      * <p>
      * 
+     * (Required)
      * 
      */
     @JsonProperty("directory")
@@ -112,6 +114,7 @@ public class FileSpecSelection {
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
      * <p>
      * 
+     * (Required)
      * 
      */
     @JsonProperty("directory")

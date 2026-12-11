@@ -17,7 +17,8 @@ public class FileTransferJobResourceUtils {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(FileTransferJobResourceUtils.class);
 
-    private static final String JOBRESOURCE_ARG_NAME = "settings";
+    private static final String JOBRESOURCE_ARG_NAME_SETTINGS = "settings";
+    private static final String JOBRESOURCE_ARG_NAME_PROFILE = "profile";
 
     public static com.sos.sign.model.filetransfer.FileTransferJobResource toSignedFileTransferJobResource(String objectPath, String json)
             throws JsonParseException, JsonMappingException, IOException {
@@ -29,11 +30,13 @@ public class FileTransferJobResourceUtils {
         ft.setVersion(null);
 
         Environment vars = new Environment();
-        vars.setAdditionalProperty(JOBRESOURCE_ARG_NAME, "toFile( '" + Globals.objectMapper.writeValueAsString(ft) + "', '*.json' )");
+        vars.setAdditionalProperty(JOBRESOURCE_ARG_NAME_SETTINGS, "toFile( '" + Globals.objectMapper.writeValueAsString(ft) + "', '*.json' )");
+        vars.setAdditionalProperty(JOBRESOURCE_ARG_NAME_PROFILE, "\"" + signed.getPath() + "\"");
         signed.setVariables(vars);
 
         Environment env = new Environment();
-        env.setAdditionalProperty(JOBRESOURCE_ARG_NAME.toUpperCase(), "$" + JOBRESOURCE_ARG_NAME);
+        env.setAdditionalProperty(JOBRESOURCE_ARG_NAME_SETTINGS.toUpperCase(), "$" + JOBRESOURCE_ARG_NAME_SETTINGS);
+        env.setAdditionalProperty(JOBRESOURCE_ARG_NAME_PROFILE.toUpperCase(), "$" + JOBRESOURCE_ARG_NAME_PROFILE);
         signed.setEnv(env);
 
         if (LOGGER.isDebugEnabled()) {
