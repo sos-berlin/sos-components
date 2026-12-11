@@ -71,35 +71,40 @@ import js7.data_for_java.value.JExpression;
 
 public class JsonConverter {
 
-    private final static String instructionsToConvert = String.join("|", InstructionType.FORKLIST.value(), InstructionType.ADD_ORDER.value(),
-            InstructionType.POST_NOTICE.value(), InstructionType.EXPECT_NOTICE.value(), InstructionType.CONSUME_NOTICES.value(), InstructionType.LOCK
-                    .value(), InstructionType.FINISH.value(), InstructionType.STICKY_SUBAGENT.value(), InstructionType.SEGMENT.value());
-    private final static Predicate<String> hasInstructionToConvert = Pattern.compile("\"TYPE\"\\s*:\\s*\"(" + instructionsToConvert + ")\"")
-            .asPredicate();
-    private final static Predicate<String> hasCycleInstruction = Pattern.compile("\"TYPE\"\\s*:\\s*\"(" + InstructionType.CYCLE.value() + ")\"")
-            .asPredicate();
+    // @formatter:off
+    private final static String instructionsToConvert = String.join("|", 
+            InstructionType.FORKLIST.value(), InstructionType.ADD_ORDER.value(),
+            InstructionType.POST_NOTICE.value(), 
+            InstructionType.EXPECT_NOTICE.value(), 
+            InstructionType.CONSUME_NOTICES.value(), 
+            InstructionType.LOCK.value(), 
+            InstructionType.FINISH.value(), 
+            InstructionType.STICKY_SUBAGENT.value(), 
+            InstructionType.SEGMENT.value());
+    private final static Predicate<String> hasInstructionToConvert = Pattern.compile("\"TYPE\"\\s*:\\s*\"(" + instructionsToConvert + ")\"").asPredicate();
+    private final static Predicate<String> hasCycleInstruction = Pattern.compile("\"TYPE\"\\s*:\\s*\"(" + InstructionType.CYCLE.value() + ")\"").asPredicate();
     public final static String scriptIncludeComments = "(\\s*)(##|::|//)";
     public final static String scriptInclude = "!include";
-    public final static Pattern scriptIncludePattern = Pattern.compile("^" + scriptIncludeComments + scriptInclude + "[ \t]+(\\S+)[ \t]*(.*)$",
-            Pattern.DOTALL);
+    public final static Pattern scriptIncludePattern = Pattern.compile("^" + scriptIncludeComments + scriptInclude + "[ \t]+(\\S+)[ \t]*(.*)$", Pattern.DOTALL);
     public final static Predicate<String> hasScriptIncludes = Pattern.compile(scriptIncludeComments + scriptInclude + "[ \t]+").asPredicate();
     private final static String includeScriptErrorMsg = "Script include '%s' of job '%s[%s]' has wrong format, expected format: "
             + scriptIncludeComments + scriptInclude + " scriptname [--replace=\"search literal\",\"replacement literal\" [--replace=...]]";
     private final static String includeScriptErrorMsg2 = "Script include of job '%s[%s]': value replacement failed: %s";
+    // @formatter:on
 
     private final static Logger LOGGER = LoggerFactory.getLogger(JsonConverter.class);
 
-    private static final Map<InternalExecutableType, String> type2classname = Collections.unmodifiableMap(
-            new HashMap<InternalExecutableType, String>() {
+    private static final Map<InternalExecutableType, String> type2classname = Collections
+        .unmodifiableMap(new HashMap<InternalExecutableType, String>() {
 
-                private static final long serialVersionUID = 1L;
+            private static final long serialVersionUID = 1L;
 
-                {
-                    put(InternalExecutableType.JavaScript_Graal, "com.sos.js7.scriptengine.jobs.JavaScriptJob");
-                    put(InternalExecutableType.JavaScript_Node, "com.sos.js7.scriptengine.jobs.JavaScriptJob"); // TODO different className
-                    put(InternalExecutableType.Python_Graal, "com.sos.js7.scriptengine.jobs.PythonJob");
-                }
-            });
+            {
+                put(InternalExecutableType.JavaScript_Graal, "com.sos.js7.scriptengine.jobs.JavaScriptJob");
+                put(InternalExecutableType.JavaScript_Node, "com.sos.js7.scriptengine.jobs.JavaScriptJob"); // TODO different className
+                put(InternalExecutableType.Python_Graal, "com.sos.js7.scriptengine.jobs.PythonJob");
+            }
+        });
 
     @SuppressWarnings("unchecked")
     public static <T extends IDeployObject> T readAsConvertedDeployObject(String controllerId, String objectPath, String json, Class<T> clazz,
@@ -109,11 +114,9 @@ public class JsonConverter {
         }
         if (clazz.getName().equals("com.sos.sign.model.workflow.Workflow")) {
             return (T) readAsConvertedWorkflow(controllerId, objectPath, json, releasedScripts);
-        } 
-        else if (clazz.getName().equals("com.sos.sign.model.filetransfer.FileTransferJobResource")) {
+        } else if (clazz.getName().equals("com.sos.sign.model.filetransfer.FileTransferJobResource")) {
             return (T) FileTransferJobResourceUtils.toSignedFileTransferJobResource(objectPath, json);
-        }
-        else {
+        } else {
             return Globals.objectMapper.readValue(json.replaceAll("(\\$)epoch(Second|Milli)", "$1js7Epoch$2"), clazz);
         }
     }
@@ -121,8 +124,8 @@ public class JsonConverter {
     public static com.sos.sign.model.workflow.Workflow readAsConvertedWorkflow(String controllerId, String workflowPath, String json,
             Map<String, String> releasedScripts) throws JsonParseException, JsonMappingException, IOException {
 
-        com.sos.sign.model.workflow.Workflow signWorkflow = Globals.objectMapper.readValue(json.replaceAll("(\\$)epoch(Second|Milli)",
-                "$1js7Epoch$2"), com.sos.sign.model.workflow.Workflow.class);
+        com.sos.sign.model.workflow.Workflow signWorkflow = Globals.objectMapper
+            .readValue(json.replaceAll("(\\$)epoch(Second|Milli)", "$1js7Epoch$2"), com.sos.sign.model.workflow.Workflow.class);
         Workflow invWorkflow = Globals.objectMapper.readValue(json, Workflow.class);
 
         signWorkflow.setOrderPreparation(invOrderPreparationToSignOrderPreparation(invWorkflow.getOrderPreparation(), workflowPath));
@@ -130,8 +133,13 @@ public class JsonConverter {
         if (signWorkflow.getInstructions() != null) {
             // at the moment the converter is only necessary to modify instructions for ForkList, AddOrder instructions
             if (hasInstructionToConvert.test(json)) {
-                convertInstructions(controllerId, workflowPath, invWorkflow.getInstructions(), signWorkflow.getInstructions(), new AtomicInteger(0),
-                        OrdersHelper.getDailyPlanTimeZone());
+                convertInstructions(
+                    controllerId,
+                    workflowPath,
+                    invWorkflow.getInstructions(),
+                    signWorkflow.getInstructions(),
+                    new AtomicInteger(0),
+                    OrdersHelper.getDailyPlanTimeZone());
             }
             if (hasCycleInstruction.test(json)) {
                 if (invWorkflow.getDayOffset() != null && invWorkflow.getDayOffset().matches("(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]")) {
@@ -154,7 +162,7 @@ public class JsonConverter {
 
         return signWorkflow;
     }
-   
+
     // not private because of unit test
     protected static void considerReturnCodeWarningsAndSubagentClusterIdAndFileTransfer(Jobs invJobs, com.sos.sign.model.workflow.Jobs signJobs) {
         if (signJobs.getAdditionalProperties() != null && invJobs.getAdditionalProperties() != null) {
@@ -223,15 +231,15 @@ public class JsonConverter {
 
     private static void considerFileTransferProfileName(Job invJob, com.sos.sign.model.job.Job signJob) {
         if (signJob != null && !SOSString.isEmpty(invJob.getFileTransferProfileName())) {
-            if(signJob.getJobResourcePaths() == null) {
+            if (signJob.getJobResourcePaths() == null) {
                 signJob.setJobResourcePaths(new ArrayList<>());
             }
-            if(!signJob.getJobResourcePaths().contains(invJob.getFileTransferProfileName())) {
+            if (!signJob.getJobResourcePaths().contains(invJob.getFileTransferProfileName())) {
                 signJob.getJobResourcePaths().add(invJob.getFileTransferProfileName());
             }
         }
     }
-    
+
     private static void includeScripts(String workflowName, com.sos.sign.model.workflow.Jobs signJobs, Map<String, String> releasedScripts) {
         Map<String, com.sos.sign.model.job.Job> replacedJobs = new HashMap<>();
         if (signJobs.getAdditionalProperties() != null) {
@@ -271,15 +279,20 @@ public class JsonConverter {
                     String scriptName = m.group(3);
                     String indent = m.group(1);
                     if (releasedScripts == null || !releasedScripts.containsKey(scriptName)) {
-                        throw new IllegalArgumentException(String.format("Script include '%s' of job '%s[%s]' referenced an unreleased script '%s'",
-                                line, workflowName, jobName, scriptName));
+                        throw new IllegalArgumentException(String
+                            .format(
+                                "Script include '%s' of job '%s[%s]' referenced an unreleased script '%s'",
+                                line,
+                                workflowName,
+                                jobName,
+                                scriptName));
                     }
                     try {
                         line = Globals.objectMapper.readValue(releasedScripts.get(scriptName), Script.class).getScript();
                         line = indent + line.replace("\n", "\n" + indent);
                     } catch (Exception e) {
-                        throw new IllegalArgumentException(String.format("Script '%s' of job '%s[%s]' cannot be read: %s", scriptName, workflowName,
-                                jobName, e.toString()));
+                        throw new IllegalArgumentException(String
+                            .format("Script '%s' of job '%s[%s]' cannot be read: %s", scriptName, workflowName, jobName, e.toString()));
                     }
                     try {
                         Map<String, String> replacements = parseReplaceInclude(m.group(4));
@@ -375,7 +388,7 @@ public class JsonConverter {
         }
         return replaceTokens;
     }
-    
+
     private static List<com.sos.sign.model.instruction.Instruction> convertInstructions(String controllerId, String workflowName,
             List<Instruction> invInstructions, List<com.sos.sign.model.instruction.Instruction> signInstructions, AtomicInteger addOrderIndex,
             ZoneId zoneId) {
@@ -389,8 +402,13 @@ public class JsonConverter {
                     com.sos.sign.model.instruction.ForkList sfl = signInstruction.cast();
                     convertForkList(fl, sfl);
                     if (fl.getWorkflow() != null) {
-                        convertInstructions(controllerId, workflowName, fl.getWorkflow().getInstructions(), sfl.getWorkflow().getInstructions(),
-                                addOrderIndex, zoneId);
+                        convertInstructions(
+                            controllerId,
+                            workflowName,
+                            fl.getWorkflow().getInstructions(),
+                            sfl.getWorkflow().getInstructions(),
+                            addOrderIndex,
+                            zoneId);
                     }
                     break;
                 case FORK:
@@ -400,8 +418,13 @@ public class JsonConverter {
                         for (int j = 0; j < fj.getBranches().size(); j++) {
                             Branch invBranch = fj.getBranches().get(j);
                             if (invBranch.getWorkflow() != null) {
-                                convertInstructions(controllerId, workflowName, invBranch.getWorkflow().getInstructions(), sfj.getBranches().get(j)
-                                        .getWorkflow().getInstructions(), addOrderIndex, zoneId);
+                                convertInstructions(
+                                    controllerId,
+                                    workflowName,
+                                    invBranch.getWorkflow().getInstructions(),
+                                    sfj.getBranches().get(j).getWorkflow().getInstructions(),
+                                    addOrderIndex,
+                                    zoneId);
                             }
                         }
                     }
@@ -410,12 +433,22 @@ public class JsonConverter {
                     IfElse ifElse = invInstruction.cast();
                     com.sos.sign.model.instruction.IfElse sIfElse = signInstruction.cast();
                     if (ifElse.getThen() != null) {
-                        convertInstructions(controllerId, workflowName, ifElse.getThen().getInstructions(), sIfElse.getThen().getInstructions(),
-                                addOrderIndex, zoneId);
+                        convertInstructions(
+                            controllerId,
+                            workflowName,
+                            ifElse.getThen().getInstructions(),
+                            sIfElse.getThen().getInstructions(),
+                            addOrderIndex,
+                            zoneId);
                     }
                     if (ifElse.getElse() != null) {
-                        convertInstructions(controllerId, workflowName, ifElse.getElse().getInstructions(), sIfElse.getElse().getInstructions(),
-                                addOrderIndex, zoneId);
+                        convertInstructions(
+                            controllerId,
+                            workflowName,
+                            ifElse.getElse().getInstructions(),
+                            sIfElse.getElse().getInstructions(),
+                            addOrderIndex,
+                            zoneId);
                     }
                     break;
                 case CASE_WHEN:
@@ -423,33 +456,58 @@ public class JsonConverter {
                     com.sos.sign.model.instruction.IfElse sCaseWhen = signInstruction.cast();
                     if (caseWhen.getCases() != null) {
                         for (int j = 0; j < caseWhen.getCases().size(); j++) {
-                            convertInstructions(controllerId, workflowName, caseWhen.getCases().get(j).getThen().getInstructions(), sCaseWhen
-                                    .getIfThens().get(j).getThen().getInstructions(), addOrderIndex, zoneId);
+                            convertInstructions(
+                                controllerId,
+                                workflowName,
+                                caseWhen.getCases().get(j).getThen().getInstructions(),
+                                sCaseWhen.getIfThens().get(j).getThen().getInstructions(),
+                                addOrderIndex,
+                                zoneId);
                         }
                     }
                     if (caseWhen.getElse() != null) {
-                        convertInstructions(controllerId, workflowName, caseWhen.getElse().getInstructions(), sCaseWhen.getElse().getInstructions(),
-                                addOrderIndex, zoneId);
+                        convertInstructions(
+                            controllerId,
+                            workflowName,
+                            caseWhen.getElse().getInstructions(),
+                            sCaseWhen.getElse().getInstructions(),
+                            addOrderIndex,
+                            zoneId);
                     }
                     break;
                 case TRY:
                     TryCatch tryCatch = invInstruction.cast();
                     com.sos.sign.model.instruction.TryCatch sTryCatch = signInstruction.cast();
                     if (tryCatch.getTry() != null) {
-                        convertInstructions(controllerId, workflowName, tryCatch.getTry().getInstructions(), sTryCatch.getTry().getInstructions(),
-                                addOrderIndex, zoneId);
+                        convertInstructions(
+                            controllerId,
+                            workflowName,
+                            tryCatch.getTry().getInstructions(),
+                            sTryCatch.getTry().getInstructions(),
+                            addOrderIndex,
+                            zoneId);
                     }
                     if (tryCatch.getCatch() != null) {
-                        convertInstructions(controllerId, workflowName, tryCatch.getCatch().getInstructions(), sTryCatch.getCatch().getInstructions(),
-                                addOrderIndex, zoneId);
+                        convertInstructions(
+                            controllerId,
+                            workflowName,
+                            tryCatch.getCatch().getInstructions(),
+                            sTryCatch.getCatch().getInstructions(),
+                            addOrderIndex,
+                            zoneId);
                     }
                     break;
                 case LOCK:
                     Lock lock = invInstruction.cast();
                     com.sos.sign.model.instruction.Lock sLock = LockToLockDemandsConverter.lockToSignLockDemands(lock, signInstruction.cast());
                     if (lock.getLockedWorkflow() != null) {
-                        convertInstructions(controllerId, workflowName, lock.getLockedWorkflow().getInstructions(), sLock.getLockedWorkflow()
-                                .getInstructions(), addOrderIndex, zoneId);
+                        convertInstructions(
+                            controllerId,
+                            workflowName,
+                            lock.getLockedWorkflow().getInstructions(),
+                            sLock.getLockedWorkflow().getInstructions(),
+                            addOrderIndex,
+                            zoneId);
                     }
                     break;
                 case ADD_ORDER:
@@ -459,8 +517,13 @@ public class JsonConverter {
                     Cycle cycle = invInstruction.cast();
                     if (cycle.getCycleWorkflow() != null) {
                         com.sos.sign.model.instruction.Cycle sCycle = signInstruction.cast();
-                        convertInstructions(controllerId, workflowName, cycle.getCycleWorkflow().getInstructions(), sCycle.getCycleWorkflow()
-                                .getInstructions(), addOrderIndex, zoneId);
+                        convertInstructions(
+                            controllerId,
+                            workflowName,
+                            cycle.getCycleWorkflow().getInstructions(),
+                            sCycle.getCycleWorkflow().getInstructions(),
+                            addOrderIndex,
+                            zoneId);
                     }
                     break;
                 case POST_NOTICE:
@@ -475,8 +538,13 @@ public class JsonConverter {
                     if (sCn.getSubworkflow() == null || sCn.getSubworkflow().getInstructions() == null) {
                         sCn.setSubworkflow(new com.sos.sign.model.instruction.Instructions(Collections.emptyList()));
                     } else if (cn.getSubworkflow() != null && cn.getSubworkflow().getInstructions() != null) {
-                        convertInstructions(controllerId, workflowName, cn.getSubworkflow().getInstructions(), sCn.getSubworkflow().getInstructions(),
-                                addOrderIndex, zoneId);
+                        convertInstructions(
+                            controllerId,
+                            workflowName,
+                            cn.getSubworkflow().getInstructions(),
+                            sCn.getSubworkflow().getInstructions(),
+                            addOrderIndex,
+                            zoneId);
                     }
                     break;
                 case FAIL:
@@ -520,24 +588,39 @@ public class JsonConverter {
                     com.sos.sign.model.instruction.StickySubagent sSticky = signInstruction.cast();
                     convertStickySubagent(sticky, sSticky);
                     if (sticky.getSubworkflow() != null) {
-                        convertInstructions(controllerId, workflowName, sticky.getSubworkflow().getInstructions(), sSticky.getSubworkflow()
-                                .getInstructions(), addOrderIndex, zoneId);
+                        convertInstructions(
+                            controllerId,
+                            workflowName,
+                            sticky.getSubworkflow().getInstructions(),
+                            sSticky.getSubworkflow().getInstructions(),
+                            addOrderIndex,
+                            zoneId);
                     }
                     break;
                 case OPTIONS:
                     Options opts = invInstruction.cast();
                     com.sos.sign.model.instruction.Options sOpts = signInstruction.cast();
                     if (opts.getBlock() != null) {
-                        convertInstructions(controllerId, workflowName, opts.getBlock().getInstructions(), sOpts.getBlock().getInstructions(),
-                                addOrderIndex, zoneId);
+                        convertInstructions(
+                            controllerId,
+                            workflowName,
+                            opts.getBlock().getInstructions(),
+                            sOpts.getBlock().getInstructions(),
+                            addOrderIndex,
+                            zoneId);
                     }
                     break;
                 case ADMISSION_TIME:
                     AdmissionTime at = invInstruction.cast();
                     com.sos.sign.model.instruction.AdmissionTime sat = signInstruction.cast();
                     if (at.getBlock() != null) {
-                        convertInstructions(controllerId, workflowName, at.getBlock().getInstructions(), sat.getBlock().getInstructions(),
-                                addOrderIndex, zoneId);
+                        convertInstructions(
+                            controllerId,
+                            workflowName,
+                            at.getBlock().getInstructions(),
+                            sat.getBlock().getInstructions(),
+                            addOrderIndex,
+                            zoneId);
                     }
                     break;
                 case SEGMENT:
@@ -547,8 +630,13 @@ public class JsonConverter {
                     signInstructions.remove(sseg);
                     signIndex--;
                     if (seg.getBlock() != null && sseg.getBlock().getInstructions() != null) {
-                        List<com.sos.sign.model.instruction.Instruction> converted = convertInstructions(controllerId, workflowName, seg.getBlock()
-                                .getInstructions(), sseg.getBlock().getInstructions(), addOrderIndex, zoneId);
+                        List<com.sos.sign.model.instruction.Instruction> converted = convertInstructions(
+                            controllerId,
+                            workflowName,
+                            seg.getBlock().getInstructions(),
+                            sseg.getBlock().getInstructions(),
+                            addOrderIndex,
+                            zoneId);
                         signIndex += converted.size();
                         signInstructions.addAll(segmentIndex, converted);
                     }
@@ -623,8 +711,14 @@ public class JsonConverter {
                 sao.setStartPosition(labelMap.get((String) sao.getStartPosition()));
             }
             if (withEndLabels) {
-                sao.setStopPositions(sao.getStopPositions().stream().map(pos -> pos instanceof String ? labelMap.get((String) pos) : pos).filter(
-                        Objects::nonNull).collect(Collectors.toList()));
+                sao
+                    .setStopPositions(
+                        sao
+                            .getStopPositions()
+                            .stream()
+                            .map(pos -> pos instanceof String ? labelMap.get((String) pos) : pos)
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toList()));
             }
             if (withBlockLabel) {
                 sao.setInnerBlock(labelMap.get((String) sao.getInnerBlock()));
@@ -691,8 +785,10 @@ public class JsonConverter {
         }
         Parameters params = new Parameters();
         if (orderPreparation.getParameters() != null && orderPreparation.getParameters().getAdditionalProperties() != null) {
-            orderPreparation.getParameters().getAdditionalProperties().forEach((k, v) -> params.setAdditionalProperty(k, invParameterToSignParameter(
-                    v)));
+            orderPreparation
+                .getParameters()
+                .getAdditionalProperties()
+                .forEach((k, v) -> params.setAdditionalProperty(k, invParameterToSignParameter(v)));
         }
         if (!params.getAdditionalProperties().containsKey("js7Workflow.path") && workflowPath != null) {
             params.setAdditionalProperty("js7Workflow.path", new Parameter(ParameterType.String.value(), null, workflowPath));
@@ -793,12 +889,12 @@ public class JsonConverter {
         }
         return new Requirements(params, orderPreparation.getAllowUndeclared());
     }
-    
+
     public static String replaceNameOfIncludeScript(String jsonString, String oldName, String newName) {
-        return jsonString.replaceAll(scriptIncludeComments + scriptInclude + "[ \t]+" + oldName + "(\\s*)", "$1$2"
-                + scriptInclude + " " + newName + "$3");
+        return jsonString
+            .replaceAll(scriptIncludeComments + scriptInclude + "[ \t]+" + oldName + "(\\s*)", "$1$2" + scriptInclude + " " + newName + "$3");
     }
-    
+
     public static String replaceNameOfIncludeScriptInScriptLine(String line, String oldName, String newName) {
         Matcher m = scriptIncludePattern.matcher(line);
         if (m.find()) {

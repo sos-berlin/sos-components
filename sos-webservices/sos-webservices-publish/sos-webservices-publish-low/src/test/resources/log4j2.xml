@@ -18,6 +18,6 @@
 		<Logger name="com.sos.commons.hibernate.id" level="warn" />
 		<Logger name="com.sos.commons.hibernate.SOSHibernateFactory"
 			level="warn" />
-		<Logger name="com.sos.joc.publish" level="info" />
+		<Logger name="com.sos.joc.publish" level="debug" />
 	</Loggers>
 </Configuration>

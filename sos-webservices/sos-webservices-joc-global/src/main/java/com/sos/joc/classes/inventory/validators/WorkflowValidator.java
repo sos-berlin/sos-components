@@ -143,7 +143,8 @@ public class WorkflowValidator {
             agentDBLayer = new InventoryAgentInstancesDBLayer(dbLayer.getSession());
         }
         Workflow workflow = (Workflow) config;
-        Set<String> fileTransferProfileNames = new HashSet<>();
+        // key - profile, value - job names
+        Map<String, Set<String>> fileTransferProfileNames = new HashMap<>();
         List<String> jobResources = validateWorkflowJobs(workflow, dbLayer.getScriptNames(), fileTransferProfileNames);
         if (workflow.getJobResourceNames() != null) {
             jobResources.addAll(workflow.getJobResourceNames());
@@ -189,7 +190,7 @@ public class WorkflowValidator {
         String json = new String(configBytes, StandardCharsets.UTF_8);
         InventoryAgentInstancesDBLayer agentDBLayer = null;
         Workflow workflow = (Workflow) config;
-        Set<String> fileTransferProfileNames = new HashSet<>();
+        Map<String, Set<String>> fileTransferProfileNames = new HashMap<>();
         List<String> jobResources = validateWorkflowJobs(
             workflow,
             invObjNames.getOrDefault(ConfigurationType.INCLUDESCRIPT, Collections.emptySet()),
@@ -353,16 +354,15 @@ public class WorkflowValidator {
         }
     }
 
-    private static void validateFileTransferProfileRefs(Set<String> names, Set<String> allNames) throws JocConfigurationException {
+    private static void validateFileTransferProfileRefs(Map<String, Set<String>> names, Set<String> allNames) throws JocConfigurationException {
         if (SOSCollection.isEmpty(names)) {
             return;
         }
 
-        names.removeAll(allNames);
+        names.keySet().removeIf(allNames::contains);
         if (!names.isEmpty()) {
-            throw new JocConfigurationException("Missing assigned Profiles: " + String.join(", ", names));
+            throw new JocConfigurationException(buildMissingFileTransferProfilesMessage(names));
         }
-
     }
 
     // private static void validateBoardRefs(String json, InventoryDBLayer dbLayer) throws SOSHibernateException, JocConfigurationException {
@@ -387,8 +387,8 @@ public class WorkflowValidator {
     // }
     // }
 
-    private static List<String> validateWorkflowJobs(Workflow workflow, Set<String> releasedScripts, Set<String> fileTransferProfileNames)
-            throws JsonProcessingException, IOException, SOSJsonSchemaException {
+    private static List<String> validateWorkflowJobs(Workflow workflow, Set<String> releasedScripts,
+            Map<String, Set<String>> fileTransferProfileNames) throws JsonProcessingException, IOException, SOSJsonSchemaException {
         List<String> jobResources = new ArrayList<>();
         if (workflow.getJobs() == null) {
             return jobResources;
@@ -403,13 +403,14 @@ public class WorkflowValidator {
                 if (job.getJobResourceNames() != null) {
                     jobResources.addAll(job.getJobResourceNames());
                 }
+                if (!SOSString.isEmpty(job.getFileTransferProfileName())) {
+                    fileTransferProfileNames.computeIfAbsent(job.getFileTransferProfileName(), k -> new HashSet<>()).add(entry.getKey());
+                }
             } catch (SOSJsonSchemaException e) {
                 String msg = e.getMessage().replaceAll("(\\$\\.)", "$1jobs['" + entry.getKey() + "'].");
                 throw new SOSJsonSchemaException(msg);
             }
-            if (!SOSString.isEmpty(job.getFileTransferProfileName())) {
-                fileTransferProfileNames.add(job.getFileTransferProfileName());
-            }
+
             Validator.validateExpression("$.jobs['" + entry.getKey() + "'].subagentClusterIdExpr: ", entry.getValue().getSubagentClusterIdExpr());
             switch (job.getExecutable().getTYPE()) {
             case InternalExecutable:
@@ -450,21 +451,21 @@ public class WorkflowValidator {
         return jobResources;
     }
 
-    private static void validateFileTransferProfileRefs(Set<String> names, InventoryDBLayer dbLayer) throws SOSHibernateException,
+    private static void validateFileTransferProfileRefs(Map<String, Set<String>> names, InventoryDBLayer dbLayer) throws SOSHibernateException,
             JocConfigurationException {
         if (SOSCollection.isEmpty(names)) {
             return;
         }
 
         List<DBItemInventoryConfiguration> l = dbLayer
-            .getConfigurationByNames(names.stream().collect(Collectors.toList()), ConfigurationType.FT_PROFILE.intValue());
+            .getConfigurationByNames(names.keySet().stream().collect(Collectors.toList()), ConfigurationType.FT_PROFILE.intValue());
         if (SOSCollection.isEmpty(l)) {
-            throw new JocConfigurationException("Missing assigned Profiles: " + String.join(", ", names));
+            throw new JocConfigurationException(buildMissingFileTransferProfilesMessage(names));
         }
 
         l.stream().map(DBItemInventoryConfiguration::getName).forEach(n -> names.remove(n));
         if (!names.isEmpty()) {
-            throw new JocConfigurationException("Missing assigned Profiles: " + String.join(", ", names));
+            throw new JocConfigurationException(buildMissingFileTransferProfilesMessage(names));
         }
     }
 
@@ -1874,4 +1875,13 @@ public class WorkflowValidator {
             }
         }
     }
+
+    private static String buildMissingFileTransferProfilesMessage(Map<String, Set<String>> names) {
+        return "Missing assigned File Transfer profiles: " + names
+            .entrySet()
+            .stream()
+            .map(e -> e.getKey() + " (used by jobs: " + String.join(", ", (e.getValue() == null ? Collections.emptySet() : e.getValue())) + ")")
+            .collect(Collectors.joining(", "));
+    }
+
 }

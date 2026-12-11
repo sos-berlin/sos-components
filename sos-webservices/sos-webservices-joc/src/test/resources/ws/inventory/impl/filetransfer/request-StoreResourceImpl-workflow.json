@@ -32,7 +32,7 @@
 					"script": "echo 12345",
 					"v1Compatible": false
 				},
-				"fileTransferProfileName": "not_exists",
+				"fileTransferProfileName": "ft_jr_profile",
 				"skipIfNoAdmissionForOrderDay": false,
 				"killAtEndOfAdmissionPeriod": false,
 				"parallelism": 1,

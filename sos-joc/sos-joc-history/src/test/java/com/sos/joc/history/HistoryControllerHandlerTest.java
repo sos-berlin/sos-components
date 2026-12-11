@@ -2,6 +2,7 @@ package com.sos.joc.history;
 
 import java.nio.file.Path;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -17,6 +18,7 @@ import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.sos.commons.util.SOSDate;
 import com.sos.commons.util.SOSPath;
 import com.sos.commons.util.SOSString;
 import com.sos.joc.classes.proxy.ProxyUser;
@@ -162,6 +164,7 @@ public class HistoryControllerHandlerTest {
 
         stopper = new FluxStopper();
         closed = new AtomicBoolean();
+        Instant start = Instant.now();
         try {
             api = proxy.getControllerApi(ProxyUser.HISTORY, CONTROLLER_URI_PRIMARY);
             setStopper();
@@ -181,12 +184,15 @@ public class HistoryControllerHandlerTest {
             throw e;
         } finally {
             proxy.close();
+            LOGGER.info(SOSDate.getDuration(start, Instant.now()));
         }
     }
 
     private synchronized Long process(JControllerApi api, Long eventId) throws Exception {
-        LOGGER.info("[flux][START]CONTROLLER_URI_PRIMARY=" + CONTROLLER_URI_PRIMARY + "), CONTROLLER_ID=" + CONTROLLER_ID
-                + ", BUFFER_TIMEOUT_MAXSIZE=" + BUFFER_TIMEOUT_MAXSIZE + ", BUFFER_TIMEOUT_MAXTIME=" + BUFFER_TIMEOUT_MAXTIME);
+        LOGGER
+            .info(
+                "[flux][START]CONTROLLER_URI_PRIMARY=" + CONTROLLER_URI_PRIMARY + "), CONTROLLER_ID=" + CONTROLLER_ID + ", BUFFER_TIMEOUT_MAXSIZE="
+                        + BUFFER_TIMEOUT_MAXSIZE + ", BUFFER_TIMEOUT_MAXTIME=" + BUFFER_TIMEOUT_MAXTIME);
 
         try (JStandardEventBus<ProxyEvent> eventBus = new JStandardEventBus<>(ProxyEvent.class)) {
             // Original Flux
@@ -249,21 +255,26 @@ public class HistoryControllerHandlerTest {
             flux = flux.doOnCancel(this::fluxDoOnCancel);
             flux = flux.doFinally(this::fluxDoFinally);
 
-            flux.takeUntilOther(stopper.stopped()).map(this::map2fat).filter(e -> e.getEventId() != null).bufferTimeout(BUFFER_TIMEOUT_MAXSIZE,
-                    Duration.ofSeconds(BUFFER_TIMEOUT_MAXTIME)).toIterable().forEach(list -> {
-                        LOGGER.info("[HANDLE BLOCK][START][" + closed.get() + "]" + list.size());
+            flux
+                .takeUntilOther(stopper.stopped())
+                .map(this::map2fat)
+                .filter(e -> e.getEventId() != null)
+                .bufferTimeout(BUFFER_TIMEOUT_MAXSIZE, Duration.ofSeconds(BUFFER_TIMEOUT_MAXTIME))
+                .toIterable()
+                .forEach(list -> {
+                    LOGGER.info("[HANDLE BLOCK][START][" + closed.get() + "]" + list.size());
 
-                        // while (!closed.get()) {
-                        if (!closed.get()) {
-                            try {
-                                handleBlock(list);
-                            } catch (Throwable e) {
-                                LOGGER.error(e.toString(), e);
-                            }
+                    // while (!closed.get()) {
+                    if (!closed.get()) {
+                        try {
+                            handleBlock(list);
+                        } catch (Throwable e) {
+                            LOGGER.error(e.toString(), e);
                         }
+                    }
 
-                        LOGGER.info("[HANDLE BLOCK][END]");
-                    });
+                    LOGGER.info("[HANDLE BLOCK][END]");
+                });
 
             JocCluster.shutdownThreadPool("history-metrics", metricsConf.scheduler, 3);
 
@@ -373,13 +384,15 @@ public class HistoryControllerHandlerTest {
                         if (wfa == null || wfa.size() == 0) {
                             event = new FatEventEmpty();
                         } else {
-                            event = new FatEventOrderMoved(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order.getWorkflowInfo()
-                                    .getPosition(), om, null, wfa, order.isStarted());
+                            event = new FatEventOrderMoved(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order
+                                .getWorkflowInfo()
+                                .getPosition(), om, null, wfa, order.isStarted());
                         }
                     } else {
                         order = entry.getCheckedOrderFromPreviousState();
-                        event = new FatEventOrderMoved(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order.getWorkflowInfo()
-                                .getPosition(), om, order.getCurrentPositionInstruction(), null, order.isStarted());
+                        event = new FatEventOrderMoved(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order
+                            .getWorkflowInfo()
+                            .getPosition(), om, order.getCurrentPositionInstruction(), null, order.isStarted());
                     }
                 } catch (Throwable e) {
                     try {
@@ -399,8 +412,9 @@ public class HistoryControllerHandlerTest {
                 if (wfa == null || wfa.size() == 0) {
                     event = new FatEventEmpty();
                 } else {
-                    event = new FatEventOrderAttached(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order.getWorkflowInfo()
-                            .getPosition(), wfa, order.isStarted());
+                    event = new FatEventOrderAttached(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order
+                        .getWorkflowInfo()
+                        .getPosition(), wfa, order.isStarted());
                 }
 
                 break;
@@ -415,8 +429,14 @@ public class HistoryControllerHandlerTest {
                 order = entry.getCheckedOrder();
 
                 event = new FatEventOrderStarted(entry.getEventId(), entry.getEventDate(), order.getOrderStartedInfo());
-                event.set(order.getOrderId(), order.getWorkflowInfo().getPath(), order.getWorkflowInfo().getVersionId(), order.getWorkflowInfo()
-                        .getPosition(), order.getArguments(), order.getPriority());
+                event
+                    .set(
+                        order.getOrderId(),
+                        order.getWorkflowInfo().getPath(),
+                        order.getWorkflowInfo().getVersionId(),
+                        order.getWorkflowInfo().getPosition(),
+                        order.getArguments(),
+                        order.getPriority());
                 break;
 
             case OrderForked:
@@ -455,8 +475,15 @@ public class HistoryControllerHandlerTest {
                 JOrderJoined joj = (JOrderJoined) entry.getJOrderEvent();
 
                 event = new FatEventOrderJoined(entry.getEventId(), entry.getEventDate());
-                event.set(order.getOrderId(), order.getWorkflowInfo().getPath(), order.getWorkflowInfo().getVersionId(), order.getWorkflowInfo()
-                        .getPosition(), null, childs, order.getOutcomeInfo(joj.outcome()));
+                event
+                    .set(
+                        order.getOrderId(),
+                        order.getWorkflowInfo().getPath(),
+                        order.getWorkflowInfo().getVersionId(),
+                        order.getWorkflowInfo().getPosition(),
+                        null,
+                        childs,
+                        order.getOutcomeInfo(joj.outcome()));
                 break;
 
             case OrderStepStdoutWritten:
@@ -480,9 +507,18 @@ public class HistoryControllerHandlerTest {
                 AgentInfo ai = order.getStepInfo().getAgentInfo();
 
                 event = new FatEventOrderStepStarted(entry.getEventId(), entry.getEventDate());
-                event.set(order.getOrderId(), order.getWorkflowInfo().getPath(), order.getWorkflowInfo().getVersionId(), order.getWorkflowInfo()
-                        .getPosition(), null, ai.getAgentId(), ai.getAgentUri(), ai.getSubagentId(), order.getStepInfo().getJobName(), order
-                                .getStepInfo().getJobLabel());
+                event
+                    .set(
+                        order.getOrderId(),
+                        order.getWorkflowInfo().getPath(),
+                        order.getWorkflowInfo().getVersionId(),
+                        order.getWorkflowInfo().getPosition(),
+                        null,
+                        ai.getAgentId(),
+                        ai.getAgentUri(),
+                        ai.getSubagentId(),
+                        order.getStepInfo().getJobName(),
+                        order.getStepInfo().getJobLabel());
                 break;
 
             case OrderStepProcessed:
@@ -519,8 +555,11 @@ public class HistoryControllerHandlerTest {
                 OrderBroken ob = (OrderBroken) entry.getEvent();
 
                 event = new FatEventOrderBroken(entry.getEventId(), entry.getEventDate());
-                event.set(order.getOrderId(), order.getOutcomeInfo(HistoryOrderOutcomeType.getBroken(), ob.problem()), order.getWorkflowInfo()
-                        .getPosition());
+                event
+                    .set(
+                        order.getOrderId(),
+                        order.getOutcomeInfo(HistoryOrderOutcomeType.getBroken(), ob.problem()),
+                        order.getWorkflowInfo().getPosition());
                 break;
 
             case OrderSuspended:
@@ -586,56 +625,64 @@ public class HistoryControllerHandlerTest {
                 order = entry.getCheckedOrder();
 
                 ol = order.getOrderLocks((OrderLocksAcquired) entry.getEvent());
-                event = new FatEventOrderLocksAcquired(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order.getWorkflowInfo()
-                        .getPosition(), ol);
+                event = new FatEventOrderLocksAcquired(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order
+                    .getWorkflowInfo()
+                    .getPosition(), ol);
                 break;
 
             case OrderLocksQueued:
                 order = entry.getCheckedOrder();
 
                 ol = order.getOrderLocks((OrderLocksQueued) entry.getEvent());
-                event = new FatEventOrderLocksQueued(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order.getWorkflowInfo()
-                        .getPosition(), ol);
+                event = new FatEventOrderLocksQueued(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order
+                    .getWorkflowInfo()
+                    .getPosition(), ol);
                 break;
 
             case OrderLocksReleased:
                 order = entry.getCheckedOrder();
 
                 ol = order.getOrderLocks((OrderLocksReleased) entry.getEvent());
-                event = new FatEventOrderLocksReleased(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order.getWorkflowInfo()
-                        .getPosition(), ol);
+                event = new FatEventOrderLocksReleased(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order
+                    .getWorkflowInfo()
+                    .getPosition(), ol);
                 break;
 
             case OrderNoticesConsumed:
                 order = entry.getCheckedOrder();
-                event = new FatEventOrderNoticesConsumed(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order.getWorkflowInfo()
-                        .getPosition(), ((OrderNoticesConsumed) entry.getEvent()).failed());
+                event = new FatEventOrderNoticesConsumed(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order
+                    .getWorkflowInfo()
+                    .getPosition(), ((OrderNoticesConsumed) entry.getEvent()).failed());
                 break;
 
             case OrderNoticesConsumptionStarted:
                 order = entry.getCheckedOrder();
                 event = new FatEventOrderNoticesConsumptionStarted(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order
-                        .getWorkflowInfo().getPosition(), order.getConsumingNotices());
+                    .getWorkflowInfo()
+                    .getPosition(), order.getConsumingNotices());
                 break;
 
             // if expected notice(s) exists
             case OrderNoticesRead:
                 order = entry.getCheckedOrder();
-                event = new FatEventOrderNoticesRead(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order.getWorkflowInfo()
-                        .getPosition(), order.readNotices());
+                event = new FatEventOrderNoticesRead(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order
+                    .getWorkflowInfo()
+                    .getPosition(), order.readNotices());
                 break;
 
             // if expected notice(s) not exist
             case OrderNoticesExpected:
                 order = entry.getCheckedOrder();
-                event = new FatEventOrderNoticesExpected(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order.getWorkflowInfo()
-                        .getPosition(), order.getExpectNotices());
+                event = new FatEventOrderNoticesExpected(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order
+                    .getWorkflowInfo()
+                    .getPosition(), order.getExpectNotices());
                 break;
 
             case OrderNoticePosted:
                 order = entry.getCheckedOrder();
-                event = new FatEventOrderNoticePosted(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order.getWorkflowInfo()
-                        .getPosition(), order.getPostNotice());
+                event = new FatEventOrderNoticePosted(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order
+                    .getWorkflowInfo()
+                    .getPosition(), order.getPostNotice());
                 break;
 
             case OrderCaught:
@@ -660,14 +707,16 @@ public class HistoryControllerHandlerTest {
 
             case OrderPromptAnswered:
                 order = entry.getCheckedOrder();
-                event = new FatEventOrderPromptAnswered(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order.getWorkflowInfo()
-                        .getPosition());
+                event = new FatEventOrderPromptAnswered(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order
+                    .getWorkflowInfo()
+                    .getPosition());
                 break;
 
             case OrderOrderAdded:
                 order = entry.getCheckedOrder();
-                event = new FatEventOrderOrderAdded(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order.getWorkflowInfo()
-                        .getPosition(), order.getOrderAddedInfo());
+                event = new FatEventOrderOrderAdded(entry.getEventId(), entry.getEventDate(), order.getOrderId(), order
+                    .getWorkflowInfo()
+                    .getPosition(), order.getOrderAddedInfo());
                 break;
 
             default:
@@ -716,7 +765,7 @@ public class HistoryControllerHandlerTest {
                 try {
                     TimeUnit.SECONDS.sleep(MAX_EXECUTION_TIME);
                 } catch (InterruptedException e) {
-
+                    Thread.currentThread().interrupt();
                 } finally {
                     closed.set(true);
                     stopper.stop();

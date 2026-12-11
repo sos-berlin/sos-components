@@ -168,18 +168,36 @@ public abstract class PublishUtils {
         if (keyPair != null) {
             if (JocKeyType.CA.name().equals(keyPair.getKeyType())) {
                 if (keyPair.getPrivateKey() != null) {
-                    dbLayerKeys.saveOrUpdateKey(JocKeyType.CA.value(), keyPair.getPrivateKey(), keyPair.getCertificate(), account, secLvl, keyPair
-                            .getKeyAlgorithm());
+                    dbLayerKeys
+                        .saveOrUpdateKey(
+                            JocKeyType.CA.value(),
+                            keyPair.getPrivateKey(),
+                            keyPair.getCertificate(),
+                            account,
+                            secLvl,
+                            keyPair.getKeyAlgorithm());
                 } else if (keyPair.getCertificate() != null) {
                     dbLayerKeys.saveOrUpdateKey(JocKeyType.CA.value(), keyPair.getCertificate(), account, secLvl, keyPair.getKeyAlgorithm());
                 }
             } else {
                 if (keyPair.getPrivateKey() != null) {
-                    dbLayerKeys.saveOrUpdateKey(JocKeyType.PRIVATE.value(), keyPair.getPrivateKey(), keyPair.getCertificate(), account, secLvl,
+                    dbLayerKeys
+                        .saveOrUpdateKey(
+                            JocKeyType.PRIVATE.value(),
+                            keyPair.getPrivateKey(),
+                            keyPair.getCertificate(),
+                            account,
+                            secLvl,
                             keyPair.getKeyAlgorithm());
                 } else if (keyPair.getPrivateKey() == null && keyPair.getPublicKey() != null) {
-                    dbLayerKeys.saveOrUpdateKey(JocKeyType.PUBLIC.value(), keyPair.getPublicKey(), keyPair.getCertificate(), account, secLvl, keyPair
-                            .getKeyAlgorithm());
+                    dbLayerKeys
+                        .saveOrUpdateKey(
+                            JocKeyType.PUBLIC.value(),
+                            keyPair.getPublicKey(),
+                            keyPair.getCertificate(),
+                            account,
+                            secLvl,
+                            keyPair.getKeyAlgorithm());
                 } else if (keyPair.getPrivateKey() == null && keyPair.getPublicKey() == null && keyPair.getCertificate() != null) {
                     switch (secLvl) {
                     case LOW:
@@ -197,7 +215,13 @@ public abstract class PublishUtils {
     public static void storeAuthCA(JocKeyPair keyPair, SOSHibernateSession hibernateSession) throws SOSHibernateException {
         DBLayerKeys dbLayerKeys = new DBLayerKeys(hibernateSession);
         if (keyPair != null) {
-            dbLayerKeys.saveOrUpdateKey(JocKeyType.CA.value(), keyPair.getPrivateKey(), keyPair.getCertificate(), "", JocSecurityLevel.LOW,
+            dbLayerKeys
+                .saveOrUpdateKey(
+                    JocKeyType.CA.value(),
+                    keyPair.getPrivateKey(),
+                    keyPair.getCertificate(),
+                    "",
+                    JocSecurityLevel.LOW,
                     SOSKeyConstants.ECDSA_ALGORITHM_NAME);
         }
     }
@@ -223,7 +247,8 @@ public abstract class PublishUtils {
                 }
                 deployed.setContent(JsonSerializer.serializeAsString(deployed.readUpdateableContent()));
                 if (SOSKeyConstants.PGP_ALGORITHM_NAME.equals(keyPair.getKeyAlgorithm())) {
-                    if (deployed.getType() == DeployType.WORKFLOW.intValue() || deployed.getType() == DeployType.JOBRESOURCE.intValue() || deployed.getType() == DeployType.FT_PROFILE_JOBRESOURCE.intValue()) {
+                    if (deployed.getType() == DeployType.WORKFLOW.intValue() || deployed.getType() == DeployType.JOBRESOURCE.intValue() || deployed
+                        .getType() == DeployType.FT_PROFILE.intValue()) {
                         sig = new DBItemDepSignatures();
                         sig.setSignature(SignObject.signPGP(keyPair.getPrivateKey(), deployed.getContent(), null));
                     }
@@ -234,14 +259,16 @@ public abstract class PublishUtils {
                     } else {
                         kp = KeyUtil.getKeyPairFromPrivatKeyString(keyPair.getPrivateKey());
                     }
-                    if (deployed.getType() == DeployType.WORKFLOW.intValue() || deployed.getType() == ConfigurationType.JOBRESOURCE.intValue() || deployed.getType() == DeployType.FT_PROFILE_JOBRESOURCE.intValue()) {
+                    if (deployed.getType() == DeployType.WORKFLOW.intValue() || deployed.getType() == ConfigurationType.JOBRESOURCE.intValue()
+                            || deployed.getType() == DeployType.FT_PROFILE.intValue()) {
                         sig = new DBItemDepSignatures();
                         sig.setSignature(SignObject.signX509(kp.getPrivate(), deployed.getContent()));
                     }
                 } else if (SOSKeyConstants.ECDSA_ALGORITHM_NAME.equals(keyPair.getKeyAlgorithm())) {
                     KeyPair kp = KeyUtil.getKeyPairFromECDSAPrivatKeyString(keyPair.getPrivateKey());
                     // X509Certificate cert = KeyUtil.getX509Certificate(keyPair.getCertificate());
-                    if (deployed.getType() == DeployType.WORKFLOW.intValue() || deployed.getType() == ConfigurationType.JOBRESOURCE.intValue() || deployed.getType() == DeployType.FT_PROFILE_JOBRESOURCE.intValue()) {
+                    if (deployed.getType() == DeployType.WORKFLOW.intValue() || deployed.getType() == ConfigurationType.JOBRESOURCE.intValue()
+                            || deployed.getType() == DeployType.FT_PROFILE.intValue()) {
                         sig = new DBItemDepSignatures();
                         sig.setSignature(SignObject.signX509(SOSKeyConstants.ECDSA_SIGNER_ALGORITHM, kp.getPrivate(), deployed.getContent()));
                     }
@@ -329,8 +356,9 @@ public abstract class PublishUtils {
         Boolean verified = false;
         verified = VerifySignature.verifyPGP(publicKey, signedDraft.getContent(), draftSignature.getSignature());
         if (!verified) {
-            LOGGER.trace(String.format("Signature of object with name %1$s could not be verified! Object will not be deployed.", signedDraft
-                    .getName()));
+            // @formatter:off
+            LOGGER.trace(String.format("Signature of object with name %1$s could not be verified! Object will not be deployed.", signedDraft.getName()));
+            // @formatter:on
         } else {
             verifiedDraft = signedDraft;
         }
@@ -349,8 +377,11 @@ public abstract class PublishUtils {
         Boolean verified = false;
         verified = VerifySignature.verifyPGP(publicKey, signedDeployment.getContent(), deployedSignature.getSignature());
         if (!verified) {
-            LOGGER.trace(String.format("Signature of object with name %1$s could not be verified! Object will not be deployed.", signedDeployment
-                    .getName()));
+            // @formatter:off
+            LOGGER.trace(String.format(
+                            "Signature of object with name %1$s could not be verified! Object will not be deployed.",
+                            signedDeployment.getName()));
+            // @formatter:on
         } else {
             verifiedDeployment = signedDeployment;
         }
@@ -381,16 +412,18 @@ public abstract class PublishUtils {
         if (cert != null) {
             verified = VerifySignature.verifyX509(cert, signedDraft.getContent(), draftSignature.getSignature());
             if (!verified) {
-                LOGGER.trace(String.format("Signature of object with name %1$s could not be verified! Object will not be deployed.", signedDraft
-                        .getName()));
+                // @formatter:off
+                LOGGER.trace(String.format("Signature of object with name %1$s could not be verified! Object will not be deployed.", signedDraft.getName()));
+                // @formatter:on
             } else {
                 verifiedDraft = signedDraft;
             }
         } else if (publicKey != null) {
             verified = VerifySignature.verifyX509(publicKey, signedDraft.getContent(), draftSignature.getSignature());
             if (!verified) {
-                LOGGER.trace(String.format("Signature of object with name %1$s could not be verified! Object will not be deployed.", signedDraft
-                        .getName()));
+                // @formatter:off
+                LOGGER.trace(String.format("Signature of object with name %1$s could not be verified! Object will not be deployed.", signedDraft.getName()));
+                // @formatter:on
             } else {
                 verifiedDraft = signedDraft;
             }
@@ -424,16 +457,22 @@ public abstract class PublishUtils {
         if (cert != null) {
             verified = VerifySignature.verifyX509(cert, signedDeployment.getContent(), deployedSignature.getSignature());
             if (!verified) {
-                LOGGER.trace(String.format("Signature of object with name %1$s could not be verified! Object will not be deployed.", signedDeployment
-                        .getName()));
+                // @formatter:off
+                LOGGER.trace(String.format(
+                                "Signature of object with name %1$s could not be verified! Object will not be deployed.",
+                                signedDeployment.getName()));
+                // @formatter:on
             } else {
                 verifiedDeployment = signedDeployment;
             }
         } else if (publicKey != null) {
             verified = VerifySignature.verifyX509(publicKey, signedDeployment.getContent(), deployedSignature.getSignature());
             if (!verified) {
-                LOGGER.trace(String.format("Signature of object with name %1$s could not be verified! Object will not be deployed.", signedDeployment
-                        .getName()));
+                // @formatter:off
+                LOGGER.trace(String.format(
+                                "Signature of object with name %1$s could not be verified! Object will not be deployed.",
+                                signedDeployment.getName()));
+                // @formatter:on
             } else {
                 verifiedDeployment = signedDeployment;
             }
@@ -452,8 +491,12 @@ public abstract class PublishUtils {
 
     public static Set<UpdateableWorkflowJobAgentName> getUpdateableAgentRefInWorkflowJobs(
             Map<String, Map<String, Set<String>>> agentsWithAliasesByControllerId, DBItemDeploymentHistory item, String controllerId) {
-        return getUpdateableAgentRefInWorkflowJobs(agentsWithAliasesByControllerId, item.getPath(), item.readUpdateableContent(), item.getType(),
-                controllerId);
+        return getUpdateableAgentRefInWorkflowJobs(
+            agentsWithAliasesByControllerId,
+            item.getPath(),
+            item.readUpdateableContent(),
+            item.getType(),
+            controllerId);
     }
 
     public static Set<UpdateableWorkflowJobAgentName> getUpdateableAgentRefInWorkflowJobs(
@@ -469,8 +512,13 @@ public abstract class PublishUtils {
                         Job job = workflow.getJobs().getAdditionalProperties().get(jobname);
                         String agentNameOrAlias = job.getAgentPath();
 
-                        Optional<String> agentId = agentIdAliasesMap.entrySet().stream().filter(item -> item.getValue().contains(agentNameOrAlias))
-                                .filter(Objects::nonNull).map(item -> item.getKey()).findFirst();
+                        Optional<String> agentId = agentIdAliasesMap
+                            .entrySet()
+                            .stream()
+                            .filter(item -> item.getValue().contains(agentNameOrAlias))
+                            .filter(Objects::nonNull)
+                            .map(item -> item.getKey())
+                            .findFirst();
                         if (agentId.isPresent()) {
                             update.add(new UpdateableWorkflowJobAgentName(path, jobname, job.getAgentPath(), agentId.get(), controllerId));
                         }
@@ -506,9 +554,15 @@ public abstract class PublishUtils {
                 case FORKLIST:
                     ForkList fl = inst.cast();
                     if (fl.getAgentPath() != null) {
-                        agentIdAliasesMap.entrySet().stream().filter(item -> item.getValue().contains(fl.getAgentPath())).filter(Objects::nonNull)
-                                .map(item -> item.getKey()).findFirst().map(agentId -> new UpdateableWorkflowJobAgentName(path, null, fl
-                                        .getAgentPath(), agentId, controllerId)).ifPresent(u -> jobAgentNames.add(u));
+                        agentIdAliasesMap
+                            .entrySet()
+                            .stream()
+                            .filter(item -> item.getValue().contains(fl.getAgentPath()))
+                            .filter(Objects::nonNull)
+                            .map(item -> item.getKey())
+                            .findFirst()
+                            .map(agentId -> new UpdateableWorkflowJobAgentName(path, null, fl.getAgentPath(), agentId, controllerId))
+                            .ifPresent(u -> jobAgentNames.add(u));
                     }
                     if (fl.getWorkflow() != null) {
                         setAgentNamesInInstructions(fl.getWorkflow().getInstructions(), path, controllerId, agentIdAliasesMap, jobAgentNames);
@@ -557,9 +611,15 @@ public abstract class PublishUtils {
                 case STICKY_SUBAGENT:
                     StickySubagent ss = inst.cast();
                     if (ss.getAgentPath() != null) {
-                        agentIdAliasesMap.entrySet().stream().filter(item -> item.getValue().contains(ss.getAgentPath())).filter(Objects::nonNull)
-                                .map(item -> item.getKey()).findFirst().map(agentId -> new UpdateableWorkflowJobAgentName(path, null, ss
-                                        .getAgentPath(), agentId, controllerId)).ifPresent(u -> jobAgentNames.add(u));
+                        agentIdAliasesMap
+                            .entrySet()
+                            .stream()
+                            .filter(item -> item.getValue().contains(ss.getAgentPath()))
+                            .filter(Objects::nonNull)
+                            .map(item -> item.getKey())
+                            .findFirst()
+                            .map(agentId -> new UpdateableWorkflowJobAgentName(path, null, ss.getAgentPath(), agentId, controllerId))
+                            .ifPresent(u -> jobAgentNames.add(u));
                     }
                     if (ss.getSubworkflow() != null) {
                         setAgentNamesInInstructions(ss.getSubworkflow().getInstructions(), path, controllerId, agentIdAliasesMap, jobAgentNames);
@@ -619,11 +679,21 @@ public abstract class PublishUtils {
         FileOrderSource fileOrderSource = (FileOrderSource) deployObject;
         String agentNameOrAlias = fileOrderSource.getAgentPath();
 
-        Optional<Map<String, Set<String>>> opt = agentsWithAliasesByControllerId.entrySet().stream().filter(item -> controllerId.equals(item
-                .getKey())).map(item -> item.getValue()).findFirst();
+        Optional<Map<String, Set<String>>> opt = agentsWithAliasesByControllerId
+            .entrySet()
+            .stream()
+            .filter(item -> controllerId.equals(item.getKey()))
+            .map(item -> item.getValue())
+            .findFirst();
         if (opt.isPresent()) {
-            Optional<String> agentId = opt.get().entrySet().stream().filter(item -> item.getValue().contains(agentNameOrAlias)).filter(
-                    Objects::nonNull).map(item -> item.getKey()).findFirst();
+            Optional<String> agentId = opt
+                .get()
+                .entrySet()
+                .stream()
+                .filter(item -> item.getValue().contains(agentNameOrAlias))
+                .filter(Objects::nonNull)
+                .map(item -> item.getKey())
+                .findFirst();
             if (agentId.isPresent()) {
                 update = new UpdateableFileOrderSourceAgentName(fileOrderSourceId, agentNameOrAlias, agentId.get(), controllerId);
             }
@@ -669,8 +739,8 @@ public abstract class PublishUtils {
                     if (entry.getKey().getPath() != null) {
                         original = dbLayerDeploy.getConfigurationByPath(entry.getKey().getPath(), ConfigurationType.WORKFLOW.intValue());
                     } else {
-                        original = dbLayerDeploy.getConfigurationByPath(((WorkflowPublish) entry.getKey()).getContent().getPath(),
-                                ConfigurationType.WORKFLOW.intValue());
+                        original = dbLayerDeploy
+                            .getConfigurationByPath(((WorkflowPublish) entry.getKey()).getContent().getPath(), ConfigurationType.WORKFLOW.intValue());
                     }
                     if (original.getPath() != null && !original.getPath().isEmpty()) {
                         newDeployedObject.setPath(original.getPath());
@@ -685,6 +755,7 @@ public abstract class PublishUtils {
                     newDeployedObject.setInventoryConfigurationId(original.getId());
                     break;
                 case JOBRESOURCE:
+                case FT_PROFILE:
                     String jobResource = JsonSerializer.serializeAsString(((JobResourcePublish) entry.getKey()).getContent());
                     newDeployedObject.setContent(jobResource);
                     if (entry.getKey().getPath() != null) {
@@ -739,8 +810,8 @@ public abstract class PublishUtils {
                     if (entry.getKey().getPath() != null) {
                         original = dbLayerDeploy.getConfigurationByPath(entry.getKey().getPath(), ConfigurationType.NOTICEBOARD.intValue());
                     } else {
-                        original = dbLayerDeploy.getConfigurationByPath(((BoardPublish) entry.getKey()).getContent().getPath(),
-                                ConfigurationType.NOTICEBOARD.intValue());
+                        original = dbLayerDeploy
+                            .getConfigurationByPath(((BoardPublish) entry.getKey()).getContent().getPath(), ConfigurationType.NOTICEBOARD.intValue());
                     }
                     newDeployedObject.setPath(original.getPath());
                     if (original.getName() != null && !original.getName().isEmpty()) {
@@ -758,8 +829,8 @@ public abstract class PublishUtils {
                     if (entry.getKey().getPath() != null) {
                         original = dbLayerDeploy.getConfigurationByPath(entry.getKey().getPath(), ConfigurationType.JOBCLASS.intValue());
                     } else {
-                        original = dbLayerDeploy.getConfigurationByPath(((JobClassPublish) entry.getKey()).getContent().getPath(),
-                                ConfigurationType.JOBCLASS.intValue());
+                        original = dbLayerDeploy
+                            .getConfigurationByPath(((JobClassPublish) entry.getKey()).getContent().getPath(), ConfigurationType.JOBCLASS.intValue());
                     }
                     newDeployedObject.setPath(original.getPath());
                     if (original.getName() != null && !original.getName().isEmpty()) {
@@ -837,18 +908,23 @@ public abstract class PublishUtils {
             // Step 1 store deployments in batch
             dbLayerDeploy.insertNewHistoryEntriesInBatch(deployedWithSignature.keySet().stream().collect(Collectors.toList()));
             // Step 2 update ids of newly stored items
-            List<DBItemDeploymentHistory> storedDepHistoryfromCommit = dbLayerDeploy.getDepHistory(deployedWithSignature.keySet().iterator().next()
-                    .getCommitId());
+            List<DBItemDeploymentHistory> storedDepHistoryfromCommit = dbLayerDeploy
+                .getDepHistory(deployedWithSignature.keySet().iterator().next().getCommitId());
             deployedWithSignature.keySet().stream().forEach(item -> {
-                Optional<DBItemDeploymentHistory> opt = storedDepHistoryfromCommit.stream().filter(fromCommit -> fromCommit.getPath().equals(item
-                        .getPath()) && fromCommit.getType() == item.getType()).findFirst();
+                Optional<DBItemDeploymentHistory> opt = storedDepHistoryfromCommit
+                    .stream()
+                    .filter(fromCommit -> fromCommit.getPath().equals(item.getPath()) && fromCommit.getType() == item.getType())
+                    .findFirst();
                 if (opt.isPresent()) {
                     item.setId(opt.get().getId());
                 }
             });
             // Step 3 update already stored signatures with new historyId
-            deployedWithSignature.keySet().stream().filter(item -> deployedWithSignature.get(item) != null).forEach(item -> deployedWithSignature.get(
-                    item).setDepHistoryId(item.getId()));
+            deployedWithSignature
+                .keySet()
+                .stream()
+                .filter(item -> deployedWithSignature.get(item) != null)
+                .forEach(item -> deployedWithSignature.get(item).setDepHistoryId(item.getId()));
             dbLayerDeploy.insertSignaturesInBatch(deployedWithSignature.values().stream().filter(Objects::nonNull).collect(Collectors.toList()));
             deployedWithSignature.values().forEach(item -> dbLayerDeploy.updateIdForDBItemDepSignature(item));
             // postDeployHistoryEvent(depHistoryItem);
@@ -859,8 +935,20 @@ public abstract class PublishUtils {
 
     public static void cloneDepHistoryItemsToNewEntriesB(Map<DBItemDeploymentHistory, DBItemDepSignatures> deployedWithSignature, String account,
             DBLayerDeploy dbLayerDeploy, String commitId, String controllerId, Date deploymentDate, Long auditlogId) {
-        deployedWithSignature.entrySet().stream().filter(item -> item.getKey().getId() != null).forEach(deployed -> prepareDepHistoryItem(deployed
-                .getKey(), deployed.getValue(), account, dbLayerDeploy, commitId, controllerId, deploymentDate, auditlogId));
+        deployedWithSignature
+            .entrySet()
+            .stream()
+            .filter(item -> item.getKey().getId() != null)
+            .forEach(
+                deployed -> prepareDepHistoryItem(
+                    deployed.getKey(),
+                    deployed.getValue(),
+                    account,
+                    dbLayerDeploy,
+                    commitId,
+                    controllerId,
+                    deploymentDate,
+                    auditlogId));
         cloneDepHistoryItemsToNewEntries(deployedWithSignature, dbLayerDeploy);
     }
 
@@ -1022,8 +1110,8 @@ public abstract class PublishUtils {
         try {
             Set<String> foldersForEvent = new HashSet<>();
             for (ControllerObject draft : drafts) {
-                DBItemInventoryConfiguration configuration = dbLayer.getConfigurationByPath(draft.getPath(), ConfigurationType.fromValue(draft
-                        .getObjectType().intValue()));
+                DBItemInventoryConfiguration configuration = dbLayer
+                    .getConfigurationByPath(draft.getPath(), ConfigurationType.fromValue(draft.getObjectType().intValue()));
                 configuration.setDeployed(true);
                 dbLayer.getSession().update(configuration);
                 foldersForEvent.add(configuration.getFolder());
@@ -1055,7 +1143,8 @@ public abstract class PublishUtils {
                 } else if (keyPair.getPublicKey() == null && keyPair.getCertificate() == null) {
                     checkNotEmpty = false;
                 } else if ((keyPair.getPublicKey() != null && keyPair.getPublicKey().isEmpty()) && (keyPair.getCertificate() != null && keyPair
-                        .getCertificate().isEmpty())) {
+                    .getCertificate()
+                    .isEmpty())) {
                     checkNotEmpty = false;
                 }
                 return checkNotEmpty;
@@ -1095,22 +1184,33 @@ public abstract class PublishUtils {
 
     public static void replaceAgentNameWithAgentId(Workflow workflow, Set<UpdateableWorkflowJobAgentName> updateableAgentNames, String controllerId)
             throws JsonParseException, JsonMappingException, IOException {
-        Set<UpdateableWorkflowJobAgentName> filteredUpdateables = updateableAgentNames.stream().filter(item -> controllerId.equals(item
-                .getControllerId())).filter(item -> JocInventory.pathToName(item.getWorkflowPath()).equals(JocInventory.pathToName(workflow
-                        .getPath()))).collect(Collectors.toSet());
+        Set<UpdateableWorkflowJobAgentName> filteredUpdateables = updateableAgentNames
+            .stream()
+            .filter(item -> controllerId.equals(item.getControllerId()))
+            .filter(item -> JocInventory.pathToName(item.getWorkflowPath()).equals(JocInventory.pathToName(workflow.getPath())))
+            .collect(Collectors.toSet());
         if (!filteredUpdateables.isEmpty()) {
             if (workflow.getJobs() != null) {
                 workflow.getJobs().getAdditionalProperties().keySet().stream().forEach(jobname -> {
                     Job job = workflow.getJobs().getAdditionalProperties().get(jobname);
-                    job.setAgentPath(checkAgentIdPresent(filteredUpdateables.stream().filter(item -> jobname.equals(item.getJobName())).map(
-                            UpdateableWorkflowJobAgentName::getAgentId).findAny(), controllerId));
+                    job
+                        .setAgentPath(
+                            checkAgentIdPresent(
+                                filteredUpdateables
+                                    .stream()
+                                    .filter(item -> jobname.equals(item.getJobName()))
+                                    .map(UpdateableWorkflowJobAgentName::getAgentId)
+                                    .findAny(),
+                                controllerId));
                 });
             }
         }
 
         // agentName -> agentId mapping for instructions has no jobname
-        Map<String, String> agentNameToIdMap = filteredUpdateables.stream().filter(item -> item.getJobName() == null).collect(Collectors.toMap(
-                UpdateableWorkflowJobAgentName::getAgentName, UpdateableWorkflowJobAgentName::getAgentId, (k, v) -> v));
+        Map<String, String> agentNameToIdMap = filteredUpdateables
+            .stream()
+            .filter(item -> item.getJobName() == null)
+            .collect(Collectors.toMap(UpdateableWorkflowJobAgentName::getAgentName, UpdateableWorkflowJobAgentName::getAgentId, (k, v) -> v));
         replaceAgentNameWithAgentIdInInstructions(workflow.getInstructions(), controllerId, agentNameToIdMap);
     }
 
@@ -1219,9 +1319,12 @@ public abstract class PublishUtils {
 
     public static void replaceAgentNameWithAgentId(FileOrderSource fileOrderSource, Set<UpdateableFileOrderSourceAgentName> updateableFOSAgentNames,
             String controllerId) throws JsonParseException, JsonMappingException, IOException {
-        Optional<String> filteredUpdateables = updateableFOSAgentNames.stream().filter(item -> controllerId.equals(item.getControllerId())).filter(
-                item -> JocInventory.pathToName(item.getFileOrderSourceId()).equals(JocInventory.pathToName(fileOrderSource.getPath()))).map(
-                        UpdateableFileOrderSourceAgentName::getAgentId).findAny();
+        Optional<String> filteredUpdateables = updateableFOSAgentNames
+            .stream()
+            .filter(item -> controllerId.equals(item.getControllerId()))
+            .filter(item -> JocInventory.pathToName(item.getFileOrderSourceId()).equals(JocInventory.pathToName(fileOrderSource.getPath())))
+            .map(UpdateableFileOrderSourceAgentName::getAgentId)
+            .findAny();
         fileOrderSource.setAgentPath(checkAgentIdPresent(filteredUpdateables, controllerId));
     }
 
@@ -1242,45 +1345,61 @@ public abstract class PublishUtils {
     }
 
     public static Set<DBItemDeploymentHistory> getLatestDepHistoryEntriesActiveForFolder(Config folder, String controllerId, DBLayerDeploy dbLayer) {
-        return dbLayer.getLatestDepHistoryItemsFromFolder(folder.getConfiguration().getPath(), controllerId).filter(item -> item.getOperation()
-                .equals(OperationType.UPDATE.value())).collect(Collectors.toSet());
+        return dbLayer
+            .getLatestDepHistoryItemsFromFolder(folder.getConfiguration().getPath(), controllerId)
+            .filter(item -> item.getOperation().equals(OperationType.UPDATE.value()))
+            .collect(Collectors.toSet());
     }
 
     public static Set<DBItemDeploymentHistory> getLatestDepHistoryEntriesActiveForFolders(List<Config> foldersToDelete, String controllerId,
             DBLayerDeploy dbLayer) {
-        return foldersToDelete.stream().map(Config::getConfiguration).map(Configuration::getPath).flatMap(item -> dbLayer
-                .getLatestDepHistoryItemsFromFolder(item, controllerId)).filter(item -> item.getOperation().equals(OperationType.UPDATE.value()))
-                .collect(Collectors.toSet());
+        return foldersToDelete
+            .stream()
+            .map(Config::getConfiguration)
+            .map(Configuration::getPath)
+            .flatMap(item -> dbLayer.getLatestDepHistoryItemsFromFolder(item, controllerId))
+            .filter(item -> item.getOperation().equals(OperationType.UPDATE.value()))
+            .collect(Collectors.toSet());
     }
 
     public static Set<DBItemInventoryConfiguration> getDeployableInventoryConfigurationsfromFolders(List<Configuration> folders,
             DBLayerDeploy dbLayer) {
-        return folders.stream().flatMap(item -> dbLayer.getDeployableInventoryConfigurationsByFolderWithoutDeployed(item.getPath(), item
-                .getRecursive()).stream()).collect(Collectors.toSet());
+        return folders
+            .stream()
+            .flatMap(item -> dbLayer.getDeployableInventoryConfigurationsByFolderWithoutDeployed(item.getPath(), item.getRecursive()).stream())
+            .collect(Collectors.toSet());
     }
 
     public static Set<DBItemInventoryConfiguration> getValidDeployableInventoryConfigurationsfromFolders(List<Configuration> folders,
             DBLayerDeploy dbLayer) {
-        return folders.stream().flatMap(item -> dbLayer.getValidDeployableInventoryConfigurationsByFolder(item.getPath(), item.getRecursive())
-                .stream()).collect(Collectors.toSet());
+        return folders
+            .stream()
+            .flatMap(item -> dbLayer.getValidDeployableInventoryConfigurationsByFolder(item.getPath(), item.getRecursive()).stream())
+            .collect(Collectors.toSet());
     }
 
     public static Set<DBItemInventoryConfiguration> getValidDeployableDraftInventoryConfigurationsfromFolders(List<Configuration> folders,
             DBLayerDeploy dbLayer) {
-        return folders.stream().flatMap(item -> dbLayer.getValidDeployableDraftInventoryConfigurationsByFolder(item.getPath(), item.getRecursive())
-                .stream()).collect(Collectors.toSet());
+        return folders
+            .stream()
+            .flatMap(item -> dbLayer.getValidDeployableDraftInventoryConfigurationsByFolder(item.getPath(), item.getRecursive()).stream())
+            .collect(Collectors.toSet());
     }
 
     public static Set<DBItemInventoryConfiguration> getReleasableInventoryConfigurationsWithoutReleasedfromFolders(List<Configuration> folders,
             DBLayerDeploy dbLayer) {
-        return folders.stream().flatMap(item -> dbLayer.getReleasableInventoryConfigurationsByFolderWithoutReleased(item.getPath(), item
-                .getRecursive()).stream()).collect(Collectors.toSet());
+        return folders
+            .stream()
+            .flatMap(item -> dbLayer.getReleasableInventoryConfigurationsByFolderWithoutReleased(item.getPath(), item.getRecursive()).stream())
+            .collect(Collectors.toSet());
     }
 
     public static Set<DBItemInventoryConfiguration> getValidReleasableInventoryConfigurationsfromFolders(List<Configuration> folders,
             DBLayerDeploy dbLayer) {
-        return folders.stream().flatMap(item -> dbLayer.getValidReleasableInventoryConfigurationsByFolderWithoutReleased(item.getPath(), item
-                .getRecursive()).stream()).collect(Collectors.toSet());
+        return folders
+            .stream()
+            .flatMap(item -> dbLayer.getValidReleasableInventoryConfigurationsByFolderWithoutReleased(item.getPath(), item.getRecursive()).stream())
+            .collect(Collectors.toSet());
     }
 
     public static Set<DBItemInventoryReleasedConfiguration> getReleasedInventoryConfigurationsfromFoldersWithoutDrafts(List<Configuration> folders,
@@ -1314,11 +1433,22 @@ public abstract class PublishUtils {
     }
 
     public static Set<DBItemDeploymentHistory> getLatestActiveDepHistoryEntriesFromFolders(List<Configuration> folders, DBLayerDeploy dbLayer) {
-        Map<String, Optional<DBItemDeploymentHistory>> groupedEntries = folders.stream().map(item -> dbLayer.getDepHistoryItemsFromFolder(item
-                .getPath(), item.getRecursive())).flatMap(List::stream).collect(Collectors.groupingBy(item -> item.getType() + ":" + item.getName(),
+        Map<String, Optional<DBItemDeploymentHistory>> groupedEntries = folders
+            .stream()
+            .map(item -> dbLayer.getDepHistoryItemsFromFolder(item.getPath(), item.getRecursive()))
+            .flatMap(List::stream)
+            .collect(
+                Collectors
+                    .groupingBy(
+                        item -> item.getType() + ":" + item.getName(),
                         Collectors.maxBy(Comparator.comparing(DBItemDeploymentHistory::getDeploymentDate))));
-        return groupedEntries.values().stream().filter(Optional::isPresent).map(Optional::get).filter(item -> OperationType.DELETE.value() != item
-                .getOperation()).collect(Collectors.toSet());
+        return groupedEntries
+            .values()
+            .stream()
+            .filter(Optional::isPresent)
+            .map(Optional::get)
+            .filter(item -> OperationType.DELETE.value() != item.getOperation())
+            .collect(Collectors.toSet());
     }
 
     public static Set<DBItemDeploymentHistory> getLatestActiveDepHistoryEntriesWithoutDraftsFromFolders(List<Configuration> folders,
@@ -1327,8 +1457,11 @@ public abstract class PublishUtils {
         List<DBItemInventoryConfiguration> allCfgs = new ArrayList<DBItemInventoryConfiguration>();
         folders.stream().forEach(item -> allCfgs.addAll(dbLayer.getDeployableInventoryConfigurationsByFolder(item.getPath(), item.getRecursive())));
         allLatest = allLatest.stream().filter(item -> {
-            DBItemInventoryConfiguration dbItem = allCfgs.stream().filter(cfg -> cfg.getName().equals(item.getName()) && cfg.getType().equals(item
-                    .getType())).findFirst().orElse(null);
+            DBItemInventoryConfiguration dbItem = allCfgs
+                .stream()
+                .filter(cfg -> cfg.getName().equals(item.getName()) && cfg.getType().equals(item.getType()))
+                .findFirst()
+                .orElse(null);
             if (dbItem != null && item.getPath().equals(dbItem.getPath())) {
                 return true;
             } else {
@@ -1342,8 +1475,11 @@ public abstract class PublishUtils {
                 item.setName(name);
                 LOGGER.debug(String.format("Item name set to: %1$s ", item.getName()));
             }
-            DBItemInventoryConfiguration dbItem = allCfgs.stream().filter(cfg -> cfg.getName().equals(item.getName()) && cfg.getType().equals(item
-                    .getType())).findFirst().orElse(null);
+            DBItemInventoryConfiguration dbItem = allCfgs
+                .stream()
+                .filter(cfg -> cfg.getName().equals(item.getName()) && cfg.getType().equals(item.getType()))
+                .findFirst()
+                .orElse(null);
             if (dbItem != null) {
                 return dbItem.getDeployed();
             } else {
@@ -1356,15 +1492,21 @@ public abstract class PublishUtils {
     }
 
     public static Set<DBItemDeploymentHistory> getLatestDepHistoryEntriesDeleteForFolder(Config folder, String controllerId, DBLayerDeploy dbLayer) {
-        return dbLayer.getLatestDepHistoryItemsFromFolder(folder.getConfiguration().getPath(), controllerId).filter(item -> item.getOperation()
-                .equals(OperationType.DELETE.value())).collect(Collectors.toSet());
+        return dbLayer
+            .getLatestDepHistoryItemsFromFolder(folder.getConfiguration().getPath(), controllerId)
+            .filter(item -> item.getOperation().equals(OperationType.DELETE.value()))
+            .collect(Collectors.toSet());
     }
 
     public static Set<DBItemDeploymentHistory> getLatestDepHistoryEntriesDeleteForFolders(List<Config> foldersToDelete, String controllerId,
             DBLayerDeploy dbLayer) {
-        return foldersToDelete.stream().map(Config::getConfiguration).map(Configuration::getPath).flatMap(item -> dbLayer
-                .getLatestDepHistoryItemsFromFolder(item, controllerId)).filter(item -> item.getOperation().equals(OperationType.DELETE.value()))
-                .collect(Collectors.toSet());
+        return foldersToDelete
+            .stream()
+            .map(Config::getConfiguration)
+            .map(Configuration::getPath)
+            .flatMap(item -> dbLayer.getLatestDepHistoryItemsFromFolder(item, controllerId))
+            .filter(item -> item.getOperation().equals(OperationType.DELETE.value()))
+            .collect(Collectors.toSet());
     }
 
     public static Set<ControllerObject> getDeployableControllerObjectsFromDB(DeployablesValidFilter filter, String account, DBLayerDeploy dbLayer)
@@ -1385,8 +1527,12 @@ public abstract class PublishUtils {
         Set<ConfigurationObject> configurations = new HashSet<ConfigurationObject>();
         if (filter != null) {
             if (filter.getDraftConfigurations() != null && !filter.getDraftConfigurations().isEmpty()) {
-                List<Configuration> draftFolders = filter.getDraftConfigurations().stream().filter(item -> item.getConfiguration().getObjectType()
-                        .equals(ConfigurationType.FOLDER)).map(item -> item.getConfiguration()).collect(Collectors.toList());
+                List<Configuration> draftFolders = filter
+                    .getDraftConfigurations()
+                    .stream()
+                    .filter(item -> item.getConfiguration().getObjectType().equals(ConfigurationType.FOLDER))
+                    .map(item -> item.getConfiguration())
+                    .collect(Collectors.toList());
                 Set<DBItemInventoryConfiguration> allItems = new HashSet<DBItemInventoryConfiguration>();
                 if (draftFolders != null && !draftFolders.isEmpty()) {
                     allItems.addAll(getDeployableInventoryConfigurationsfromFolders(draftFolders, dbLayer));
@@ -1396,24 +1542,31 @@ public abstract class PublishUtils {
                     allItems.addAll(configurationDbItems);
                 }
                 if (!allItems.isEmpty()) {
-                    allItems.stream().filter(Objects::nonNull).filter(item -> !item.getTypeAsEnum().equals(ConfigurationType.FOLDER)).forEach(
-                            item -> {
-                                boolean alreadyPresent = false;
-                                for (ConfigurationObject config : configurations) {
-                                    if (item.getName().equals(config.getName()) && item.getTypeAsEnum().equals(config.getObjectType())) {
-                                        alreadyPresent = true;
-                                        break;
-                                    }
+                    allItems
+                        .stream()
+                        .filter(Objects::nonNull)
+                        .filter(item -> !item.getTypeAsEnum().equals(ConfigurationType.FOLDER))
+                        .forEach(item -> {
+                            boolean alreadyPresent = false;
+                            for (ConfigurationObject config : configurations) {
+                                if (item.getName().equals(config.getName()) && item.getTypeAsEnum().equals(config.getObjectType())) {
+                                    alreadyPresent = true;
+                                    break;
                                 }
-                                if (!alreadyPresent) {
-                                    configurations.add(getConfigurationObjectFromDBItem(item));
-                                }
-                            });
+                            }
+                            if (!alreadyPresent) {
+                                configurations.add(getConfigurationObjectFromDBItem(item));
+                            }
+                        });
                 }
             }
             if (filter.getDeployConfigurations() != null && !filter.getDeployConfigurations().isEmpty()) {
-                List<Configuration> depFolders = filter.getDeployConfigurations().stream().filter(item -> item.getConfiguration().getObjectType()
-                        .equals(ConfigurationType.FOLDER)).map(item -> item.getConfiguration()).collect(Collectors.toList());
+                List<Configuration> depFolders = filter
+                    .getDeployConfigurations()
+                    .stream()
+                    .filter(item -> item.getConfiguration().getObjectType().equals(ConfigurationType.FOLDER))
+                    .map(item -> item.getConfiguration())
+                    .collect(Collectors.toList());
                 Set<DBItemDeploymentHistory> allItems = new HashSet<DBItemDeploymentHistory>();
                 if (depFolders != null && !depFolders.isEmpty()) {
                     allItems.addAll(getLatestActiveDepHistoryEntriesFromFolders(depFolders, dbLayer));
@@ -1423,22 +1576,25 @@ public abstract class PublishUtils {
                     allItems.addAll(deploymentDbItems);
                 }
                 if (!allItems.isEmpty()) {
-                    allItems.stream().filter(Objects::nonNull).filter(item -> !item.getType().equals(ConfigurationType.FOLDER.intValue())).forEach(
-                            item -> {
-                                if (commitId != null) {
-                                    dbLayer.storeCommitIdForLaterUsage(item, commitId);
+                    allItems
+                        .stream()
+                        .filter(Objects::nonNull)
+                        .filter(item -> !item.getType().equals(ConfigurationType.FOLDER.intValue()))
+                        .forEach(item -> {
+                            if (commitId != null) {
+                                dbLayer.storeCommitIdForLaterUsage(item, commitId);
+                            }
+                            ConfigurationObject fromDB = getConfigurationObjectFromDBItem(item, commitId);
+                            boolean found = false;
+                            for (ConfigurationObject c : configurations) {
+                                if (c.getPath().equals(fromDB.getPath()) && c.getObjectType().equals(fromDB.getObjectType())) {
+                                    found = true;
                                 }
-                                ConfigurationObject fromDB = getConfigurationObjectFromDBItem(item, commitId);
-                                boolean found = false;
-                                for (ConfigurationObject c : configurations) {
-                                    if (c.getPath().equals(fromDB.getPath()) && c.getObjectType().equals(fromDB.getObjectType())) {
-                                        found = true;
-                                    }
-                                }
-                                if (!found) {
-                                    configurations.add(fromDB);
-                                }
-                            });
+                            }
+                            if (!found) {
+                                configurations.add(fromDB);
+                            }
+                        });
                 }
             }
         }
@@ -1451,8 +1607,12 @@ public abstract class PublishUtils {
         Set<ConfigurationObject> allObjects = new HashSet<ConfigurationObject>();
         if (filter != null) {
             if (filter.getDraftConfigurations() != null && !filter.getDraftConfigurations().isEmpty()) {
-                List<Configuration> draftFolders = filter.getDraftConfigurations().stream().filter(item -> item.getConfiguration().getObjectType()
-                        .equals(ConfigurationType.FOLDER)).map(item -> item.getConfiguration()).collect(Collectors.toList());
+                List<Configuration> draftFolders = filter
+                    .getDraftConfigurations()
+                    .stream()
+                    .filter(item -> item.getConfiguration().getObjectType().equals(ConfigurationType.FOLDER))
+                    .map(item -> item.getConfiguration())
+                    .collect(Collectors.toList());
                 Set<DBItemInventoryConfiguration> allItems = new HashSet<DBItemInventoryConfiguration>();
                 if (draftFolders != null && !draftFolders.isEmpty()) {
                     allItems.addAll(getReleasableInventoryConfigurationsWithoutReleasedfromFolders(draftFolders, dbLayer));
@@ -1462,18 +1622,25 @@ public abstract class PublishUtils {
                     allItems.addAll(configurationDbItems);
                 }
                 if (!allItems.isEmpty()) {
-                    allItems.stream().filter(Objects::nonNull).filter(item -> !item.getTypeAsEnum().equals(ConfigurationType.FOLDER)).forEach(
-                            item -> {
-                                ConfigurationObject cfg = getConfigurationObjectFromDBItem(item);
-                                if (!allObjects.contains(cfg)) {
-                                    allObjects.add(cfg);
-                                }
-                            });
+                    allItems
+                        .stream()
+                        .filter(Objects::nonNull)
+                        .filter(item -> !item.getTypeAsEnum().equals(ConfigurationType.FOLDER))
+                        .forEach(item -> {
+                            ConfigurationObject cfg = getConfigurationObjectFromDBItem(item);
+                            if (!allObjects.contains(cfg)) {
+                                allObjects.add(cfg);
+                            }
+                        });
                 }
             }
             if (filter.getReleasedConfigurations() != null && !filter.getReleasedConfigurations().isEmpty()) {
-                List<Configuration> releasedFolders = filter.getReleasedConfigurations().stream().filter(item -> item.getConfiguration()
-                        .getObjectType().equals(ConfigurationType.FOLDER)).map(item -> item.getConfiguration()).collect(Collectors.toList());
+                List<Configuration> releasedFolders = filter
+                    .getReleasedConfigurations()
+                    .stream()
+                    .filter(item -> item.getConfiguration().getObjectType().equals(ConfigurationType.FOLDER))
+                    .map(item -> item.getConfiguration())
+                    .collect(Collectors.toList());
                 Set<DBItemInventoryReleasedConfiguration> allItems = new HashSet<DBItemInventoryReleasedConfiguration>();
                 if (releasedFolders != null && !releasedFolders.isEmpty()) {
                     allItems.addAll(getReleasedInventoryConfigurationsfromFoldersWithoutDrafts(releasedFolders, dbLayer));
@@ -1483,13 +1650,16 @@ public abstract class PublishUtils {
                     allItems.addAll(configurationDbItems);
                 }
                 if (!allItems.isEmpty()) {
-                    allItems.stream().filter(Objects::nonNull).filter(item -> !item.getTypeAsEnum().equals(ConfigurationType.FOLDER)).forEach(
-                            item -> {
-                                ConfigurationObject cfg = getConfigurationObjectFromDBItem(item);
-                                if (!allObjects.contains(cfg)) {
-                                    allObjects.add(cfg);
-                                }
-                            });
+                    allItems
+                        .stream()
+                        .filter(Objects::nonNull)
+                        .filter(item -> !item.getTypeAsEnum().equals(ConfigurationType.FOLDER))
+                        .forEach(item -> {
+                            ConfigurationObject cfg = getConfigurationObjectFromDBItem(item);
+                            if (!allObjects.contains(cfg)) {
+                                allObjects.add(cfg);
+                            }
+                        });
                 }
             }
         }
@@ -1625,7 +1795,7 @@ public abstract class PublishUtils {
     public static JFileWatch getJFileWatch(FileOrderSource fileOrderSource) throws JocDeployException {
         Long delay = fileOrderSource.getDelay() == null ? 2L : fileOrderSource.getDelay();
         String directory = fileOrderSource.getDirectoryExpr() == null ? JExpression.quoteString(fileOrderSource.getDirectory()) : fileOrderSource
-                .getDirectoryExpr();
+            .getDirectoryExpr();
 
         // return getOrThrowEither(JFileWatch.legacyWithoutPlan (
         // OrderWatchPath.of(fileOrderSource.getPath()),
@@ -1636,9 +1806,16 @@ public abstract class PublishUtils {
         // Optional.of(getFileOrderIdPattern(fileOrderSource)),
         // Duration.ofSeconds(delay)));
 
-        return getOrThrowEither(JFileWatch.checked(OrderWatchPath.of(fileOrderSource.getPath()), WorkflowPath.of(fileOrderSource.getWorkflowPath()),
-                AgentPath.of(fileOrderSource.getAgentPath()), getOrThrowEither(JExpression.parse(directory)), getFileOrderSourcePattern(
-                        fileOrderSource), Optional.of(getFileOrderPattern(fileOrderSource)), Duration.ofSeconds(delay)));
+        return getOrThrowEither(
+            JFileWatch
+                .checked(
+                    OrderWatchPath.of(fileOrderSource.getPath()),
+                    WorkflowPath.of(fileOrderSource.getWorkflowPath()),
+                    AgentPath.of(fileOrderSource.getAgentPath()),
+                    getOrThrowEither(JExpression.parse(directory)),
+                    getFileOrderSourcePattern(fileOrderSource),
+                    Optional.of(getFileOrderPattern(fileOrderSource)),
+                    Duration.ofSeconds(delay)));
     }
 
     private static <T> T getOrThrowEither(Either<Problem, T> e) {
@@ -1660,8 +1837,12 @@ public abstract class PublishUtils {
     }
 
     private static JExpression getFileOrderPattern(FileOrderSource fileOrderSource) {
-        String expression = String.format("{orderId: %s, planId: %s, priority: %s}", getFileOrderIdPattern(fileOrderSource),
-                getFileOrderDailyPlanPlanIdPattern(fileOrderSource), getFileOrderPriority(fileOrderSource.getPriority()));
+        String expression = String
+            .format(
+                "{orderId: %s, planId: %s, priority: %s}",
+                getFileOrderIdPattern(fileOrderSource),
+                getFileOrderDailyPlanPlanIdPattern(fileOrderSource),
+                getFileOrderPriority(fileOrderSource.getPriority()));
         return getOrThrowEither(JExpression.parse(expression));
     }
 
@@ -1705,8 +1886,16 @@ public abstract class PublishUtils {
         newItem.setType(cfg.getType());
         newItem.setTitle(cfg.getTitle());
         try {
-            newItem.writeUpdateableContent(JsonConverter.readAsConvertedDeployObject(null, cfg.getPath(), cfg.getContent(),
-                    StoreDeployments.CLASS_MAPPING.get(cfg.getType()), commitId, releasedScripts));
+            newItem
+                .writeUpdateableContent(
+                    JsonConverter
+                        .readAsConvertedDeployObject(
+                            null,
+                            cfg.getPath(),
+                            cfg.getContent(),
+                            StoreDeployments.CLASS_MAPPING.get(cfg.getType()),
+                            commitId,
+                            releasedScripts));
         } catch (IOException e) {
             throw new JocException(e);
         }
@@ -1728,7 +1917,7 @@ public abstract class PublishUtils {
             ((Board) deployed.readUpdateableContent()).setPath(deployed.getName());
         } else if (deployed.getType() == DeployType.JOBCLASS.intValue()) {
             ((JobClass) deployed.readUpdateableContent()).setPath(deployed.getName());
-        } else if (deployed.getType() == DeployType.FT_PROFILE_JOBRESOURCE.intValue()) {
+        } else if (deployed.getType() == DeployType.FT_PROFILE.intValue()) {
             ((FileTransferJobResource) deployed.readUpdateableContent()).setPath(deployed.getName());
         }
         // deployed.setContent(JsonSerializer.serializeAsString(deployed.readUpdateableContent()));

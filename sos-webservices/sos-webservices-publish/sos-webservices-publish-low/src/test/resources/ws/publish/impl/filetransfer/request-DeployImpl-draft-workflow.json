@@ -1,0 +1,17 @@
+{
+	"controllerIds": [
+		"2.x-60010"
+	],
+	"auditLog": {},
+	"includeLate": false,
+	"store": {
+		"draftConfigurations": [
+			{
+				"configuration": {
+					"path": "/filetransfer/ft_w",
+					"objectType": "WORKFLOW"
+				}
+			}
+		]
+	}
+}

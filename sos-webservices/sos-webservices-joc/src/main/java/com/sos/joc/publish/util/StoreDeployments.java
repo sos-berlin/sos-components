@@ -73,7 +73,7 @@ public class StoreDeployments {
             {
                 put(DeployType.JOBCLASS.intValue(), JobClass.class);
                 put(DeployType.JOBRESOURCE.intValue(), JobResource.class);
-                put(DeployType.FT_PROFILE_JOBRESOURCE.intValue(), FileTransferJobResource.class);
+                put(DeployType.FT_PROFILE.intValue(), FileTransferJobResource.class);
                 put(DeployType.NOTICEBOARD.intValue(), Board.class);
                 put(DeployType.LOCK.intValue(), Lock.class);
                 put(DeployType.FILEORDERSOURCE.intValue(), FileOrderSource.class);
