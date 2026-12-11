@@ -20,6 +20,7 @@ import com.sos.joc.classes.JOCResourceImpl;
 import com.sos.joc.classes.common.JocStreamingOutput;
 import com.sos.joc.db.common.Dependency;
 import com.sos.joc.db.inventory.DBItemInventoryExtendedDependency;
+import com.sos.joc.db.inventory.InventoryDBLayer;
 import com.sos.joc.db.inventory.dependencies.DBLayerDependencies;
 import com.sos.joc.inventory.dependencies.resource.IGetDependencies;
 import com.sos.joc.inventory.dependencies.util.DependencyUtils;
@@ -162,6 +163,16 @@ public class GetDependenciesImpl extends JOCResourceImpl implements IGetDependen
         Set<DBItemInventoryExtendedDependency> dependencies = dbDependencies.stream().filter(Objects::nonNull).filter(item -> requestItems.contains(
                 item.getInvRequestItem()) || requestItems.contains(item.getDepRequestItem())).collect(Collectors.toSet());
         Map<Dependency, Set<Dependency>> itemsWithReferences = DependencyUtils.resolveReferences(dependencies);
+        InventoryDBLayer invDbLayer = new InventoryDBLayer(dbLayer.getSession());
+
+        itemsWithReferences.values().stream().flatMap(Set::stream).distinct().forEach(reference -> {
+            dependencies.stream().filter(dep -> reference.getId().equals(dep.getInvId()));
+            try {
+                if(!invDbLayer.isDeployed(reference.getId()) && !invDbLayer.isReleased(reference.getId())) {
+                    reference.setEnforce(true);
+                }
+            } catch (SOSHibernateException e) {}
+        });
         Map<Dependency, Set<Dependency>> itemsReferencedBy = DependencyUtils.resolveReferencedBy(dependencies);
         itemsWithReferences.keySet().retainAll(requestItems);
         itemsReferencedBy.keySet().retainAll(requestItems);
