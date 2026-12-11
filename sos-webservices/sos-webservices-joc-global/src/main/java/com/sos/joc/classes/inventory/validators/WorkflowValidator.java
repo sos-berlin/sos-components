@@ -173,14 +173,12 @@ public class WorkflowValidator {
             false,
             dbLayer);
         validateRetries(retryConfs);
-        // validateJobArguments(workflow.getJobs(), workflow.getOrderPreparation());
         // validateJobTags(jobs);
         validateAdmissionTime(jobs);
         validateLockRefs(json, dbLayer);
         // validateBoardRefs(json, dbLayer);
         Validator.validateJobResourceRefs(jobResources, dbLayer);
         validateFileTransferProfileRefs(fileTransferProfileNames, dbLayer);
-        // validateAgentRefs(json, agentDBLayer, visibleAgentNames);
         validateTimeZone(workflow.getTimeZone());
     }
 
@@ -250,27 +248,6 @@ public class WorkflowValidator {
             }
         }
     }
-
-    // private static void validateAgentRefs(String json, InventoryAgentInstancesDBLayer dbLayer, Set<String> visibleAgentNames)
-    // throws SOSHibernateException, JocConfigurationException {
-    // Matcher m = Pattern.compile("\"agentName\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
-    // Set<String> agents = new HashSet<>();
-    // while (m.find()) {
-    // if (m.group(1) != null && !m.group(1).isEmpty()) {
-    // agents.add(m.group(1));
-    // }
-    // }
-    // if (!agents.isEmpty()) {
-    // if (visibleAgentNames != null) {
-    // visibleAgentNames.forEach(a -> agents.remove(a));
-    // } else {
-    // dbLayer.getVisibleAgentNames().forEach(a -> agents.remove(a));
-    // }
-    // if (!agents.isEmpty()) {
-    // throw new JocConfigurationException("Missing assigned Agents: " + agents.toString());
-    // }
-    // }
-    // }
 
     private static Set<String> getInvalidAgentRefs(String json, InventoryAgentInstancesDBLayer dbLayer, Set<String> visibleAgentNames) {
         Matcher m = Pattern.compile("\"agentName\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
@@ -431,6 +408,17 @@ public class WorkflowValidator {
                     validateEmptyExpressions(ej.getArguments(), "$.jobs['" + entry.getKey() + "'].executable.arguments", allowEmptyArguments);
                     Validator
                         .validateExpression("$.jobs['" + entry.getKey() + "'].executable.arguments", ej.getArguments().getAdditionalProperties());
+                }
+                if (ej.getJobArguments() != null) {
+                    // JobArguments are Variable with Map<String, Object>. Should be Map<String, String> like Environment
+                    if (ej.getJobArguments().getAdditionalProperties() != null) {
+                        Environment env = new Environment();
+                        ej.getJobArguments().getAdditionalProperties().entrySet().stream().filter(e -> e.getValue() instanceof String).forEach(e -> {
+                            env.setAdditionalProperty(e.getKey(), (String) e.getValue());
+                        });
+                        validateEmptyExpressions(env, "$.jobs['" + entry.getKey() + "'].executable.jobArguments", allowEmptyArguments);
+                        Validator.validateExpression("$.jobs['" + entry.getKey() + "'].executable.jobArguments", env.getAdditionalProperties());
+                    }
                 }
                 break;
             case ScriptExecutable:
@@ -1756,22 +1744,13 @@ public class WorkflowValidator {
         }
     }
 
-    // private static void validateJobArguments(Jobs jobs, Requirements orderPreparation) {
-    // if (jobs != null) {
-    // jobs.getAdditionalProperties().forEach((key, value) -> {
-    // // validateArguments(value.getDefaultArguments(), orderPreparation, "$.jobs['" + key + "'].defaultArguments");
-    // // validateArgumentKeys(value.getDefaultArguments(), "$.jobs['" + key + "'].defaultArguments");
-    // });
-    // }
-    // }
-
     // private static void validateJobTags(Jobs jobs) {
     // if (jobs != null && jobs.getAdditionalProperties() != null) {
     // jobs.getAdditionalProperties().entrySet().stream().filter(e -> e.getValue().getJobTags() != null).forEach(e -> testJavaNameRulesAtTags(
     // "$.jobs[" + e.getKey() + "].jobTags", e.getValue().getJobTags()));
     // }
     // }
-
+    
     private static void validateSchedule(CycleSchedule schedule, long dayOffsetSeconds, String position) throws SOSJsonSchemaException {
         validateAdmissionTime(schedule.getSchemes(), position + ".");
         validateMidnightOfSchedule(schedule, dayOffsetSeconds, position);
