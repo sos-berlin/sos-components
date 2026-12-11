@@ -128,7 +128,7 @@ public class Validator {
                     session = Globals.createSosHibernateStatelessConnection("validateFileOrderSource");
                     dbLayer = new InventoryDBLayer(session);
                 }
-                FileOrderSourceValidator.validate(config, dbLayer);
+                FileOrderSourceValidator.validate(config, dbLayer, visibleAgentNames);
                 break;
             case JOBTEMPLATE:
                 if (dbLayer == null) {
@@ -259,7 +259,7 @@ public class Validator {
             ScheduleValidator.revalidate(config, invObjNames, workflowJsonsByName);
             break;
         case FILEORDERSOURCE:
-            FileOrderSourceValidator.revalidate(config, workflowJsonsByName);
+            FileOrderSourceValidator.revalidate(config, workflowJsonsByName, visibleAgentNames);
             break;
         case JOBTEMPLATE:
             JobTemplateValidator.revalidate(config, invObjNames);
