@@ -230,12 +230,12 @@ public class JsonConverter {
     }
 
     private static void considerFileTransferProfileName(Job invJob, com.sos.sign.model.job.Job signJob) {
-        if (signJob != null && !SOSString.isEmpty(invJob.getFileTransferProfileName())) {
+        if (signJob != null && invJob.getFileTransfer() != null && !SOSString.isEmpty(invJob.getFileTransfer().getProfileName())) {
             if (signJob.getJobResourcePaths() == null) {
                 signJob.setJobResourcePaths(new ArrayList<>());
             }
-            if (!signJob.getJobResourcePaths().contains(invJob.getFileTransferProfileName())) {
-                signJob.getJobResourcePaths().add(invJob.getFileTransferProfileName());
+            if (!signJob.getJobResourcePaths().contains(invJob.getFileTransfer().getProfileName())) {
+                signJob.getJobResourcePaths().add(invJob.getFileTransfer().getProfileName());
             }
         }
     }

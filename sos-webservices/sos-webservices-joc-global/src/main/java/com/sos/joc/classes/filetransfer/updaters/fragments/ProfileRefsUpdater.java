@@ -98,8 +98,11 @@ public class ProfileRefsUpdater extends AProtocolOrProfileFragmentRefsUpdater<Fi
             boolean changed = false;
             for (Map.Entry<String, Job> entry : w.getJobs().getAdditionalProperties().entrySet()) {
                 Job j = entry.getValue();
-                if (!SOSString.isEmpty(j.getFileTransferProfileName()) && j.getFileTransferProfileName().equals(config.getName())) {
-                    j.setFileTransferProfileName(newName);
+                if (j.getFileTransfer() != null && !SOSString.isEmpty(j.getFileTransfer().getProfileName()) && j
+                    .getFileTransfer()
+                    .getProfileName()
+                    .equals(config.getName())) {
+                    j.getFileTransfer().setProfileName(newName);
                     changed = true;
 
                     if (isDebugEnabled) {
@@ -110,7 +113,7 @@ public class ProfileRefsUpdater extends AProtocolOrProfileFragmentRefsUpdater<Fi
                             config.getTypeAsEnum(),
                             c.getPath(),
                             entry.getKey(),
-                            j.getFileTransferProfileName(),
+                            j.getFileTransfer().getProfileName(),
                             newName));
                         // @formatter:on
                     }

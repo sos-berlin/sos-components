@@ -342,8 +342,8 @@ public class WorkflowConverter {
                 if (job.getJobResourceNames() != null && !job.getJobResourceNames().isEmpty()) {
                     jobResources.addAll(job.getJobResourceNames());
                 }
-                if (!SOSString.isEmpty(job.getFileTransferProfileName())) {
-                    fileTransferProfileNames.add(job.getFileTransferProfileName());
+                if (job.getFileTransfer() != null && !SOSString.isEmpty(job.getFileTransfer().getProfileName())) {
+                    fileTransferProfileNames.add(job.getFileTransfer().getProfileName());
                 }
                 if (!SOSString.isEmpty(job.getDocumentationName())) {
                     documentationNames.add(job.getDocumentationName());

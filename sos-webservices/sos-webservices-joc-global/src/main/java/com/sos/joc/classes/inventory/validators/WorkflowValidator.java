@@ -403,8 +403,8 @@ public class WorkflowValidator {
                 if (job.getJobResourceNames() != null) {
                     jobResources.addAll(job.getJobResourceNames());
                 }
-                if (!SOSString.isEmpty(job.getFileTransferProfileName())) {
-                    fileTransferProfileNames.computeIfAbsent(job.getFileTransferProfileName(), k -> new HashSet<>()).add(entry.getKey());
+                if (job.getFileTransfer() != null && !SOSString.isEmpty(job.getFileTransfer().getProfileName())) {
+                    fileTransferProfileNames.computeIfAbsent(job.getFileTransfer().getProfileName(), k -> new HashSet<>()).add(entry.getKey());
                 }
             } catch (SOSJsonSchemaException e) {
                 String msg = e.getMessage().replaceAll("(\\$\\.)", "$1jobs['" + entry.getKey() + "'].");
