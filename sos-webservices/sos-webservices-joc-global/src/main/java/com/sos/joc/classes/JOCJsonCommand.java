@@ -33,6 +33,7 @@ import com.sos.joc.classes.proxy.Proxies;
 import com.sos.joc.classes.proxy.ProxyUser;
 import com.sos.joc.db.inventory.DBItemInventoryJSInstance;
 import com.sos.joc.event.bean.proxy.ProxyCoupled;
+import com.sos.joc.exceptions.ControllerAuthorizationException;
 import com.sos.joc.exceptions.ControllerConflictException;
 import com.sos.joc.exceptions.ControllerConnectionRefusedException;
 import com.sos.joc.exceptions.ControllerInvalidResponseDataException;
@@ -429,6 +430,9 @@ public class JOCJsonCommand {
                 // throw new JobSchedulerObjectNotExistException(msg);
                 // }
                 throw new JocBadRequestException(getJsonErrorMessage(actualContentType, response, uri));
+            case 401:
+            case 403:
+                throw new ControllerAuthorizationException(httpReplyCode + " " + HttpUtils.getReasonPhrase(httpReplyCode));
             case 409:
                 throw new ControllerConflictException(getJsonErrorMessage(actualContentType, response, uri));
             case 503:
