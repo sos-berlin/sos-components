@@ -49,6 +49,17 @@ public class TreePermanent {
             } else {
                 bodyTypes = Arrays.asList(TreeType.values());
             }
+        } else {
+            if (treeForInventory || treeForInventoryTrash) {
+                //
+            } else if (treeForDescriptors || treeForDescriptorsTrash) {
+                //
+            } else {
+                bodyTypes.remove(TreeType.FOLDER); // FOLDER not exists outside inventory views
+                if (bodyTypes.isEmpty()) {
+                    bodyTypes.add(TreeType.WORKFLOW); 
+                }
+            }
         }
         Set<TreeType> types = new HashSet<TreeType>();
         boolean inventoryPermission = jocPermissions.getInventory().getView();
@@ -77,7 +88,7 @@ public class TreePermanent {
                         types.add(type);
                     }
                 } else {
-                    if (controllerPermission.getWorkflows().getView()) {
+                    if (controllerPermission.getWorkflows().getView() || controllerPermission.getOrders().getView()) {
                         types.add(type);
                     }
                 }
@@ -136,7 +147,7 @@ public class TreePermanent {
                         types.add(type);
                     }
                 } else {
-                    if (jocPermissions.getDailyPlan().getView()) {
+                    if (jocPermissions.getDailyPlan().getView() || controllerPermission.getOrders().getView()) {
                         types.add(type);
                     }
                 }
