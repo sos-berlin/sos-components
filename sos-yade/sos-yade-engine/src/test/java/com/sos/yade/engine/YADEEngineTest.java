@@ -25,8 +25,8 @@ public class YADEEngineTest {
         resetSystemProperties();
         // System.setProperty("jdk.internal.httpclient.disableHostnameVerification", Boolean.TRUE.toString());
 
-        Path settings = Path.of("xyz");
-        String profile = "xyz";
+        Path settings = Path.of("src/test/resources/json/settings_sftp.json");
+        String profile = "ft_jr_profile";
 
         String alternativeProfile = "";
         Map<String, String> map = System.getenv();
@@ -50,8 +50,8 @@ public class YADEEngineTest {
             YADEEngine engine = new YADEEngine();
             List<ProviderFile> files = engine.execute(logger, argsLoader, true);
             LOGGER.info("[files]" + files);
-        } catch (Throwable e) {
-            // LOGGER.error(e.toString(), e);
+        } catch (Exception e) {
+            LOGGER.error(e.toString(), e);
         }
     }
 

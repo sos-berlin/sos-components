@@ -46,9 +46,9 @@ public class YADESourceFilesSelector {
     public static List<ProviderFile> selectFiles(ISOSLogger logger, YADESourceProviderDelegator sourceDelegator, String excludedFileExtension,
             boolean polling) throws YADEEngineException {
         if (sourceDelegator.getArgs().isSingleFilesSelection()) {
-            return selectSingleFiles(logger, sourceDelegator, createProviderFileSelection(sourceDelegator, polling, true, null));
+            return selectSingleFiles(logger, sourceDelegator, createProviderFileSelection(logger, sourceDelegator, polling, true, null));
         } else {
-            return selectFiles(sourceDelegator, createProviderFileSelection(sourceDelegator, polling, false, excludedFileExtension));
+            return selectFiles(logger, sourceDelegator, createProviderFileSelection(logger, sourceDelegator, polling, false, excludedFileExtension));
         }
     }
 
@@ -70,7 +70,7 @@ public class YADESourceFilesSelector {
         if (sourceDelegator.getDirectory() != null) {
             // sourceDelegator.getDirectory() - can be empty - if empty(trailing separator was removed) - use the pathSeparator, e.g.: /
             String sourceDirectory = sourceDelegator.getDirectory().isEmpty() ? sourceDelegator.getProvider().getPathSeparator() : sourceDelegator
-                    .getDirectory();
+                .getDirectory();
             sb.append("[");
             sb.append(sourceDelegator.getArgs().getDirectory().getName()).append("=").append(sourceDirectory);
             sb.append("]");
@@ -80,8 +80,12 @@ public class YADESourceFilesSelector {
             if (sourceDelegator.getArgs().isFileListEnabled()) {
                 sb.append("[").append(YADEArgumentsHelper.toString(sourceDelegator.getArgs().getFileList())).append("]");
             } else if (sourceDelegator.getArgs().isFilePathEnabled()) {
-                sb.append("[").append(YADEArgumentsHelper.toString(sourceDelegator.getArgs().getFilePath().getName(), sourceDelegator.getArgs()
-                        .getFilePathAsString())).append("]");
+                sb
+                    .append("[")
+                    .append(
+                        YADEArgumentsHelper
+                            .toString(sourceDelegator.getArgs().getFilePath().getName(), sourceDelegator.getArgs().getFilePathAsString()))
+                    .append("]");
             }
         } else {
             sb.append("[").append(YADEArgumentsHelper.toString(sourceDelegator.getArgs().getFileSpec())).append("]");
@@ -107,7 +111,7 @@ public class YADESourceFilesSelector {
         checkFileListSize(logger, sourceDelegator, clientArgs, sourceFiles);
     }
 
-    private static List<ProviderFile> selectFiles(YADESourceProviderDelegator sourceDelegator, ProviderFileSelection selection)
+    private static List<ProviderFile> selectFiles(ISOSLogger logger, YADESourceProviderDelegator sourceDelegator, ProviderFileSelection selection)
             throws YADEEngineException {
         // TODO HTTP Provider
         // if(sourceProvider instanceof HTTPProvider) {
@@ -116,21 +120,26 @@ public class YADESourceFilesSelector {
         try {
             return sourceDelegator.getProvider().selectFiles(selection);
         } catch (ProviderDirectoryNotFoundException e) {
+            logger.info("[%s][Selection] see exception below", sourceDelegator.getLabel());
             throw new YADEEngineSourceDirectoryNotFoundException(e);
         } catch (ProviderDirectoryException e) {
+            logger.info("[%s][Selection] see exception below", sourceDelegator.getLabel());
             throw new YADEEngineSourceDirectoryException(e);
         } catch (ProviderConnectException e) {
+            logger.info("[%s][Selection] see exception below", sourceDelegator.getLabel());
             throw new YADEEngineSourceConnectionException(e, sourceDelegator);
         } catch (ProviderException e) {
+            logger.info("[%s][Selection] see exception below", sourceDelegator.getLabel());
             YADEReturnCode returnCode = getReturnCode(sourceDelegator, e);
             throw new YADEEngineSourceFilesSelectorException(e.toString(), e.getCause() == null ? e : e.getCause(), returnCode, sourceDelegator);
         } catch (Exception e) {
+            logger.info("[%s][Selection] see exception below", sourceDelegator.getLabel());
             throw new YADEEngineSourceFilesSelectorException(e.toString(), e.getCause() == null ? e : e.getCause(), YADEReturnCode.SOURCE_FILES_ERROR,
                     sourceDelegator);
         }
     }
 
-    private static ProviderFileSelection createProviderFileSelection(YADESourceProviderDelegator sourceDelegator, boolean polling,
+    private static ProviderFileSelection createProviderFileSelection(ISOSLogger logger, YADESourceProviderDelegator sourceDelegator, boolean polling,
             boolean singleFiles, String excludedFileExtension) throws YADEEngineSourceFilesSelectorException {
         YADESourceArguments sourceArgs = sourceDelegator.getArgs();
         ProviderFileSelectionConfig.Builder builder = new ProviderFileSelectionConfig.Builder();
@@ -155,6 +164,7 @@ public class YADESourceFilesSelector {
             builder.minFileSize(sourceArgs.getMinFileSize().getValue());
             builder.maxFileSize(sourceArgs.getMaxFileSize().getValue());
         } catch (Exception e) {
+            logger.info("[%s][Selection] see exception below", sourceDelegator.getLabel());
             throw new YADEEngineSourceFilesSelectorException(e, YADEReturnCode.SOURCE_FILES_ERROR, sourceDelegator);
         }
         return new ProviderFileSelection(builder.build(sourceDelegator.getProvider().getLogger()));
@@ -174,14 +184,16 @@ public class YADESourceFilesSelector {
         } else if (args.isFileListEnabled()) {
             arg = args.getFileList();
             if (!Files.exists(args.getFileList().getValue())) {
-                throw new YADEEngineSourceFilesSelectorException(String.format("%s[%s=%s]doesn't exist", lp, args.getFileList().getName(), args
-                        .getFileList().getValue()), YADEReturnCode.SOURCE_FILES_ERROR, sourceDelegator);
+                throw new YADEEngineSourceFilesSelectorException(String
+                    .format("%s[%s=%s]doesn't exist", lp, args.getFileList().getName(), args.getFileList().getValue()),
+                        YADEReturnCode.SOURCE_FILES_ERROR, sourceDelegator);
             }
             try {
                 singleFiles = SOSPath.readFileNonEmptyLines(args.getFileList().getValue());
             } catch (IOException e) {
-                throw new YADEEngineSourceFilesSelectorException(String.format("%s[%s=%s]error reading from file", lp, args.getFileList().getName(),
-                        args.getFileList().getValue()), e, YADEReturnCode.SOURCE_FILES_ERROR, sourceDelegator);
+                throw new YADEEngineSourceFilesSelectorException(String
+                    .format("%s[%s=%s]error reading from file", lp, args.getFileList().getName(), args.getFileList().getValue()), e,
+                        YADEReturnCode.SOURCE_FILES_ERROR, sourceDelegator);
             }
         }
         if (SOSCollection.isEmpty(singleFiles)) {
@@ -244,8 +256,9 @@ public class YADESourceFilesSelector {
                     result.add(file);
 
                     if (logger.isDebugEnabled()) {
-                        logger.debug(sourceDelegator.getProvider().getLogPrefix() + "[selectSingleFiles][added][" + file.getIndex() + "]" + file
-                                .info());
+                        logger
+                            .debug(
+                                sourceDelegator.getProvider().getLogPrefix() + "[selectSingleFiles][added][" + file.getIndex() + "]" + file.info());
                     }
                 }
             }
@@ -319,8 +332,8 @@ public class YADESourceFilesSelector {
                     logger.info("[%s][%s][TransferZeroByteFiles=NO][%s]bytes=%s", sourceDelegator.getLabel(), i, f.getFullPath(), f.getSize());
                     i++;
                 }
-                throw new YADEEngineSourceZeroByteFilesException(String.format(
-                        "[TransferZeroByteFiles=NO]All %s file(s) have zero byte size, transfer aborted", zeroSizeFiles.size()), sourceDelegator);
+                throw new YADEEngineSourceZeroByteFilesException(String
+                    .format("[TransferZeroByteFiles=NO]All %s file(s) have zero byte size, transfer aborted", zeroSizeFiles.size()), sourceDelegator);
             }
             break;
         case RELAXED:  // not transfer zero byte files
@@ -335,8 +348,8 @@ public class YADESourceFilesSelector {
                     logger.info("[%s][%s][TransferZeroByteFiles=STRICT][%s]bytes=%s", sourceDelegator.getLabel(), i, f.getFullPath(), f.getSize());
                     i++;
                 }
-                throw new YADEEngineSourceZeroByteFilesException(String.format("[TransferZeroByteFiles=STRICT]%s zero byte size file(s) detected",
-                        zeroSizeFiles.size()), sourceDelegator);
+                throw new YADEEngineSourceZeroByteFilesException(String
+                    .format("[TransferZeroByteFiles=STRICT]%s zero byte size file(s) detected", zeroSizeFiles.size()), sourceDelegator);
             }
             break;
         default:
@@ -362,8 +375,9 @@ public class YADESourceFilesSelector {
         int size = sourceFiles == null ? 0 : sourceFiles.size();
 
         if (size == 0 && sourceDelegator.getArgs().getErrorOnNoFilesFound().getValue()) {
-            throw new YADEEngineSourceFilesSelectorException(String.format("[%s][%s=true]No files found", sourceDelegator.getLabel(), sourceDelegator
-                    .getArgs().getErrorOnNoFilesFound().getName()), YADEReturnCode.SOURCE_NO_FILES_FOUND_ERROR, sourceDelegator);
+            throw new YADEEngineSourceFilesSelectorException(String
+                .format("[%s][%s=true]No files found", sourceDelegator.getLabel(), sourceDelegator.getArgs().getErrorOnNoFilesFound().getName()),
+                    YADEReturnCode.SOURCE_NO_FILES_FOUND_ERROR, sourceDelegator);
         }
 
         // ResultSet
@@ -374,12 +388,23 @@ public class YADESourceFilesSelector {
         if (op != null) {
             int expectedSize = clientArgs.getExpectedResultSetCount().getValue();
             if (op.compare(size, expectedSize)) {
-                throw new YADEEngineSourceFilesSelectorException(String.format("[%s][files found=%s][%s]%s %s", sourceDelegator.getLabel(), size,
-                        clientArgs.getRaiseErrorIfResultSetIs().getName(), op.getFirstAlias(), expectedSize),
-                        YADEReturnCode.SOURCE_FILES_EXPECTED_RESULTSET_ERROR, sourceDelegator);
+                throw new YADEEngineSourceFilesSelectorException(String
+                    .format(
+                        "[%s][files found=%s][%s]%s %s",
+                        sourceDelegator.getLabel(),
+                        size,
+                        clientArgs.getRaiseErrorIfResultSetIs().getName(),
+                        op.getFirstAlias(),
+                        expectedSize), YADEReturnCode.SOURCE_FILES_EXPECTED_RESULTSET_ERROR, sourceDelegator);
             }
-            logger.info("[%s][%s=%s %s][files found=%s]ok", sourceDelegator.getLabel(), clientArgs.getRaiseErrorIfResultSetIs().getName(), op
-                    .getFirstAlias(), expectedSize, size);
+            logger
+                .info(
+                    "[%s][%s=%s %s][files found=%s]ok",
+                    sourceDelegator.getLabel(),
+                    clientArgs.getRaiseErrorIfResultSetIs().getName(),
+                    op.getFirstAlias(),
+                    expectedSize,
+                    size);
         }
         return size;
     }

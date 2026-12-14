@@ -88,30 +88,30 @@ public abstract class AYADEArgumentsLoader {
     }
 
     public void setStringArgumentValue(SOSArgument<String> arg, String value) {
-        if (arg == null) {
+        if (arg == null || value == null) {
             return;
         }
         arg.setValue(getValue(value));
     }
 
     public void setIntegerArgumentValue(SOSArgument<Integer> arg, String value) {
-        if (arg == null) {
+        if (arg == null || value == null) {
             return;
         }
         String val = getValue(value);
-        arg.setValue(val == null ? null : Integer.parseInt(val));
+        arg.setValue(Integer.parseInt(val));
     }
 
     public void setBooleanArgumentValue(SOSArgument<Boolean> arg, String value) {
-        if (arg == null) {
+        if (arg == null || value == null) {
             return;
         }
         String val = getValue(value);
-        arg.setValue(val == null ? null : Boolean.parseBoolean(val));
+        arg.setValue(Boolean.parseBoolean(val));
     }
 
     public void setBooleanArgumentValueFromEnv(SOSArgument<Boolean> arg, String envVar) {
-        if (arg == null) {
+        if (arg == null || envVar == null) {
             return;
         }
         String value = System.getenv(envVar);
@@ -122,22 +122,22 @@ public abstract class AYADEArgumentsLoader {
     }
 
     public void setOppositeBooleanArgumentValue(SOSArgument<Boolean> arg, String value) {
-        if (arg == null) {
+        if (arg == null || value == null) {
             return;
         }
         String val = getValue(value);
-        arg.setValue(val == null ? null : !Boolean.parseBoolean(val));
+        arg.setValue(!Boolean.parseBoolean(val));
     }
 
     public void setListStringArgumentValue(SOSArgument<List<String>> arg, String value) {
-        if (arg == null) {
+        if (arg == null || value == null) {
             return;
         }
         SOSArgumentHelper.setListStringArgumentValue(arg, getValue(value));
     }
 
     public void setListPathArgumentValue(SOSArgument<List<Path>> arg, String value) {
-        if (arg == null) {
+        if (arg == null || value == null) {
             return;
         }
         SOSArgumentHelper.setListPathArgumentValue(arg, getValue(value));
@@ -151,10 +151,10 @@ public abstract class AYADEArgumentsLoader {
     }
 
     public void setPathArgumentValue(SOSArgument<Path> arg, String value) {
-        if (arg == null) {
+        if (arg == null || value == null) {
             return;
         }
-        arg.setValue(value == null ? null : Path.of(getValue(value)));
+        arg.setValue(Path.of(getValue(value)));
     }
 
     public YADEArguments getArgs() {

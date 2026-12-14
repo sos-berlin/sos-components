@@ -267,6 +267,7 @@ public class FileTransferRelatedResourceImplTest {
         FileSpecSelection sfs = new FileSpecSelection();
         sfs.setFileSpec(".*");
         sel.setFileSpec(sfs);
+        sfs.setDirectory("my source dir");
         s.setSelection(sel);
 
         SourceOptions so = new SourceOptions();
