@@ -59,6 +59,17 @@ public class TreePermanent {
             } else {
                 bodyTypes = EnumSet.allOf(TreeType.class);
             }
+        } else {
+            if (treeForInventory || treeForInventoryTrash) {
+                //
+            } else if (treeForDescriptors || treeForDescriptorsTrash) {
+                //
+            } else {
+                bodyTypes.remove(TreeType.FOLDER); // FOLDER not exists outside inventory views
+                if (bodyTypes.isEmpty()) {
+                    bodyTypes.add(TreeType.WORKFLOW); 
+                }
+            }
         }
         Set<TreeType> types = new HashSet<TreeType>();
         boolean inventoryPermission = jocPermissions.getInventory().getView();
@@ -87,7 +98,7 @@ public class TreePermanent {
                         types.add(type);
                     }
                 } else {
-                    if (controllerPermission.getWorkflows().getView()) {
+                    if (controllerPermission.getWorkflows().getView() || controllerPermission.getOrders().getView()) {
                         types.add(type);
                     }
                 }
@@ -146,7 +157,7 @@ public class TreePermanent {
                         types.add(type);
                     }
                 } else {
-                    if (jocPermissions.getDailyPlan().getView()) {
+                    if (jocPermissions.getDailyPlan().getView() || controllerPermission.getOrders().getView()) {
                         types.add(type);
                     }
                 }
@@ -535,6 +546,28 @@ public class TreePermanent {
     }
     
     public static Tree getWorkflowViewTree(SortedSet<Tree> folders, String controllerId, SOSAuthDetailedFolderPermissions permissions) {
+        ControllerPermissionsPredicate controllerPred = new ControllerPermissionsPredicate();
+        AuthFolders permittedFolders = permissions.getPermittedFoldersByControllerPermissions(controllerId, controllerPred.getWorkflows().getView());
+        Orders ordersPred = controllerPred.getOrders();
+        Map<String, AuthFolders> perms = new HashMap<>();
+        perms.put("cancel", permissions.getPermittedFoldersByControllerPermissions(controllerId, ordersPred.getCancel()));
+        perms.put("confirm", permissions.getPermittedFoldersByControllerPermissions(controllerId, ordersPred.getConfirm()));
+        perms.put("create", permissions.getPermittedFoldersByControllerPermissions(controllerId, ordersPred.getCreate()));
+        perms.put("managePositions", permissions.getPermittedFoldersByControllerPermissions(controllerId, ordersPred.getManagePositions()));
+        perms.put("modify", permissions.getPermittedFoldersByControllerPermissions(controllerId, ordersPred.getModify()));
+        perms.put("post", permissions.getPermittedFoldersByControllerPermissions(controllerId, controllerPred.getNoticeBoards().getPost()));
+        perms.put("suspendResume", permissions.getPermittedFoldersByControllerPermissions(controllerId, ordersPred.getSuspendResume()));
+        perms.put("resumeFailed", permissions.getPermittedFoldersByControllerPermissions(controllerId, ordersPred.getResumeFailed()));
+        
+        Map<Path, TreeModel> treeMap = buildTreeMap(folders, permittedFolders, perms);
+        if (treeMap.isEmpty()) {
+            return null;
+        }
+
+        return treeMap.get(Paths.get("/"));
+    }
+    
+    public static Tree getScheduleViewTree(SortedSet<Tree> folders, String controllerId, SOSAuthDetailedFolderPermissions permissions) {
         ControllerPermissionsPredicate controllerPred = new ControllerPermissionsPredicate();
         AuthFolders permittedFolders = permissions.getPermittedFoldersByControllerPermissions(controllerId, controllerPred.getWorkflows().getView());
         Orders ordersPred = controllerPred.getOrders();

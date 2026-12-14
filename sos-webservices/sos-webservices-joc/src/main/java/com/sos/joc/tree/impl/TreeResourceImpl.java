@@ -64,7 +64,7 @@ public class TreeResourceImpl extends JOCResourceImpl implements ITreeResource {
                 // special: tree for Descriptor (trash)
                 //jocPermittedFolders = getPermittedFoldersByJocPermissions(getJocPermissionsPredicate().getInventory().getView());
             } else if (types.size() == 1 && types.iterator().next().equals(TreeType.WORKFLOW)) {
-                // special: tree in Workflows view
+                // special: tree in Workflows view, DailyPlan view, History view, FileTransfer view
             } else if (types.size() == 1 && types.iterator().next().equals(TreeType.NOTICEBOARD)) {
                 // special: tree in Boards view
             } else if (types.size() == 1 && types.iterator().next().equals(TreeType.LOCK)) {
@@ -81,9 +81,17 @@ public class TreeResourceImpl extends JOCResourceImpl implements ITreeResource {
                 for (TreeType type : types) {
                     if (type.equals(TreeType.WORKFLOW)) {
                         if (controllerPermPredicate == null) {
-                            controllerPermPredicate = new ControllerPermissionsPredicate().getWorkflows().getView();
+                            controllerPermPredicate = new ControllerPermissionsPredicate().getWorkflows().getView()
+                                .or(new ControllerPermissionsPredicate().getOrders().getView());
                         } else {
-                            controllerPermPredicate = controllerPermPredicate.or(new ControllerPermissionsPredicate().getWorkflows().getView());
+                            controllerPermPredicate = controllerPermPredicate.or(new ControllerPermissionsPredicate().getWorkflows().getView())
+                                .or(new ControllerPermissionsPredicate().getOrders().getView());
+                        }
+                    } else if (type.equals(TreeType.SCHEDULE)) {
+                        if (jocPermPredicate == null) {
+                            jocPermPredicate = new JocPermissionsPredicate().getDailyPlan().getView();
+                        } else {
+                            jocPermPredicate = jocPermPredicate.or(new JocPermissionsPredicate().getDailyPlan().getView());
                         }
                     } else if (type.equals(TreeType.LOCK)) {
                         if (controllerPermPredicate == null) {
