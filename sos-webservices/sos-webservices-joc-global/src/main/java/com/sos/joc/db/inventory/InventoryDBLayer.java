@@ -649,8 +649,8 @@ public class InventoryDBLayer extends DBLayer {
         List<Integer> types = null;
         if (JocInventory.isCalendar(type)) {
             types = JocInventory.getCalendarTypes();
-        } else if (JocInventory.isJobResource(type)) {
-            types = JocInventory.getJobResourceTypes();
+        } else if (JocInventory.isJobResourceOrFileTransferProfile(type)) {
+            types = JocInventory.getJobResourceAndFileTransferProfileTypes();
         }
 
         StringBuilder hql = new StringBuilder("from ").append(tableName);
@@ -2675,14 +2675,12 @@ public class InventoryDBLayer extends DBLayer {
     public Map<String, String> getWorkflowWithOrderTags() throws DBConnectionRefusedException, DBInvalidDataException {
 
         try {
-            StringBuilder hql = new StringBuilder("select ic.name, sw.instructions from ")
-                .append(DBLayer.DBITEM_SEARCH_WORKFLOWS)
-                .append(" sw left join ")
-                .append(DBLayer.DBITEM_INV_CONFIGURATIONS)
-                .append(" ic on sw.inventoryConfigurationId=ic.id where ");
-            hql
-                .append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "sw.instructions", "$.addOrderTags"))
-                .append(" is not null order by sw.id");
+            StringBuilder hql = new StringBuilder("select ic.name, sw.instructions from ");
+            hql.append(DBLayer.DBITEM_SEARCH_WORKFLOWS);
+            hql.append(" sw left join ").append(DBLayer.DBITEM_INV_CONFIGURATIONS);
+            hql.append(" ic on sw.inventoryConfigurationId=ic.id where ");
+            hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "sw.instructions", "$.addOrderTags"));
+            hql.append(" is not null order by sw.id");
             Query<Object[]> query = getSession().createQuery(hql.toString());
             List<Object[]> result = getSession().getResultList(query);
             if (result == null) {
@@ -2695,12 +2693,13 @@ public class InventoryDBLayer extends DBLayer {
             throw new DBInvalidDataException(ex);
         }
     }
-    
+
     public Map<String, Set<String>> getWorkflowsPerReleasedSchedules(Collection<String> scheduleNames) throws DBConnectionRefusedException,
             DBInvalidDataException {
         try {
-            StringBuilder hql = new StringBuilder("select scheduleName, workflowName from ").append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2WORKFLOWS)
-                .append(" where scheduleName in (:scheduleNames)");
+            StringBuilder hql = new StringBuilder("select scheduleName, workflowName from ");
+            hql.append(DBLayer.DBITEM_INV_RELEASED_SCHEDULE2WORKFLOWS);
+            hql.append(" where scheduleName in (:scheduleNames)");
             Query<Object[]> query = getSession().createQuery(hql.toString());
             query.setParameterList("scheduleNames", scheduleNames);
             List<Object[]> result = getSession().getResultList(query);

@@ -111,6 +111,17 @@ public class FileTransferPublishUtils {
         return Globals.objectMapper.writeValueAsString(ftP);
     }
 
+    public static DBItemInventoryConfiguration removeSettingsSectionAfterDeploy(DBItemInventoryConfiguration item) throws Exception {
+        FileTransferProfile ftP = FileTransferHelper.toFileTransferProfile(item.getContent());
+        if (ftP == null) {
+            return item;
+        }
+
+        ftP.setSettings(null);
+        item.setContent(Globals.objectMapper.writeValueAsString(ftP));
+        return item;
+    }
+
     private static void resolveFragmentAlternatives(InventoryDBLayer dbLayer, Map<ConfigurationType, Set<String>> all, String path,
             ConfigurationType type, String json) throws Exception {
         AProtocolFragment f = Globals.objectMapper.readValue(json, AProtocolFragment.class);

@@ -312,11 +312,11 @@ public class JocInventory {
         return ConfigurationType.WORKFLOW.intValue() == type;
     }
 
-    public static boolean isJobResource(ConfigurationType type) {
-        return ConfigurationType.JOBRESOURCE.equals(type) || ConfigurationType.FT_PROFILE.equals(type);
+    public static boolean isFileTransferProfile(Integer type) {
+        return ConfigurationType.FT_PROFILE.intValue() == type;
     }
 
-    public static boolean isJobResource(Integer type) {
+    public static boolean isJobResourceOrFileTransferProfile(Integer type) {
         return Arrays.asList(ConfigurationType.JOBRESOURCE.intValue(), ConfigurationType.FT_PROFILE.intValue()).contains(type);
     }
 
@@ -347,7 +347,7 @@ public class JocInventory {
         return l;
     }
 
-    public static List<Integer> getJobResourceTypes() {
+    public static List<Integer> getJobResourceAndFileTransferProfileTypes() {
         return Arrays.asList(ConfigurationType.JOBRESOURCE.intValue(), ConfigurationType.FT_PROFILE.intValue());
     }
 

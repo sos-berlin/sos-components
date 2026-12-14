@@ -132,6 +132,8 @@ public class StoreDeployments {
                         if (toUpdate != null) {
                             if (JocInventory.isWorkflow(toUpdate.getType())) {
                                 workflowInvIds.add(toUpdate.getId());
+                            } else if (JocInventory.isFileTransferProfile(toUpdate.getType())) {
+                                toUpdate = FileTransferPublishUtils.removeSettingsSectionAfterDeploy(toUpdate);
                             }
                             if (!redeploy) {
                                 toUpdate.setDeployed(true);
@@ -175,10 +177,8 @@ public class StoreDeployments {
                     .count();
                 long totalJobResources = countJobResources + countFileTransferJobResources;
                 long countBoards = deployedObjects.stream().filter(item -> ConfigurationType.NOTICEBOARD.intValue() == item.getType()).count();
-                LOGGER
-                    .info(
-                        String
-                            .format(
+                // @formatter:off
+                LOGGER.info(String.format(
                                 "Update command send to Controller \"%s\" containing %s Workflows, %s Locks, %s FileOrderSources, %s JobResources (common=%s, fileTransfer=%s) and %s Boards.",
                                 controllerId,
                                 countWorkflows,
@@ -188,6 +188,7 @@ public class StoreDeployments {
                                 countJobResources,
                                 countFileTransferJobResources,
                                 countBoards));
+                // @formatter:on
                 JocInventory.handleWorkflowSearch(dbLayer.getSession(), deployedObjects, false);
                 JocInventory.postDeployHistoryEvent(deployedObjects);
             }
