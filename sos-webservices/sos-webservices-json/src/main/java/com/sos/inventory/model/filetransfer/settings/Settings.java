@@ -12,7 +12,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 /**
  * File Transfer Job Resource additional settings
  * <p>
- * 
+ * Internal settings used when a profile is deployed. Not intended for GUI display or direct user editing.
  * 
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
