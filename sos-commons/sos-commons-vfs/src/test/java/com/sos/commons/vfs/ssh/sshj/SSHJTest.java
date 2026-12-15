@@ -1,4 +1,4 @@
-package com.sos.commons.vfs.ssh;
+package com.sos.commons.vfs.ssh.sshj;
 
 import org.junit.Ignore;
 import org.junit.Test;
@@ -60,7 +60,7 @@ public class SSHJTest {
 
             client.authPublickey(user, authKey);
             session = client.startSession();
-        } catch (Throwable e) {
+        } catch (Exception e) {
             LOGGER.error(e.toString(), e);
             throw e;
         } finally {
@@ -71,4 +71,43 @@ public class SSHJTest {
         }
     }
 
+    @Ignore
+    @Test
+    public void testRename() throws Exception {
+
+        Config config = new DefaultConfig();
+        SSHClient client = new SSHClient(config);
+        Session session = null;
+
+        String host = "127.0.0.1";
+        int port = 2222;
+        String user = "test";
+        String password = "test123";
+
+        try {
+            client.addHostKeyVerifier(new PromiscuousVerifier());
+
+            client.loadKnownHosts();
+            client.useCompression();
+
+            client.setTimeout(timeout); // socket.setSoTimeout
+            client.setConnectTimeout(connectTimeout);// socket.connect
+
+            client.connect(host, port);
+
+            client.authPassword(user, password);
+            session = client.startSession();
+
+            SSHJProviderUtils.rename(client.newSFTPClient(), "1.txt", "2.txt");
+
+        } catch (Exception e) {
+            LOGGER.error(e.toString(), e);
+            throw e;
+        } finally {
+            if (session != null) {
+                session.close();
+            }
+            client.close();
+        }
+    }
 }
