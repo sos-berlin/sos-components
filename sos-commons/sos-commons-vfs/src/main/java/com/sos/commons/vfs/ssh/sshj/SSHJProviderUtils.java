@@ -70,8 +70,10 @@ public class SSHJProviderUtils {
         }
 
         if (ssh.getTimeout() > 0 || ssh.getConnectTimeout() > 0) {
-            msg.add("ConnectTimeout=" + AProvider.millis2string(ssh.getConnectTimeout()) + ", SocketTimeout=" + AProvider.millis2string(ssh
-                    .getTimeout()));
+            msg
+                .add(
+                    "ConnectTimeout=" + AProvider.millis2string(ssh.getConnectTimeout()) + ", SocketTimeout=" + AProvider
+                        .millis2string(ssh.getTimeout()));
         }
         if (ssh.getConnection() != null) {
             KeepAlive ka = ssh.getConnection().getKeepAlive();
@@ -149,8 +151,20 @@ public class SSHJProviderUtils {
         } catch (SFTPException e) {
             throwException(e, sourcePath);
         }
-        // sftp.rename(sourcePath, targetPath);
-        sftp.rename(sourcePath, targetPath, Set.of(RenameFlags.OVERWRITE));
+        try {
+            sftp.rename(sourcePath, targetPath, Set.of(RenameFlags.OVERWRITE));
+        } catch (SFTPException e) {
+            if (e.getMessage() == null || !e.getMessage().contains("RENAME-FLAGS are not supported")) {
+                throw e;
+            }
+
+            // Fallback is not atomic: target is deleted before source is renamed.
+            // Source is checked again here because rename() is also used independently by other methods (e.g. in unit tests), not only through moveFileIfExists().
+            if (exists(sftp, sourcePath) && exists(sftp, targetPath)) {
+                sftp.rm(targetPath);
+            }
+            sftp.rename(sourcePath, targetPath);
+        }
     }
 
     protected static void setFileLastModifiedFromMillis(SFTPClient sftp, String path, long milliseconds) throws IOException {
@@ -239,8 +253,9 @@ public class SSHJProviderUtils {
                 ProviderFile file = provider.createProviderFile(resource.getPath(), resource.getAttributes());
                 if (file == null) {
                     if (provider.getLogger().isDebugEnabled()) {
-                        provider.getLogger().debug(provider.getPathOperationPrefix(resource.getPath()) + "[skip]" + toString(resource
-                                .getAttributes()));
+                        provider
+                            .getLogger()
+                            .debug(provider.getPathOperationPrefix(resource.getPath()) + "[skip]" + toString(resource.getAttributes()));
                     }
                 } else {
                     if (selection.checkProviderFile(provider, file)) {
