@@ -33,7 +33,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
-    <sos.engine.version>2.9.2-SNAPSHOT</sos.engine.version>
+    <sos.engine.version>${project.version}</sos.engine.version>
     <api.schema.version>${project.version}</api.schema.version>
     <joc.cockpit.version>${project.version}</joc.cockpit.version>
     <inventory.schema.version>1.9.3-SNAPSHOT</inventory.schema.version>
