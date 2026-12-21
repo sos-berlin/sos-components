@@ -3,6 +3,7 @@ package com.sos.inventory.model.filetransfer.profile.source;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -29,59 +30,52 @@ public class Polling {
 
     /**
      * Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("interval")
+    @JsonPropertyDescription("Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.")
     private String interval;
     /**
      * Duration expressed in minutes/hours. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("timeout")
+    @JsonPropertyDescription("Duration expressed in minutes/hours. Or a single variable reference such as ${VAR}.")
     private String timeout;
     /**
      * A non-negative integer (digits only). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("minFiles")
+    @JsonPropertyDescription("A non-negative integer (digits only). Or a single variable reference such as ${VAR}.")
     private String minFiles;
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("waitForSourceFolder")
+    @JsonPropertyDescription("Fixed values: true, false. Or a single variable reference such as ${VAR}.")
     private String waitForSourceFolder;
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("server")
+    @JsonPropertyDescription("Fixed values: true, false. Or a single variable reference such as ${VAR}.")
     private String server;
     /**
      * Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("serverDuration")
+    @JsonPropertyDescription("Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.")
     private String serverDuration;
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("forever")
+    @JsonPropertyDescription("Fixed values: true, false. Or a single variable reference such as ${VAR}.")
     private String forever;
 
     /**
@@ -114,8 +108,6 @@ public class Polling {
 
     /**
      * Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("interval")
@@ -125,8 +117,6 @@ public class Polling {
 
     /**
      * Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("interval")
@@ -136,8 +126,6 @@ public class Polling {
 
     /**
      * Duration expressed in minutes/hours. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("timeout")
@@ -147,8 +135,6 @@ public class Polling {
 
     /**
      * Duration expressed in minutes/hours. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("timeout")
@@ -158,8 +144,6 @@ public class Polling {
 
     /**
      * A non-negative integer (digits only). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("minFiles")
@@ -169,8 +153,6 @@ public class Polling {
 
     /**
      * A non-negative integer (digits only). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("minFiles")
@@ -180,8 +162,6 @@ public class Polling {
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("waitForSourceFolder")
@@ -191,8 +171,6 @@ public class Polling {
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("waitForSourceFolder")
@@ -202,8 +180,6 @@ public class Polling {
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("server")
@@ -213,8 +189,6 @@ public class Polling {
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("server")
@@ -224,8 +198,6 @@ public class Polling {
 
     /**
      * Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("serverDuration")
@@ -235,8 +207,6 @@ public class Polling {
 
     /**
      * Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("serverDuration")
@@ -246,8 +216,6 @@ public class Polling {
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("forever")
@@ -257,8 +225,6 @@ public class Polling {
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("forever")

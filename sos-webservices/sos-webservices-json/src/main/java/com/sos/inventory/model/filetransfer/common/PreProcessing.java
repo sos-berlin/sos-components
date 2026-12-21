@@ -3,6 +3,7 @@ package com.sos.inventory.model.filetransfer.common;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -19,11 +20,10 @@ public class PreProcessing {
     private CommandBeforeFile commandBeforeFile;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("commandBeforeOperation")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String commandBeforeOperation;
 
     /**
@@ -56,8 +56,6 @@ public class PreProcessing {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("commandBeforeOperation")
@@ -67,8 +65,6 @@ public class PreProcessing {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("commandBeforeOperation")

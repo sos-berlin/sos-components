@@ -3,7 +3,6 @@ package com.sos.inventory.model.filetransfer.fragments.cs;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -12,6 +11,8 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 
 /**
  * Credential store authentication. Provide either 'password' or 'keyFile'.
+ * <p>
+ * 
  * 
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -23,17 +24,19 @@ public class CredentialStoreAuthentication {
 
     /**
      * Password authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("password")
-    @JsonPropertyDescription("Password authentication.")
     private CredentialStoreAuthPassword password;
     /**
      * Key file authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("keyFile")
-    @JsonPropertyDescription("Key file authentication.")
     private CredentialStoreAuthKeyFile keyFile;
 
     /**
@@ -56,6 +59,8 @@ public class CredentialStoreAuthentication {
 
     /**
      * Password authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("password")
@@ -65,6 +70,8 @@ public class CredentialStoreAuthentication {
 
     /**
      * Password authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("password")
@@ -74,6 +81,8 @@ public class CredentialStoreAuthentication {
 
     /**
      * Key file authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("keyFile")
@@ -83,6 +92,8 @@ public class CredentialStoreAuthentication {
 
     /**
      * Key file authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("keyFile")

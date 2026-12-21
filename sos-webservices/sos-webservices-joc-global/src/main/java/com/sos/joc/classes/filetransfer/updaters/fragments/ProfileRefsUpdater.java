@@ -81,6 +81,12 @@ public class ProfileRefsUpdater extends AProtocolOrProfileFragmentRefsUpdater<Fi
         return dbLayer.getUsedFileTransferProfileAlternatives(name);
     }
 
+    @Override
+    protected void updateOtherTypesAlternatives(InventoryDBLayer dbLayer, DBItemInventoryConfiguration config, String newName,
+            List<DBItemInventoryConfiguration> items, Set<String> events) throws Exception {
+
+    }
+
     private void updateWorkflows(InventoryDBLayer dbLayer, DBItemInventoryConfiguration config, String newName,
             List<DBItemInventoryConfiguration> items, Set<String> events) throws Exception {
         Set<DBItemInventoryConfiguration> workflows = dbLayer.getUsedWorkflowsByFileTransferProfileName(config.getName());

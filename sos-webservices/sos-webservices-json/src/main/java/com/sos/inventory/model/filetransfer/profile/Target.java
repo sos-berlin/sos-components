@@ -3,6 +3,7 @@ package com.sos.inventory.model.filetransfer.profile;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.sos.inventory.model.filetransfer.profile.fragments.Fragment;
 import com.sos.inventory.model.filetransfer.profile.target.TargetOptions;
@@ -36,12 +37,11 @@ public class Target {
     private Fragment fragment;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
     @JsonProperty("directory")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String directory;
     /**
      * Target Options
@@ -98,8 +98,6 @@ public class Target {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
@@ -110,8 +108,6 @@ public class Target {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */

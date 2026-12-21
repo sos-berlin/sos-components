@@ -148,7 +148,8 @@ public class FileTransferUsedRefsDependencyResolver {
         JumpFragment f = (JumpFragment) JocInventory.content2IJSObject(item.getReferencedItem().getContent(), ConfigurationType.FT_FRAGMENT_JUMP);
 
         String name = "jump";
-        resolveCommonProtocolFragmentNames(dbLayer, item, allItemsGrouped, ConfigurationType.FT_FRAGMENT_JUMP, f, name);
+        // JumpFragment alternative names - SFTP fragment names
+        resolveCommonProtocolFragmentNames(dbLayer, item, allItemsGrouped, ConfigurationType.FT_FRAGMENT_SFTP, f, name);
         resolveName(
             dbLayer,
             item,
@@ -267,7 +268,7 @@ public class FileTransferUsedRefsDependencyResolver {
     }
 
     private static void resolveCommonProtocolFragmentNames(InventoryDBLayer dbLayer, ReferencedDbItem item,
-            Map<ConfigurationType, Set<DBItemInventoryConfiguration>> allItemsGrouped, ConfigurationType type, AProtocolFragment f,
+            Map<ConfigurationType, Set<DBItemInventoryConfiguration>> allItemsGrouped, ConfigurationType alternativeNameType, AProtocolFragment f,
             String fragmentTypeForLog) {
 
         // 1) 
@@ -290,7 +291,7 @@ public class FileTransferUsedRefsDependencyResolver {
         // 2) Alternative names
         if (!SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
             for (String alternative : f.getAlternativeFragmentNames()) {
-                resolveName(dbLayer, item, allItemsGrouped, type, alternative, fragmentTypeForLog + ".alternative");
+                resolveName(dbLayer, item, allItemsGrouped, alternativeNameType, alternative, fragmentTypeForLog + ".alternative");
             }
         }
     }

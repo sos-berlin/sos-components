@@ -3,7 +3,6 @@ package com.sos.inventory.model.filetransfer.fragments.protocol;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.sos.inventory.model.filetransfer.common.HttpHeaders;
 import com.sos.inventory.model.filetransfer.fragments.protocol.common.UrlConnection;
@@ -56,10 +55,11 @@ public class AHttpFragment
     private UrlConnection connection;
     /**
      * TLS configuration. Choose either a trusted store or an untrusted server.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("ssl")
-    @JsonPropertyDescription("TLS configuration. Choose either a trusted store or an untrusted server.")
     private Ssl ssl;
     /**
      * HTTP Headers
@@ -160,6 +160,8 @@ public class AHttpFragment
 
     /**
      * TLS configuration. Choose either a trusted store or an untrusted server.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("ssl")
@@ -169,6 +171,8 @@ public class AHttpFragment
 
     /**
      * TLS configuration. Choose either a trusted store or an untrusted server.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("ssl")

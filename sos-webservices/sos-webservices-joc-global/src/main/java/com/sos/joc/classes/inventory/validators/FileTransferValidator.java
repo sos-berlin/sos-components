@@ -102,7 +102,8 @@ public class FileTransferValidator {
     public static void validateJumpFragment(String configPath, IConfigurationObject config, InventoryDBLayer dbLayer) throws Exception {
         JumpFragment f = (JumpFragment) config;
 
-        checkCommonProtocolFragmentNames(dbLayer, ConfigurationType.FT_FRAGMENT_JUMP, configPath, f);
+        // JumpFragment alternative names - SFTP fragment names
+        checkCommonProtocolFragmentNames(dbLayer, ConfigurationType.FT_FRAGMENT_SFTP, configPath, f);
         checkName(dbLayer, ConfigurationType.FT_FRAGMENT_HTTP_PROXY, f.getHttpProxyFragmentName());
         checkName(dbLayer, ConfigurationType.FT_FRAGMENT_SOCKS_PROXY, f.getSocksProxyFragmentName());
     }
@@ -140,7 +141,7 @@ public class FileTransferValidator {
         }
 
         // 1) Alternative profile name
-        checkAlternativeNames(dbLayer, ConfigurationType.FT_PROFILE, configPath, Collections.singletonList(p.getAlternativeProfileName()));
+        checkAlternativeNames(dbLayer, ConfigurationType.FT_PROFILE, configPath, Collections.singletonList(p.getAlternativeProfileName()), null);
 
         // 2) Source
         if (p.getSource() == null) {  // Redundant to schema validation, but kept as a safety net.
@@ -189,16 +190,16 @@ public class FileTransferValidator {
         }
     }
 
-    private static void checkCommonProtocolFragmentNames(InventoryDBLayer dbLayer, ConfigurationType type, String configPath, AProtocolFragment f)
-            throws JocConfigurationException {
+    private static void checkCommonProtocolFragmentNames(InventoryDBLayer dbLayer, ConfigurationType alternativeNameType, String configPath,
+            AProtocolFragment f) throws JocConfigurationException {
         checkName(dbLayer, ConfigurationType.FT_FRAGMENT_CREDENTIAL_STORE, f.getCredentialStoreFragmentName());
         checkName(dbLayer, ConfigurationType.FT_FRAGMENT_DECRYPTION, f.getDecryptionFragmentName());
 
-        checkAlternativeNames(dbLayer, type, configPath, f.getAlternativeFragmentNames());
+        checkAlternativeNames(dbLayer, alternativeNameType, configPath, f.getAlternativeFragmentNames(), f);
     }
 
-    private static void checkAlternativeNames(InventoryDBLayer dbLayer, ConfigurationType type, String configPath, List<String> alternativeNames)
-            throws JocConfigurationException {
+    private static void checkAlternativeNames(InventoryDBLayer dbLayer, ConfigurationType type, String configPath, List<String> alternativeNames,
+            AProtocolFragment f) throws JocConfigurationException {
         if (SOSCollection.isEmpty(alternativeNames)) {
             return;
         }
@@ -209,7 +210,12 @@ public class FileTransferValidator {
             return;
         }
 
-        if (!SOSString.isEmpty(configPath)) {
+        boolean checkName = true;
+        if (f != null && f instanceof JumpFragment) {
+            checkName = false; // for jump fragments, alternative names are SFTP fragment names
+        }
+
+        if (checkName && !SOSString.isEmpty(configPath)) {
             String currentName = SOSPathUtils.getName(configPath);
             String equalName = filtered.stream().filter(a -> a.equalsIgnoreCase(currentName)).findFirst().orElse(null);
 

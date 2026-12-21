@@ -3,6 +3,7 @@ package com.sos.inventory.model.filetransfer.profile.common;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -24,21 +25,19 @@ public class Rename {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
     @JsonProperty("search")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String search;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
     @JsonProperty("replace")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String replace;
 
     /**
@@ -61,8 +60,6 @@ public class Rename {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
@@ -73,8 +70,6 @@ public class Rename {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
@@ -85,8 +80,6 @@ public class Rename {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
@@ -97,8 +90,6 @@ public class Rename {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */

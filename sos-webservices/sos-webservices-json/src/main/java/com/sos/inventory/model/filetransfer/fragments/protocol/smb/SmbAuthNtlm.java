@@ -3,6 +3,7 @@ package com.sos.inventory.model.filetransfer.fragments.protocol.smb;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -11,6 +12,8 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 
 /**
  * NTLM authentication.
+ * <p>
+ * 
  * 
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -23,29 +26,26 @@ public class SmbAuthNtlm {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
     @JsonProperty("account")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String account;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
     @JsonProperty("password")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String password;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("domain")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String domain;
 
     /**
@@ -70,8 +70,6 @@ public class SmbAuthNtlm {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
@@ -82,8 +80,6 @@ public class SmbAuthNtlm {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
@@ -94,8 +90,6 @@ public class SmbAuthNtlm {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
@@ -106,8 +100,6 @@ public class SmbAuthNtlm {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
@@ -118,8 +110,6 @@ public class SmbAuthNtlm {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("domain")
@@ -129,8 +119,6 @@ public class SmbAuthNtlm {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("domain")

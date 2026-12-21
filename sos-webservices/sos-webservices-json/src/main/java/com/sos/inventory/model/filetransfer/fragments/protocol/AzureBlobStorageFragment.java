@@ -3,7 +3,6 @@ package com.sos.inventory.model.filetransfer.fragments.protocol;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.sos.inventory.model.filetransfer.fragments.protocol.azure.AzureBSAuthentication;
 import org.apache.commons.lang3.builder.EqualsBuilder;
@@ -27,11 +26,12 @@ public class AzureBlobStorageFragment
 
     /**
      * Azure Blob Storage authentication. Provide either 'sharedKey' or 'sasToken'.
+     * <p>
+     * 
      * (Required)
      * 
      */
     @JsonProperty("authentication")
-    @JsonPropertyDescription("Azure Blob Storage authentication. Provide either 'sharedKey' or 'sasToken'.")
     private AzureBSAuthentication authentication;
 
     /**
@@ -52,6 +52,8 @@ public class AzureBlobStorageFragment
 
     /**
      * Azure Blob Storage authentication. Provide either 'sharedKey' or 'sasToken'.
+     * <p>
+     * 
      * (Required)
      * 
      */
@@ -62,6 +64,8 @@ public class AzureBlobStorageFragment
 
     /**
      * Azure Blob Storage authentication. Provide either 'sharedKey' or 'sasToken'.
+     * <p>
+     * 
      * (Required)
      * 
      */

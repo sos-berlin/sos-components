@@ -41,6 +41,9 @@ public abstract class AProtocolOrProfileFragmentRefsUpdater<F, R> {
 
     protected abstract List<DBItemInventoryConfiguration> getAlternatives(InventoryDBLayer dbLayer, String name) throws SOSHibernateException;
 
+    protected abstract void updateOtherTypesAlternatives(InventoryDBLayer dbLayer, DBItemInventoryConfiguration config, String newName,
+            List<DBItemInventoryConfiguration> items, Set<String> events) throws Exception;
+
     protected abstract List<DBItemInventoryConfiguration> getReferencedIn(InventoryDBLayer dbLayer, String name) throws SOSHibernateException;
 
     protected abstract boolean hasSourceFragmentRef(Source source);
@@ -88,7 +91,10 @@ public abstract class AProtocolOrProfileFragmentRefsUpdater<F, R> {
             }
         }
 
-        // 2) protocol fragments using jump or profiles
+        // 2) e.g. sftp fragments are alternative names for jump
+        updateOtherTypesAlternatives(dbLayer, config, newName, items, events);
+
+        // 3) protocol fragments using jump or profiles
         List<DBItemInventoryConfiguration> referencedIn = getReferencedIn(dbLayer, config.getName());
         if (!SOSCollection.isEmpty(referencedIn)) {
             for (DBItemInventoryConfiguration c : referencedIn) {
@@ -189,16 +195,15 @@ public abstract class AProtocolOrProfileFragmentRefsUpdater<F, R> {
             R srcFragment = getSourceFragmentRef(source);
             if (ACommonFragmentRefsUpdater.refNameEquals(config, getRefName(srcFragment))) {
                 if (isDebugEnabled) {
-                    LOGGER
-                        .debug(
-                            String
-                                .format(
+                    // @formatter:off
+                    LOGGER.debug(String.format(
                                     "[%s][%s][profile=%s][source.fragment.name=%s]new name=%s",
                                     getLogPrefix(),
                                     config.getTypeAsEnum(),
                                     referencedIn.getPath(),
                                     getRefName(srcFragment),
                                     newName));
+                    // @formatter:on
                 }
                 setRefName(srcFragment, newName);
                 changed = true;
@@ -209,16 +214,15 @@ public abstract class AProtocolOrProfileFragmentRefsUpdater<F, R> {
             R tgtFragment = getTargetFragmentRef(target);
             if (ACommonFragmentRefsUpdater.refNameEquals(config, getRefName(tgtFragment))) {
                 if (isDebugEnabled) {
-                    LOGGER
-                        .debug(
-                            String
-                                .format(
+                    // @formatter:off
+                    LOGGER.debug(String.format(
                                     "[%s][%s][profile=%s][target.fragment.name=%s]new name=%s",
                                     getLogPrefix(),
                                     config.getTypeAsEnum(),
                                     referencedIn.getPath(),
                                     getRefName(tgtFragment),
                                     newName));
+                    // @formatter:on
                 }
                 setRefName(tgtFragment, newName);
                 changed = true;
@@ -249,16 +253,15 @@ public abstract class AProtocolOrProfileFragmentRefsUpdater<F, R> {
         if (triggers.getOnError() != null) {
             if (ACommonFragmentRefsUpdater.refNameEquals(config, triggers.getOnError().getMailFragmentName())) {
                 if (isDebugEnabled) {
-                    LOGGER
-                        .debug(
-                            String
-                                .format(
+                    // @formatter:off
+                    LOGGER.debug(String.format(
                                     "[%s][%s][profile=%s][notificationTriggers.onError.mailFragmentName=%s]new name=%s",
                                     getLogPrefix(),
                                     config.getTypeAsEnum(),
                                     referencedIn.getPath(),
                                     triggers.getOnError().getMailFragmentName(),
                                     newName));
+                    // @formatter:on
                 }
                 triggers.getOnError().setMailFragmentName(newName);
                 changed = true;
@@ -267,16 +270,15 @@ public abstract class AProtocolOrProfileFragmentRefsUpdater<F, R> {
         if (triggers.getOnSuccess() != null) {
             if (ACommonFragmentRefsUpdater.refNameEquals(config, triggers.getOnSuccess().getMailFragmentName())) {
                 if (isDebugEnabled) {
-                    LOGGER
-                        .debug(
-                            String
-                                .format(
+                    // @formatter:off
+                    LOGGER.debug(String.format(
                                     "[%s][%s][profile=%s][notificationTriggers.onSuccess.mailFragmentName=%s]new name=%s",
                                     getLogPrefix(),
                                     config.getTypeAsEnum(),
                                     referencedIn.getPath(),
                                     triggers.getOnSuccess().getMailFragmentName(),
                                     newName));
+                    // @formatter:on
                 }
                 triggers.getOnSuccess().setMailFragmentName(newName);
                 changed = true;
@@ -285,16 +287,15 @@ public abstract class AProtocolOrProfileFragmentRefsUpdater<F, R> {
         if (triggers.getOnEmptyFiles() != null) {
             if (ACommonFragmentRefsUpdater.refNameEquals(config, triggers.getOnEmptyFiles().getMailFragmentName())) {
                 if (isDebugEnabled) {
-                    LOGGER
-                        .debug(
-                            String
-                                .format(
+                    // @formatter:off
+                    LOGGER.debug(String.format(
                                     "[%s][%s][profile=%s][notificationTriggers.onEmptyFiles.mailFragmentName=%s]new name=%s",
                                     getLogPrefix(),
                                     config.getTypeAsEnum(),
                                     referencedIn.getPath(),
                                     triggers.getOnEmptyFiles().getMailFragmentName(),
                                     newName));
+                    // @formatter:on
                 }
                 triggers.getOnEmptyFiles().setMailFragmentName(newName);
                 changed = true;

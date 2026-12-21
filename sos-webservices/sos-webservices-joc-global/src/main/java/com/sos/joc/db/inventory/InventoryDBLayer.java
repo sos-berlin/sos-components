@@ -2230,12 +2230,12 @@ public class InventoryDBLayer extends DBLayer {
         return getUsedFileTransferAlternatives(ConfigurationType.FT_FRAGMENT_HTTP, name);
     }
 
-    public List<DBItemInventoryConfiguration> getUsedFileTransferJumpFragmentAlternatives(String name) throws SOSHibernateException {
-        return getUsedFileTransferAlternatives(ConfigurationType.FT_FRAGMENT_JUMP, name);
-    }
-
     public List<DBItemInventoryConfiguration> getUsedFileTransferSftpFragmentAlternatives(String name) throws SOSHibernateException {
         return getUsedFileTransferAlternatives(ConfigurationType.FT_FRAGMENT_SFTP, name);
+    }
+
+    public List<DBItemInventoryConfiguration> getUsedFileTransferJumpSftpFragmentAlternatives(String name) throws SOSHibernateException {
+        return getUsedFileTransferAlternatives(ConfigurationType.FT_FRAGMENT_JUMP, name);
     }
 
     public List<DBItemInventoryConfiguration> getUsedFileTransferSmbFragmentAlternatives(String name) throws SOSHibernateException {
@@ -2266,19 +2266,18 @@ public class InventoryDBLayer extends DBLayer {
         return getSession().getResultList(query);
     }
 
-    /** List of configuration items that may reference a jump fragment, excluding JUMP itself
+    /** List of configuration items that may reference a jump fragment
      * 
      * @param jumpName
      * @return
      * @throws SOSHibernateException */
-    public List<DBItemInventoryConfiguration> getUsedFileTransferFragmentsByJumpFragmentNameExcludingSelf(String jumpName)
-            throws SOSHibernateException {
+    public List<DBItemInventoryConfiguration> getUsedFileTransferFragmentsByJumpFragmentName(String jumpName) throws SOSHibernateException {
         StringBuilder hql = new StringBuilder("from ").append(DBLayer.DBITEM_INV_CONFIGURATIONS);
         hql.append(" where type in (:types) and ");
         hql.append(SOSHibernateJsonValue.getFunction(ReturnType.SCALAR, "jsonContent", "$.jumpFragmentName")).append("=:name");
 
         Query<DBItemInventoryConfiguration> query = getSession().createQuery(hql.toString());
-        query.setParameterList("types", FileTransferHelper.getOtherFragmentsUsingJump());
+        query.setParameterList("types", FileTransferHelper.getFragmentsUsingJump());
         query.setParameter("name", jumpName);
         return getSession().getResultList(query);
     }

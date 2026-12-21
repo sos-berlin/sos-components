@@ -3,7 +3,6 @@ package com.sos.inventory.model.filetransfer.profile;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -26,24 +25,27 @@ public class NotificationTriggers {
 
     /**
      * Notification on error.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("onError")
-    @JsonPropertyDescription("Notification on error.")
     private NotificationTriggerOnError onError;
     /**
      * Notification on success.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("onSuccess")
-    @JsonPropertyDescription("Notification on success.")
     private NotificationTriggerOnSuccess onSuccess;
     /**
      * Notification when no files are found.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("onEmptyFiles")
-    @JsonPropertyDescription("Notification when no files are found.")
     private NotificationTriggerOnEmptyFiles onEmptyFiles;
 
     /**
@@ -68,6 +70,8 @@ public class NotificationTriggers {
 
     /**
      * Notification on error.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("onError")
@@ -77,6 +81,8 @@ public class NotificationTriggers {
 
     /**
      * Notification on error.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("onError")
@@ -86,6 +92,8 @@ public class NotificationTriggers {
 
     /**
      * Notification on success.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("onSuccess")
@@ -95,6 +103,8 @@ public class NotificationTriggers {
 
     /**
      * Notification on success.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("onSuccess")
@@ -104,6 +114,8 @@ public class NotificationTriggers {
 
     /**
      * Notification when no files are found.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("onEmptyFiles")
@@ -113,6 +125,8 @@ public class NotificationTriggers {
 
     /**
      * Notification when no files are found.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("onEmptyFiles")

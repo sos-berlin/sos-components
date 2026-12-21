@@ -1,9 +1,9 @@
 package com.sos.joc.classes.filetransfer.updaters.fragments;
 
 import java.util.List;
+import java.util.Set;
 
 import com.sos.commons.hibernate.exception.SOSHibernateException;
-import com.sos.commons.util.SOSCollection;
 import com.sos.inventory.model.filetransfer.fragments.protocol.JumpFragment;
 import com.sos.inventory.model.filetransfer.profile.Source;
 import com.sos.inventory.model.filetransfer.profile.Target;
@@ -11,6 +11,7 @@ import com.sos.joc.Globals;
 import com.sos.joc.db.inventory.DBItemInventoryConfiguration;
 import com.sos.joc.db.inventory.InventoryDBLayer;
 
+/** JumpFragment alternative names are handled by the SftpFragmentRefsUpdater.updateOtherTypesAlternatives */
 public class JumpFragmentRefsUpdater extends AProtocolOrProfileFragmentRefsUpdater<JumpFragment, String> {
 
     @Override
@@ -30,33 +31,33 @@ public class JumpFragmentRefsUpdater extends AProtocolOrProfileFragmentRefsUpdat
 
     @Override
     protected List<String> getAlternativeNames(JumpFragment f) {
-        return f.getAlternativeFragmentNames();
+        return null;
     }
 
     @Override
     protected boolean needsUpdateAlternativeName(JumpFragment f, String oldName) {
-        if (SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
-            return false;
-        }
-        return f.getAlternativeFragmentNames().stream().anyMatch(e -> e.equalsIgnoreCase(oldName));
+        return false;
     }
 
     @Override
     protected void setAlternativeName(JumpFragment f, String oldName, String newName) {
-        if (SOSCollection.isEmpty(f.getAlternativeFragmentNames())) {
-            return;
-        }
-        f.getAlternativeFragmentNames().replaceAll(n -> oldName.equalsIgnoreCase(n) ? newName : n);
+
     }
 
     @Override
     protected List<DBItemInventoryConfiguration> getAlternatives(InventoryDBLayer dbLayer, String name) throws SOSHibernateException {
-        return dbLayer.getUsedFileTransferJumpFragmentAlternatives(name);
+        return null;
+    }
+
+    @Override
+    protected void updateOtherTypesAlternatives(InventoryDBLayer dbLayer, DBItemInventoryConfiguration config, String newName,
+            List<DBItemInventoryConfiguration> items, Set<String> events) throws Exception {
+
     }
 
     @Override
     protected List<DBItemInventoryConfiguration> getReferencedIn(InventoryDBLayer dbLayer, String name) throws SOSHibernateException {
-        return dbLayer.getUsedFileTransferFragmentsByJumpFragmentNameExcludingSelf(name);
+        return dbLayer.getUsedFileTransferFragmentsByJumpFragmentName(name);
     }
 
     @Override

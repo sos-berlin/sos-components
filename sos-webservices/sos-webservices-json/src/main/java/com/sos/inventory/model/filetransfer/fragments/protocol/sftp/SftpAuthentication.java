@@ -28,12 +28,11 @@ public class SftpAuthentication {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
     @JsonProperty("account")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String account;
     /**
      * Preferred SFTP authentication methods: 'password,publickey' or 'publickey,password'. Or a single variable reference such as ${VAR}.
@@ -53,17 +52,19 @@ public class SftpAuthentication {
     private String requiredAuthentications;
     /**
      * Password authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("password")
-    @JsonPropertyDescription("Password authentication.")
     private SftpAuthPassword password;
     /**
      * Public key authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("publicKey")
-    @JsonPropertyDescription("Public key authentication.")
     private SftpAuthPublicKey publicKey;
 
     /**
@@ -92,8 +93,6 @@ public class SftpAuthentication {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
@@ -104,8 +103,6 @@ public class SftpAuthentication {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
@@ -160,6 +157,8 @@ public class SftpAuthentication {
 
     /**
      * Password authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("password")
@@ -169,6 +168,8 @@ public class SftpAuthentication {
 
     /**
      * Password authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("password")
@@ -178,6 +179,8 @@ public class SftpAuthentication {
 
     /**
      * Public key authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("publicKey")
@@ -187,6 +190,8 @@ public class SftpAuthentication {
 
     /**
      * Public key authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("publicKey")

@@ -73,11 +73,10 @@ public class JumpFragment
     private SftpAuthentication authentication;
     /**
      * Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("socketTimeout")
+    @JsonPropertyDescription("Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.")
     private String socketTimeout;
     /**
      * SSH keep-alive
@@ -89,42 +88,40 @@ public class JumpFragment
     private SftpKeepAlive keepAlive;
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("strictHostkeyChecking")
+    @JsonPropertyDescription("Fixed values: true, false. Or a single variable reference such as ${VAR}.")
     private String strictHostkeyChecking;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("configurationFile")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String configurationFile;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
+     * (Required)
      * 
      */
     @JsonProperty("yadeClientCommand")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String yadeClientCommand;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
+     * 
+     */
+    @JsonProperty("tempDirectoryParent")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
+    private String tempDirectoryParent;
+    /**
+     * SFTP processing options on the jump host.
      * <p>
      * 
      * 
      */
-    @JsonProperty("tempDirectoryParent")
-    private String tempDirectoryParent;
-    /**
-     * SFTP processing options on the jump host.
-     * 
-     */
     @JsonProperty("jumpProcessing")
-    @JsonPropertyDescription("SFTP processing options on the jump host.")
     private JumpProcessing jumpProcessing;
 
     /**
@@ -253,8 +250,6 @@ public class JumpFragment
 
     /**
      * Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("socketTimeout")
@@ -264,8 +259,6 @@ public class JumpFragment
 
     /**
      * Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("socketTimeout")
@@ -297,8 +290,6 @@ public class JumpFragment
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("strictHostkeyChecking")
@@ -308,8 +299,6 @@ public class JumpFragment
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("strictHostkeyChecking")
@@ -319,8 +308,6 @@ public class JumpFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("configurationFile")
@@ -330,8 +317,6 @@ public class JumpFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("configurationFile")
@@ -341,8 +326,7 @@ public class JumpFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
+     * (Required)
      * 
      */
     @JsonProperty("yadeClientCommand")
@@ -352,8 +336,7 @@ public class JumpFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
+     * (Required)
      * 
      */
     @JsonProperty("yadeClientCommand")
@@ -363,8 +346,6 @@ public class JumpFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("tempDirectoryParent")
@@ -374,8 +355,6 @@ public class JumpFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("tempDirectoryParent")
@@ -385,6 +364,8 @@ public class JumpFragment
 
     /**
      * SFTP processing options on the jump host.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("jumpProcessing")
@@ -394,6 +375,8 @@ public class JumpFragment
 
     /**
      * SFTP processing options on the jump host.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("jumpProcessing")

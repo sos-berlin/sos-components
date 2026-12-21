@@ -79,11 +79,10 @@ public class SftpFragment
     private SftpAuthentication authentication;
     /**
      * Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("socketTimeout")
+    @JsonPropertyDescription("Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.")
     private String socketTimeout;
     /**
      * SSH keep-alive
@@ -95,27 +94,24 @@ public class SftpFragment
     private SftpKeepAlive keepAlive;
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("strictHostkeyChecking")
+    @JsonPropertyDescription("Fixed values: true, false. Or a single variable reference such as ${VAR}.")
     private String strictHostkeyChecking;
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("disableAutoDetectShell")
+    @JsonPropertyDescription("Fixed values: true, false. Or a single variable reference such as ${VAR}.")
     private String disableAutoDetectShell;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("configurationFile")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String configurationFile;
 
     /**
@@ -264,8 +260,6 @@ public class SftpFragment
 
     /**
      * Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("socketTimeout")
@@ -275,8 +269,6 @@ public class SftpFragment
 
     /**
      * Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("socketTimeout")
@@ -308,8 +300,6 @@ public class SftpFragment
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("strictHostkeyChecking")
@@ -319,8 +309,6 @@ public class SftpFragment
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("strictHostkeyChecking")
@@ -330,8 +318,6 @@ public class SftpFragment
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("disableAutoDetectShell")
@@ -341,8 +327,6 @@ public class SftpFragment
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("disableAutoDetectShell")
@@ -352,8 +336,6 @@ public class SftpFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("configurationFile")
@@ -363,8 +345,6 @@ public class SftpFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("configurationFile")

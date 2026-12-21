@@ -3,7 +3,6 @@ package com.sos.inventory.model.filetransfer.fragments.protocol.smb;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -12,6 +11,8 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 
 /**
  * SMB authentication. Provide exactly one of 'anonymous', 'guest', 'ntlm', 'kerberos', 'spnego'.
+ * <p>
+ * 
  * 
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -26,38 +27,43 @@ public class SmbAuthentication {
 
     /**
      * Anonymous authentication (no credentials).
+     * <p>
+     * 
      * 
      */
     @JsonProperty("anonymous")
-    @JsonPropertyDescription("Anonymous authentication (no credentials).")
     private SmbAuthAnonymous anonymous;
     /**
      * Guest authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("guest")
-    @JsonPropertyDescription("Guest authentication.")
     private SmbAuthGuest guest;
     /**
      * NTLM authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("ntlm")
-    @JsonPropertyDescription("NTLM authentication.")
     private SmbAuthNtlm ntlm;
     /**
      * Kerberos authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("kerberos")
-    @JsonPropertyDescription("Kerberos authentication.")
     private SmbAuthKerberos kerberos;
     /**
      * SPNEGO authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("spnego")
-    @JsonPropertyDescription("SPNEGO authentication.")
     private SmbAuthSpnego spnego;
 
     /**
@@ -86,6 +92,8 @@ public class SmbAuthentication {
 
     /**
      * Anonymous authentication (no credentials).
+     * <p>
+     * 
      * 
      */
     @JsonProperty("anonymous")
@@ -95,6 +103,8 @@ public class SmbAuthentication {
 
     /**
      * Anonymous authentication (no credentials).
+     * <p>
+     * 
      * 
      */
     @JsonProperty("anonymous")
@@ -104,6 +114,8 @@ public class SmbAuthentication {
 
     /**
      * Guest authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("guest")
@@ -113,6 +125,8 @@ public class SmbAuthentication {
 
     /**
      * Guest authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("guest")
@@ -122,6 +136,8 @@ public class SmbAuthentication {
 
     /**
      * NTLM authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("ntlm")
@@ -131,6 +147,8 @@ public class SmbAuthentication {
 
     /**
      * NTLM authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("ntlm")
@@ -140,6 +158,8 @@ public class SmbAuthentication {
 
     /**
      * Kerberos authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("kerberos")
@@ -149,6 +169,8 @@ public class SmbAuthentication {
 
     /**
      * Kerberos authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("kerberos")
@@ -158,6 +180,8 @@ public class SmbAuthentication {
 
     /**
      * SPNEGO authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("spnego")
@@ -167,6 +191,8 @@ public class SmbAuthentication {
 
     /**
      * SPNEGO authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("spnego")

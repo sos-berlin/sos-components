@@ -3,6 +3,7 @@ package com.sos.inventory.model.filetransfer.fragments.mail;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -11,6 +12,8 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 
 /**
  * Mail header settings.
+ * <p>
+ * 
  * 
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -25,43 +28,38 @@ public class MailFragmentHeader {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("from")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String from;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("to")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String to;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("cc")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String cc;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("bcc")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String bcc;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("subject")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String subject;
 
     /**
@@ -90,8 +88,6 @@ public class MailFragmentHeader {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("from")
@@ -101,8 +97,6 @@ public class MailFragmentHeader {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("from")
@@ -112,8 +106,6 @@ public class MailFragmentHeader {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("to")
@@ -123,8 +115,6 @@ public class MailFragmentHeader {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("to")
@@ -134,8 +124,6 @@ public class MailFragmentHeader {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("cc")
@@ -145,8 +133,6 @@ public class MailFragmentHeader {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("cc")
@@ -156,8 +142,6 @@ public class MailFragmentHeader {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("bcc")
@@ -167,8 +151,6 @@ public class MailFragmentHeader {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("bcc")
@@ -178,8 +160,6 @@ public class MailFragmentHeader {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("subject")
@@ -189,8 +169,6 @@ public class MailFragmentHeader {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("subject")

@@ -3,6 +3,7 @@ package com.sos.inventory.model.filetransfer.fragments.protocol.sftp;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -24,20 +25,18 @@ public class SftpKeepAlive {
 
     /**
      * Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * (Required)
      * 
      */
     @JsonProperty("interval")
+    @JsonPropertyDescription("Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.")
     private String interval;
     /**
      * A positive integer (>= 1). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("maxAliveCount")
+    @JsonPropertyDescription("A positive integer (>= 1). Or a single variable reference such as ${VAR}.")
     private String maxAliveCount;
 
     /**
@@ -60,8 +59,6 @@ public class SftpKeepAlive {
 
     /**
      * Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * (Required)
      * 
      */
@@ -72,8 +69,6 @@ public class SftpKeepAlive {
 
     /**
      * Duration in seconds, human-readable format (e.g. 30s, 1m, 1h 30m). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * (Required)
      * 
      */
@@ -84,8 +79,6 @@ public class SftpKeepAlive {
 
     /**
      * A positive integer (>= 1). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("maxAliveCount")
@@ -95,8 +88,6 @@ public class SftpKeepAlive {
 
     /**
      * A positive integer (>= 1). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("maxAliveCount")

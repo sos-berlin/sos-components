@@ -1,6 +1,7 @@
 package com.sos.joc.classes.filetransfer.updaters.fragments;
 
 import java.util.List;
+import java.util.Set;
 
 import com.sos.commons.hibernate.exception.SOSHibernateException;
 import com.sos.commons.util.SOSCollection;
@@ -54,6 +55,12 @@ public class WebdavFragmentRefsUpdater extends AProtocolOrProfileFragmentRefsUpd
     @Override
     protected List<DBItemInventoryConfiguration> getAlternatives(InventoryDBLayer dbLayer, String name) throws SOSHibernateException {
         return dbLayer.getUsedFileTransferWebdavFragmentAlternatives(name);
+    }
+
+    @Override
+    protected void updateOtherTypesAlternatives(InventoryDBLayer dbLayer, DBItemInventoryConfiguration config, String newName,
+            List<DBItemInventoryConfiguration> items, Set<String> events) throws Exception {
+
     }
 
     @Override

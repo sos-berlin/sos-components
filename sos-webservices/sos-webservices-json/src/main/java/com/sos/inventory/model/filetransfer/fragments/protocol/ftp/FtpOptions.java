@@ -3,6 +3,7 @@ package com.sos.inventory.model.filetransfer.fragments.protocol.ftp;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -11,6 +12,8 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 
 /**
  * FTP-specific options.
+ * <p>
+ * 
  * 
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -21,11 +24,10 @@ public class FtpOptions {
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("passiveMode")
+    @JsonPropertyDescription("Fixed values: true, false. Or a single variable reference such as ${VAR}.")
     private String passiveMode;
 
     /**
@@ -46,8 +48,6 @@ public class FtpOptions {
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("passiveMode")
@@ -57,8 +57,6 @@ public class FtpOptions {
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("passiveMode")

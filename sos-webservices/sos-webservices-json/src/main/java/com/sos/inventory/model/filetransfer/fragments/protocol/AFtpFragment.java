@@ -73,10 +73,11 @@ public class AFtpFragment
     private BasicAuthentication authentication;
     /**
      * Optional FTP keep-alive settings. Omit the property to disable keep-alive.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("keepAlive")
-    @JsonPropertyDescription("Optional FTP keep-alive settings. Omit the property to disable keep-alive.")
     private FtpKeepAlive keepAlive;
     /**
      * FTP transfer mode. Fixed values: binary, ascii. Or a single variable reference such as ${VAR}.
@@ -224,6 +225,8 @@ public class AFtpFragment
 
     /**
      * Optional FTP keep-alive settings. Omit the property to disable keep-alive.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("keepAlive")
@@ -233,6 +236,8 @@ public class AFtpFragment
 
     /**
      * Optional FTP keep-alive settings. Omit the property to disable keep-alive.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("keepAlive")

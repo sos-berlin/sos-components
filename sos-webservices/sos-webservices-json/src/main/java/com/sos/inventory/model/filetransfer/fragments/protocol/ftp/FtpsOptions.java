@@ -13,6 +13,8 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 
 /**
  * FTPS-specific options.
+ * <p>
+ * 
  * 
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -33,11 +35,12 @@ public class FtpsOptions {
     private String securityMode;
     /**
      * TLS configuration. Choose either a trusted store or an untrusted server.
+     * <p>
+     * 
      * (Required)
      * 
      */
     @JsonProperty("ssl")
-    @JsonPropertyDescription("TLS configuration. Choose either a trusted store or an untrusted server.")
     private Ssl ssl;
 
     /**
@@ -82,6 +85,8 @@ public class FtpsOptions {
 
     /**
      * TLS configuration. Choose either a trusted store or an untrusted server.
+     * <p>
+     * 
      * (Required)
      * 
      */
@@ -92,6 +97,8 @@ public class FtpsOptions {
 
     /**
      * TLS configuration. Choose either a trusted store or an untrusted server.
+     * <p>
+     * 
      * (Required)
      * 
      */

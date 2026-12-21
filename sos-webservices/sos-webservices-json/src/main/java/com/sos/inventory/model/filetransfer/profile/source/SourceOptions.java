@@ -3,6 +3,7 @@ package com.sos.inventory.model.filetransfer.profile.source;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -33,11 +34,10 @@ public class SourceOptions {
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("disableErrorOnNoFilesFound")
+    @JsonPropertyDescription("Fixed values: true, false. Or a single variable reference such as ${VAR}.")
     private String disableErrorOnNoFilesFound;
     /**
      * Check Steady State
@@ -49,51 +49,45 @@ public class SourceOptions {
     private CheckSteadyState checkSteadyState;
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("checkIntegrityHash")
+    @JsonPropertyDescription("Fixed values: true, false. Or a single variable reference such as ${VAR}.")
     private String checkIntegrityHash;
     /**
      * A non-negative integer, -1, or a single variable reference such as ${VAR}. Used for MaxFiles.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("maxFiles")
+    @JsonPropertyDescription("A non-negative integer, -1, or a single variable reference such as ${VAR}. Used for MaxFiles.")
     private String maxFiles;
     /**
      * Seconds, day/second duration (e.g. 1d 30m), ISO-8601 datetime. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("minFileAge")
+    @JsonPropertyDescription("Seconds, day/second duration (e.g. 1d 30m), ISO-8601 datetime. Or a single variable reference such as ${VAR}.")
     private String minFileAge;
     /**
      * Seconds, day/second duration (e.g. 1d 30m), ISO-8601 datetime. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("maxFileAge")
+    @JsonPropertyDescription("Seconds, day/second duration (e.g. 1d 30m), ISO-8601 datetime. Or a single variable reference such as ${VAR}.")
     private String maxFileAge;
     /**
      * Byte count, human-readable file size (e.g. 1KB, 1.5MB, 1,5GB). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("minFileSize")
+    @JsonPropertyDescription("Byte count, human-readable file size (e.g. 1KB, 1.5MB, 1,5GB). Or a single variable reference such as ${VAR}.")
     private String minFileSize;
     /**
      * Byte count, human-readable file size (e.g. 1KB, 1.5MB, 1,5GB). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("maxFileSize")
+    @JsonPropertyDescription("Byte count, human-readable file size (e.g. 1KB, 1.5MB, 1,5GB). Or a single variable reference such as ${VAR}.")
     private String maxFileSize;
     /**
      * Polling
@@ -158,8 +152,6 @@ public class SourceOptions {
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("disableErrorOnNoFilesFound")
@@ -169,8 +161,6 @@ public class SourceOptions {
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("disableErrorOnNoFilesFound")
@@ -202,8 +192,6 @@ public class SourceOptions {
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("checkIntegrityHash")
@@ -213,8 +201,6 @@ public class SourceOptions {
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("checkIntegrityHash")
@@ -224,8 +210,6 @@ public class SourceOptions {
 
     /**
      * A non-negative integer, -1, or a single variable reference such as ${VAR}. Used for MaxFiles.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("maxFiles")
@@ -235,8 +219,6 @@ public class SourceOptions {
 
     /**
      * A non-negative integer, -1, or a single variable reference such as ${VAR}. Used for MaxFiles.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("maxFiles")
@@ -246,8 +228,6 @@ public class SourceOptions {
 
     /**
      * Seconds, day/second duration (e.g. 1d 30m), ISO-8601 datetime. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("minFileAge")
@@ -257,8 +237,6 @@ public class SourceOptions {
 
     /**
      * Seconds, day/second duration (e.g. 1d 30m), ISO-8601 datetime. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("minFileAge")
@@ -268,8 +246,6 @@ public class SourceOptions {
 
     /**
      * Seconds, day/second duration (e.g. 1d 30m), ISO-8601 datetime. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("maxFileAge")
@@ -279,8 +255,6 @@ public class SourceOptions {
 
     /**
      * Seconds, day/second duration (e.g. 1d 30m), ISO-8601 datetime. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("maxFileAge")
@@ -290,8 +264,6 @@ public class SourceOptions {
 
     /**
      * Byte count, human-readable file size (e.g. 1KB, 1.5MB, 1,5GB). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("minFileSize")
@@ -301,8 +273,6 @@ public class SourceOptions {
 
     /**
      * Byte count, human-readable file size (e.g. 1KB, 1.5MB, 1,5GB). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("minFileSize")
@@ -312,8 +282,6 @@ public class SourceOptions {
 
     /**
      * Byte count, human-readable file size (e.g. 1KB, 1.5MB, 1,5GB). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("maxFileSize")
@@ -323,8 +291,6 @@ public class SourceOptions {
 
     /**
      * Byte count, human-readable file size (e.g. 1KB, 1.5MB, 1,5GB). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("maxFileSize")

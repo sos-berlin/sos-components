@@ -12,6 +12,8 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 
 /**
  * Azure Blob Storage authentication. Provide either 'sharedKey' or 'sasToken'.
+ * <p>
+ * 
  * 
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -26,41 +28,40 @@ public class AzureBSAuthentication {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("accountName")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String accountName;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("containerName")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String containerName;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
+     * 
+     */
+    @JsonProperty("apiVersion")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
+    private String apiVersion;
+    /**
+     * Shared key authentication.
      * <p>
      * 
      * 
      */
-    @JsonProperty("apiVersion")
-    private String apiVersion;
-    /**
-     * Shared key authentication.
-     * 
-     */
     @JsonProperty("sharedKey")
-    @JsonPropertyDescription("Shared key authentication.")
     private AzureBSAuthSharedKey sharedKey;
     /**
      * SAS token authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("sasToken")
-    @JsonPropertyDescription("SAS token authentication.")
     private AzureBSAuthSasToken sasToken;
 
     /**
@@ -89,8 +90,6 @@ public class AzureBSAuthentication {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("accountName")
@@ -100,8 +99,6 @@ public class AzureBSAuthentication {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("accountName")
@@ -111,8 +108,6 @@ public class AzureBSAuthentication {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("containerName")
@@ -122,8 +117,6 @@ public class AzureBSAuthentication {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("containerName")
@@ -133,8 +126,6 @@ public class AzureBSAuthentication {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("apiVersion")
@@ -144,8 +135,6 @@ public class AzureBSAuthentication {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("apiVersion")
@@ -155,6 +144,8 @@ public class AzureBSAuthentication {
 
     /**
      * Shared key authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("sharedKey")
@@ -164,6 +155,8 @@ public class AzureBSAuthentication {
 
     /**
      * Shared key authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("sharedKey")
@@ -173,6 +166,8 @@ public class AzureBSAuthentication {
 
     /**
      * SAS token authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("sasToken")
@@ -182,6 +177,8 @@ public class AzureBSAuthentication {
 
     /**
      * SAS token authentication.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("sasToken")

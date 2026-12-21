@@ -203,52 +203,63 @@ public class FileTransferHelper {
     }
 
     /** Returns the protocol fragment types that can reference a jump fragment.<br />
-     * The JUMP type itself is excluded.
-     *
-     * @return list of configuration types that may reference a jump fragment, excluding JUMP itself */
-    public static List<ConfigurationType> getOtherFragmentsUsingJump() {
+    *
+     * @return list of configuration types that may reference a jump fragment */
+    public static List<Integer> getFragmentsUsingJump() {
         return Arrays
             .asList(
-                ConfigurationType.FT_FRAGMENT_AZURE_BLOB_STORAGE,
-                ConfigurationType.FT_FRAGMENT_FTP,
-                ConfigurationType.FT_FRAGMENT_SFTP,
-                ConfigurationType.FT_FRAGMENT_HTTP,
-                ConfigurationType.FT_FRAGMENT_WEBDAV);
+                ConfigurationType.FT_FRAGMENT_AZURE_BLOB_STORAGE.intValue(),
+                ConfigurationType.FT_FRAGMENT_FTP.intValue(),
+                ConfigurationType.FT_FRAGMENT_SFTP.intValue(),
+                ConfigurationType.FT_FRAGMENT_HTTP.intValue(),
+                ConfigurationType.FT_FRAGMENT_WEBDAV.intValue());
     }
 
     /** Returns the fragment types that can reference a credential store fragment.<br />
      *
      * @return list of configuration types that may reference a credential store fragment */
-    public static List<ConfigurationType> getFragmentsUsingCredentialStore() {
+    public static List<Integer> getFragmentsUsingCredentialStore() {
         return Arrays
             .asList(
-                ConfigurationType.FT_FRAGMENT_JUMP,
-                ConfigurationType.FT_FRAGMENT_AZURE_BLOB_STORAGE,
-                ConfigurationType.FT_FRAGMENT_FTP,
-                ConfigurationType.FT_FRAGMENT_SFTP,
-                ConfigurationType.FT_FRAGMENT_HTTP,
-                ConfigurationType.FT_FRAGMENT_WEBDAV);
+                ConfigurationType.FT_FRAGMENT_JUMP.intValue(),
+                ConfigurationType.FT_FRAGMENT_AZURE_BLOB_STORAGE.intValue(),
+                ConfigurationType.FT_FRAGMENT_FTP.intValue(),
+                ConfigurationType.FT_FRAGMENT_SFTP.intValue(),
+                ConfigurationType.FT_FRAGMENT_SMB.intValue(),
+                ConfigurationType.FT_FRAGMENT_HTTP.intValue(),
+                ConfigurationType.FT_FRAGMENT_WEBDAV.intValue());
     }
 
     /** Returns the fragment types that can reference a decryption fragment.<br />
      *
      * @return list of configuration types that may reference a decryption fragment */
-    public static List<ConfigurationType> getFragmentsUsingDecryption() {
+    public static List<Integer> getFragmentsUsingDecryption() {
         return getFragmentsUsingCredentialStore();
     }
 
     /** Returns the fragment types that can reference a HTTP proxy fragment.<br />
      *
      * @return list of configuration types that may reference a HTTP proxy fragment */
-    public static List<ConfigurationType> getFragmentsUsingHttpProxy() {
-        return getFragmentsUsingCredentialStore();
+    public static List<Integer> getFragmentsUsingHttpProxy() {
+        return Arrays
+            .asList(
+                ConfigurationType.FT_FRAGMENT_JUMP.intValue(),
+                ConfigurationType.FT_FRAGMENT_AZURE_BLOB_STORAGE.intValue(),
+                ConfigurationType.FT_FRAGMENT_FTP.intValue(),
+                ConfigurationType.FT_FRAGMENT_SFTP.intValue(),
+                ConfigurationType.FT_FRAGMENT_HTTP.intValue(),
+                ConfigurationType.FT_FRAGMENT_WEBDAV.intValue());
     }
 
     /** Returns the fragment types that can reference a SOCKS proxy fragment.<br />
      *
      * @return list of configuration types that may reference a SOCKS proxy fragment */
-    public static List<ConfigurationType> getFragmentsUsingSocksProxy() {
-        return Arrays.asList(ConfigurationType.FT_FRAGMENT_JUMP, ConfigurationType.FT_FRAGMENT_FTP, ConfigurationType.FT_FRAGMENT_SFTP);
+    public static List<Integer> getFragmentsUsingSocksProxy() {
+        return Arrays
+            .asList(
+                ConfigurationType.FT_FRAGMENT_JUMP.intValue(),
+                ConfigurationType.FT_FRAGMENT_FTP.intValue(),
+                ConfigurationType.FT_FRAGMENT_SFTP.intValue());
     }
 
     // String variableValue = "toFile( '{....}', '*.json' )";

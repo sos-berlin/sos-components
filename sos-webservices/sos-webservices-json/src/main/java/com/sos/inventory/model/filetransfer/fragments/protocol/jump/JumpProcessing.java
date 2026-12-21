@@ -12,6 +12,8 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 
 /**
  * SFTP processing options on the jump host.
+ * <p>
+ * 
  * 
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -22,7 +24,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 public class JumpProcessing {
 
     /**
-     * SSH processing options.
+     * Processing options.
      * <p>
      * 
      * 
@@ -57,7 +59,7 @@ public class JumpProcessing {
     }
 
     /**
-     * SSH processing options.
+     * Processing options.
      * <p>
      * 
      * 
@@ -68,7 +70,7 @@ public class JumpProcessing {
     }
 
     /**
-     * SSH processing options.
+     * Processing options.
      * <p>
      * 
      * 

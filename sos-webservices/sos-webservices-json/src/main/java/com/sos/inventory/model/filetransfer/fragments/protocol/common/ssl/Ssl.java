@@ -3,6 +3,7 @@ package com.sos.inventory.model.filetransfer.fragments.protocol.common.ssl;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -11,6 +12,8 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 
 /**
  * TLS configuration. Choose either a trusted store or an untrusted server.
+ * <p>
+ * 
  * 
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -26,12 +29,11 @@ public class Ssl {
     @JsonProperty("untrusted")
     private Untrusted untrusted;
     /**
-     * Comma-separated list of TLS protocol names (e.g. TLSv1.2,TLSv1.3). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
+     * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
      * 
      */
     @JsonProperty("enabledProtocols")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String enabledProtocols;
 
     /**
@@ -75,9 +77,7 @@ public class Ssl {
     }
 
     /**
-     * Comma-separated list of TLS protocol names (e.g. TLSv1.2,TLSv1.3). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
+     * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
      * 
      */
     @JsonProperty("enabledProtocols")
@@ -86,9 +86,7 @@ public class Ssl {
     }
 
     /**
-     * Comma-separated list of TLS protocol names (e.g. TLSv1.2,TLSv1.3). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
+     * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
      * 
      */
     @JsonProperty("enabledProtocols")

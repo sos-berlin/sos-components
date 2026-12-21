@@ -46,10 +46,12 @@ public class AProtocolFragment
     private String decryptionFragmentName;
     /**
      * Alternative protocol fragment names.
+     * <p>
+     * Names of other protocol fragments of the same type. Exception: for jump fragments, these are SFTP fragment names.
      * 
      */
     @JsonProperty("alternativeFragmentNames")
-    @JsonPropertyDescription("Alternative protocol fragment names.")
+    @JsonPropertyDescription("Names of other protocol fragments of the same type. Exception: for jump fragments, these are SFTP fragment names.")
     private List<String> alternativeFragmentNames = null;
 
     /**
@@ -118,6 +120,8 @@ public class AProtocolFragment
 
     /**
      * Alternative protocol fragment names.
+     * <p>
+     * Names of other protocol fragments of the same type. Exception: for jump fragments, these are SFTP fragment names.
      * 
      */
     @JsonProperty("alternativeFragmentNames")
@@ -127,6 +131,8 @@ public class AProtocolFragment
 
     /**
      * Alternative protocol fragment names.
+     * <p>
+     * Names of other protocol fragments of the same type. Exception: for jump fragments, these are SFTP fragment names.
      * 
      */
     @JsonProperty("alternativeFragmentNames")

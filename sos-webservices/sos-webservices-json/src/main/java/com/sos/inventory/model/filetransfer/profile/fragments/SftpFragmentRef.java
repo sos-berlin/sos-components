@@ -47,11 +47,10 @@ public class SftpFragmentRef
     private Rename rename;
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("useZlibCompression")
+    @JsonPropertyDescription("Fixed values: true, false. Or a single variable reference such as ${VAR}.")
     private String useZlibCompression;
 
     /**
@@ -120,8 +119,6 @@ public class SftpFragmentRef
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("useZlibCompression")
@@ -131,8 +128,6 @@ public class SftpFragmentRef
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("useZlibCompression")

@@ -80,13 +80,14 @@ public class FileTransferRelatedResourceImplTest {
         f.setConnection(bc);
         SftpAuthentication sa = new SftpAuthentication();
         sa.setAccount("my_user");
+        sa.setPreferredAuthentications("${MY_VAR}");
         SftpAuthPublicKey pk = new SftpAuthPublicKey("pk.file", null);
         sa.setPublicKey(pk);
         f.setAuthentication(sa);
 
         f.setAlternativeFragmentNames(new ArrayList<String>());
         f.getAlternativeFragmentNames().add("my_sftp_fragment_1");
-        f.getAlternativeFragmentNames().add("my_sftp_fragment_11");
+        //f.getAlternativeFragmentNames().add("my_sftp_fragment_11");
 
         ConfigurationObject in = new ConfigurationObject();
         in.setPath("/filetransfer/my_sftp_fragment_2");
@@ -199,9 +200,9 @@ public class FileTransferRelatedResourceImplTest {
         h.setHibernateConfigurationFileFromWebservicesGlobal("hibernate.cfg.mysql.xml");
 
         com.sos.joc.model.inventory.rename.RequestFilter f = new com.sos.joc.model.inventory.rename.RequestFilter();
-        f.setNewPath("/filetransfer/mySftp");
+        f.setNewPath("/filetransfer/my_sftp_fragment_2");
         f.setObjectType(ConfigurationType.FT_FRAGMENT_SFTP);
-        f.setPath("/filetransfer/mySftpR");
+        f.setPath("/filetransfer/my_sftp_fragment_22");
 
         try {
             h.init();

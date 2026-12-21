@@ -64,11 +64,10 @@ public class Profile
     private NotificationTriggers notificationTriggers;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("systemPropertyFile")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String systemPropertyFile;
 
     /**
@@ -185,8 +184,6 @@ public class Profile
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("systemPropertyFile")
@@ -196,8 +193,6 @@ public class Profile
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("systemPropertyFile")

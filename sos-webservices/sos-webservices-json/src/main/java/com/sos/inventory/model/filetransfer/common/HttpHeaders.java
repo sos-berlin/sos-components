@@ -1,19 +1,21 @@
 
 package com.sos.inventory.model.filetransfer.common;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
+
+import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.apache.commons.lang3.builder.HashCodeBuilder;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import org.apache.commons.lang3.builder.EqualsBuilder;
-import org.apache.commons.lang3.builder.HashCodeBuilder;
-import org.apache.commons.lang3.builder.ToStringBuilder;
 
-
-/**
+/** Manually maintained. Do not regenerate from schema.
+ * <p>
  * HTTP Headers
  * <p>
  * 
@@ -26,7 +28,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 public class HttpHeaders {
 
     @JsonIgnore
-    private Map<String, String> additionalProperties = new HashMap<String, String>();
+    private Map<String, String> additionalProperties = new LinkedHashMap<String, String>();
 
     @JsonAnyGetter
     public Map<String, String> getAdditionalProperties() {

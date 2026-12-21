@@ -3,7 +3,6 @@ package com.sos.inventory.model.filetransfer.fragments.protocol;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.sos.inventory.model.filetransfer.fragments.protocol.ftp.FtpOptions;
 import com.sos.inventory.model.filetransfer.fragments.protocol.ftp.FtpsOptions;
@@ -29,17 +28,19 @@ public class FtpFragment
 
     /**
      * FTP-specific options.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("ftp")
-    @JsonPropertyDescription("FTP-specific options.")
     private FtpOptions ftp;
     /**
      * FTPS-specific options.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("ftps")
-    @JsonPropertyDescription("FTPS-specific options.")
     private FtpsOptions ftps;
 
     /**
@@ -62,6 +63,8 @@ public class FtpFragment
 
     /**
      * FTP-specific options.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("ftp")
@@ -71,6 +74,8 @@ public class FtpFragment
 
     /**
      * FTP-specific options.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("ftp")
@@ -80,6 +85,8 @@ public class FtpFragment
 
     /**
      * FTPS-specific options.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("ftps")
@@ -89,6 +96,8 @@ public class FtpFragment
 
     /**
      * FTPS-specific options.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("ftps")

@@ -3,6 +3,7 @@ package com.sos.inventory.model.filetransfer.profile.source;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -17,21 +18,19 @@ public class CheckResultSetCount {
 
     /**
      * A non-negative integer (digits only). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * (Required)
      * 
      */
     @JsonProperty("expectedCount")
+    @JsonPropertyDescription("A non-negative integer (digits only). Or a single variable reference such as ${VAR}.")
     private String expectedCount;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
     @JsonProperty("raiseErrorIf")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String raiseErrorIf;
 
     /**
@@ -54,8 +53,6 @@ public class CheckResultSetCount {
 
     /**
      * A non-negative integer (digits only). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * (Required)
      * 
      */
@@ -66,8 +63,6 @@ public class CheckResultSetCount {
 
     /**
      * A non-negative integer (digits only). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * (Required)
      * 
      */
@@ -78,8 +73,6 @@ public class CheckResultSetCount {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
@@ -90,8 +83,6 @@ public class CheckResultSetCount {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */

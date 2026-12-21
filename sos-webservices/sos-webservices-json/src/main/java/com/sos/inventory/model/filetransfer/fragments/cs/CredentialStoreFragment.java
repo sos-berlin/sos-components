@@ -29,28 +29,27 @@ public class CredentialStoreFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
     @JsonProperty("file")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String file;
     /**
      * Credential store authentication. Provide either 'password' or 'keyFile'.
+     * <p>
+     * 
      * (Required)
      * 
      */
     @JsonProperty("authentication")
-    @JsonPropertyDescription("Credential store authentication. Provide either 'password' or 'keyFile'.")
     private CredentialStoreAuthentication authentication;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("entryPath")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String entryPath;
 
     /**
@@ -75,8 +74,6 @@ public class CredentialStoreFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
@@ -87,8 +84,6 @@ public class CredentialStoreFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * (Required)
      * 
      */
@@ -99,6 +94,8 @@ public class CredentialStoreFragment
 
     /**
      * Credential store authentication. Provide either 'password' or 'keyFile'.
+     * <p>
+     * 
      * (Required)
      * 
      */
@@ -109,6 +106,8 @@ public class CredentialStoreFragment
 
     /**
      * Credential store authentication. Provide either 'password' or 'keyFile'.
+     * <p>
+     * 
      * (Required)
      * 
      */
@@ -119,8 +118,6 @@ public class CredentialStoreFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("entryPath")
@@ -130,8 +127,6 @@ public class CredentialStoreFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("entryPath")

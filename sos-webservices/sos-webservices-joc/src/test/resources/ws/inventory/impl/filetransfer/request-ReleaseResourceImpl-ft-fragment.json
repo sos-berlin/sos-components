@@ -3,7 +3,7 @@
 	"update": [
 		{
 			"objectType": "FT_FRAGMENT_SFTP",
-			"path": "/filetransfer/my_sftp_fragment_2"
+			"path": "/filetransfer/my_sftp_fragment_1"
 		}
 	]
 }

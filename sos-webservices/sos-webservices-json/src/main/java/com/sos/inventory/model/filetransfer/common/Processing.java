@@ -3,6 +3,7 @@ package com.sos.inventory.model.filetransfer.common;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -10,7 +11,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 
 
 /**
- * SSH processing options.
+ * Processing options.
  * <p>
  * 
  * 
@@ -29,11 +30,10 @@ public class Processing {
     private PostProcessing postProcessing;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("commandDelimiter")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String commandDelimiter;
 
     /**
@@ -78,8 +78,6 @@ public class Processing {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("commandDelimiter")
@@ -89,8 +87,6 @@ public class Processing {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("commandDelimiter")

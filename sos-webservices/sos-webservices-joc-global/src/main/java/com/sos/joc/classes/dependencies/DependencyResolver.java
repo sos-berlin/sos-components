@@ -216,7 +216,7 @@ public class DependencyResolver {
                         add(ConfigurationType.FT_FRAGMENT_HTTP_PROXY);
                         add(ConfigurationType.FT_FRAGMENT_SOCKS_PROXY);
 
-                        add(ConfigurationType.FT_FRAGMENT_JUMP); // self - alternative name
+                        add(ConfigurationType.FT_FRAGMENT_SFTP); // SFTP fragment alternative name
                     }
                 }));
                 put(ConfigurationType.FT_FRAGMENT_SFTP, Collections.unmodifiableSet(new HashSet<ConfigurationType>() {

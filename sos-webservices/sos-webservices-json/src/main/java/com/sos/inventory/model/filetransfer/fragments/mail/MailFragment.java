@@ -33,34 +33,34 @@ public class MailFragment
 
     /**
      * Names of Job Resources that provide mail settings.
+     * <p>
+     * 
      * (Required)
      * 
      */
     @JsonProperty("jobResourceNames")
-    @JsonPropertyDescription("Names of Job Resources that provide mail settings.")
     private List<String> jobResourceNames = null;
     /**
      * Mail header settings.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("header")
-    @JsonPropertyDescription("Mail header settings.")
     private MailFragmentHeader header;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("attachment")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String attachment;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("body")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String body;
     /**
      * Specifies the MIME type of the mail body.
@@ -108,6 +108,8 @@ public class MailFragment
 
     /**
      * Names of Job Resources that provide mail settings.
+     * <p>
+     * 
      * (Required)
      * 
      */
@@ -118,6 +120,8 @@ public class MailFragment
 
     /**
      * Names of Job Resources that provide mail settings.
+     * <p>
+     * 
      * (Required)
      * 
      */
@@ -128,6 +132,8 @@ public class MailFragment
 
     /**
      * Mail header settings.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("header")
@@ -137,6 +143,8 @@ public class MailFragment
 
     /**
      * Mail header settings.
+     * <p>
+     * 
      * 
      */
     @JsonProperty("header")
@@ -146,8 +154,6 @@ public class MailFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("attachment")
@@ -157,8 +163,6 @@ public class MailFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("attachment")
@@ -168,8 +172,6 @@ public class MailFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("body")
@@ -179,8 +181,6 @@ public class MailFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("body")

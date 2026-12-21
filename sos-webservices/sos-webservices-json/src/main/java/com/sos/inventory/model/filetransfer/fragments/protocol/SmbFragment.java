@@ -30,27 +30,28 @@ public class SmbFragment
 
     /**
      * SMB connection settings.
+     * <p>
+     * 
      * (Required)
      * 
      */
     @JsonProperty("connection")
-    @JsonPropertyDescription("SMB connection settings.")
     private SmbConnection connection;
     /**
      * SMB authentication. Provide exactly one of 'anonymous', 'guest', 'ntlm', 'kerberos', 'spnego'.
+     * <p>
+     * 
      * (Required)
      * 
      */
     @JsonProperty("authentication")
-    @JsonPropertyDescription("SMB authentication. Provide exactly one of 'anonymous', 'guest', 'ntlm', 'kerberos', 'spnego'.")
     private SmbAuthentication authentication;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("configurationFile")
+    @JsonPropertyDescription("Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.")
     private String configurationFile;
 
     /**
@@ -75,6 +76,8 @@ public class SmbFragment
 
     /**
      * SMB connection settings.
+     * <p>
+     * 
      * (Required)
      * 
      */
@@ -85,6 +88,8 @@ public class SmbFragment
 
     /**
      * SMB connection settings.
+     * <p>
+     * 
      * (Required)
      * 
      */
@@ -95,6 +100,8 @@ public class SmbFragment
 
     /**
      * SMB authentication. Provide exactly one of 'anonymous', 'guest', 'ntlm', 'kerberos', 'spnego'.
+     * <p>
+     * 
      * (Required)
      * 
      */
@@ -105,6 +112,8 @@ public class SmbFragment
 
     /**
      * SMB authentication. Provide exactly one of 'anonymous', 'guest', 'ntlm', 'kerberos', 'spnego'.
+     * <p>
+     * 
      * (Required)
      * 
      */
@@ -115,8 +124,6 @@ public class SmbFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("configurationFile")
@@ -126,8 +133,6 @@ public class SmbFragment
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("configurationFile")

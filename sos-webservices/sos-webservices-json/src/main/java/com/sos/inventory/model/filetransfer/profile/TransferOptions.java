@@ -3,6 +3,7 @@ package com.sos.inventory.model.filetransfer.profile;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.sos.inventory.model.filetransfer.common.RetryOnConnectionError;
 import org.apache.commons.lang3.builder.EqualsBuilder;
@@ -26,19 +27,17 @@ public class TransferOptions {
 
     /**
      * A non-negative integer (digits only). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("bufferSize")
+    @JsonPropertyDescription("A non-negative integer (digits only). Or a single variable reference such as ${VAR}.")
     private String bufferSize;
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("transactional")
+    @JsonPropertyDescription("Fixed values: true, false. Or a single variable reference such as ${VAR}.")
     private String transactional;
     /**
      * Retry On Connection Error
@@ -71,8 +70,6 @@ public class TransferOptions {
 
     /**
      * A non-negative integer (digits only). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("bufferSize")
@@ -82,8 +79,6 @@ public class TransferOptions {
 
     /**
      * A non-negative integer (digits only). Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("bufferSize")
@@ -93,8 +88,6 @@ public class TransferOptions {
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("transactional")
@@ -104,8 +97,6 @@ public class TransferOptions {
 
     /**
      * Fixed values: true, false. Or a single variable reference such as ${VAR}.
-     * <p>
-     * 
      * 
      */
     @JsonProperty("transactional")
