@@ -1,0 +1,42 @@
+{
+	"jobschedulerId": "",
+	"configuration": {
+		"version": "1.7.2",
+		"alternativeProfileName": "alternative profile ref",
+		"operation": "COPY",
+		"source": {
+			"fragment": {
+				"local": {
+					"credentialStoreFragmentName": "cs ref",
+					"processing": {
+						"postProcessing": {
+							"commandAfterFile": "command after file"
+						}
+					}
+				}
+			},
+			"sourceFileOptions": {
+				"selection": {
+					"fileSpec": {
+						"fileSpec": ".*"
+					}
+				}
+			}
+		},
+		"target": {
+			"fragment": {
+				"sftp": {
+					"name": "sftp fragment ref"
+				}
+			},
+			"directory": "my target dir",
+			"targetFileOptions": {
+				"appendFiles": "true"
+			}
+		}
+	},
+	"path": "/profile",
+	"id": 1,
+	"valid": false,
+	"objectType": "FT_PROFILE"
+}

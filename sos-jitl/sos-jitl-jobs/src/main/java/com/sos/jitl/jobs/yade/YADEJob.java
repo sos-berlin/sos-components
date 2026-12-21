@@ -10,7 +10,6 @@ import com.sos.js7.job.OrderProcessStep;
 import com.sos.yade.engine.YADEEngine;
 import com.sos.yade.engine.commons.YADEOutcomeHistory;
 import com.sos.yade.engine.commons.arguments.loaders.AYADEArgumentsLoader;
-import com.sos.yade.engine.commons.arguments.loaders.xml.YADEXMLArgumentsLoader;
 import com.sos.yade.engine.exceptions.YADEEngineException;
 
 public class YADEJob extends Job<YADEJobArguments> {
@@ -30,14 +29,18 @@ public class YADEJob extends Job<YADEJobArguments> {
         }
 
         YADEJobArguments args = step.getDeclaredArguments();
-        YADEXMLArgumentsLoader argsLoader = null;
+        AYADEArgumentsLoader argsLoader = null;
         List<ProviderFile> files = null;
         Throwable exception = null;
         try {
             // Load Arguments from Settings XML
-            argsLoader = new YADEXMLArgumentsLoader().load(step.getLogger(), args.getSettings().getValue(), args.getProfile().getValue(), args
-                    .getAlternativeProfile().getValue(), step.getAllArgumentsAsNameStringValueMap(), args.getSettingsReplacerCaseSensitive()
-                            .getValue(), args.getSettingsReplacerKeepUnresolved().getValue());
+            argsLoader = AYADEArgumentsLoader
+                .createInstance(
+                    args.getSettings().getValue(),
+                    step.getAllArgumentsAsNameStringValueMap(),
+                    args.getSettingsReplacerCaseSensitive().getValue(),
+                    args.getSettingsReplacerKeepUnresolved().getValue())
+                .load(step.getLogger(), args.getProfile().getValue(), args.getAlternativeProfile().getValue());
 
             // Set YADE parallelism/logSshjTraceUnfiltered/logSshjAsync from the Job Arguments
             argsLoader.getArgs().getParallelism().setValue(args.getParallelism().getValue());

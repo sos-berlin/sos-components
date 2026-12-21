@@ -96,8 +96,10 @@ public class YADEClientBannerWriter {
             }
 
             Map<String, List<YADEProviderFile>> groupedByState = FileStateUtils.getGroupedByState(targetDelegator, files, getDefaultState(args));
-            boolean needsDetails = groupedByState.keySet().stream().anyMatch(k -> k.contains(formatState(TransferEntryState.ROLLED_BACK)) || k
-                    .contains(formatState(TransferEntryState.FAILED)));
+            boolean needsDetails = groupedByState
+                .keySet()
+                .stream()
+                .anyMatch(k -> k.contains(formatState(TransferEntryState.ROLLED_BACK)) || k.contains(formatState(TransferEntryState.FAILED)));
 
             groupedByState.forEach((state, fileList) -> {
                 l.add(formatState(state) + "=" + fileList.size());
@@ -341,8 +343,10 @@ public class YADEClientBannerWriter {
         logger.info(sb);
         if (logger.isDebugEnabled()) {
             // Source Arguments
-            logger.debug(YADEArgumentsHelper.toString(logger, label, sourceArgs, Collections.singleton(sourceArgs.getProvider().getClass()
-                    .getSimpleName())));
+            logger
+                .debug(
+                    YADEArgumentsHelper
+                        .toString(logger, label, sourceArgs, Collections.singleton(sourceArgs.getProvider().getClass().getSimpleName())));
             debugProviderDetails(logger, "", "", label, sourceArgs.getProvider(), false);
         }
     }
@@ -475,8 +479,10 @@ public class YADEClientBannerWriter {
         logger.info(sb);
         if (logger.isDebugEnabled()) {
             // Target Arguments
-            logger.debug(YADEArgumentsHelper.toString(logger, label, targetArgs, Collections.singleton(targetArgs.getProvider().getClass()
-                    .getSimpleName())));
+            logger
+                .debug(
+                    YADEArgumentsHelper
+                        .toString(logger, label, targetArgs, Collections.singleton(targetArgs.getProvider().getClass().getSimpleName())));
             debugProviderDetails(logger, "", "", label, targetArgs.getProvider(), false);
         }
     }
@@ -523,8 +529,10 @@ public class YADEClientBannerWriter {
         indent = "    " + indent;
 
         // JumpHost Arguments
-        logger.debug(indent + prefix + YADEArgumentsHelper.toString(logger, YADEJumpHostArguments.LABEL, args, Collections.singleton(args
-                .getProvider().getClass().getSimpleName())));
+        logger
+            .debug(
+                indent + prefix + YADEArgumentsHelper
+                    .toString(logger, YADEJumpHostArguments.LABEL, args, Collections.singleton(args.getProvider().getClass().getSimpleName())));
 
         debugProviderDetails(logger, indent, prefix, YADEJumpHostArguments.LABEL, args.getProvider(), isAlternatives);
     }

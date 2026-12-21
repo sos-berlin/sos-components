@@ -22,19 +22,40 @@ public enum ConfigurationType {
     INCLUDESCRIPT(12),
     DEPLOYMENTDESCRIPTOR(13),
     DESCRIPTORFOLDER(14),
-    REPORT(15);
+    REPORT(15),
+    // FileTransfer: Total range 70-89
+    // FileTransfer: Non-protocol Fragments (70–74)
+    FT_FRAGMENT_CREDENTIAL_STORE(70),
+    FT_FRAGMENT_DECRYPTION(71),
+    FT_FRAGMENT_MAIL(72),
+    FT_FRAGMENT_HTTP_PROXY(73),
+    FT_FRAGMENT_SOCKS_PROXY(74),
+    // FileTransfer: Protocol fragments (75–81)
+    FT_FRAGMENT_AZURE_BLOB_STORAGE(75),
+    FT_FRAGMENT_FTP(76),
+    FT_FRAGMENT_HTTP(77),
+    FT_FRAGMENT_JUMP(78),
+    FT_FRAGMENT_SFTP(79),
+    FT_FRAGMENT_SMB(80),
+    FT_FRAGMENT_WEBDAV(81),
+    // Reserve 82–88 for future
+    // FileTransfer: JobResource per profile
+    FT_PROFILE(89);
+
+    // 99 - see com.sos.joc.model.audit.ObjectType.ORDER
+    
     private final Integer intValue;
     private final static Map<String, ConfigurationType> CONSTANTS = new HashMap<String, ConfigurationType>();
     private final static Map<Integer, ConfigurationType> INTCONSTANTS = new HashMap<Integer, ConfigurationType>();
 
     static {
-        for (ConfigurationType c: values()) {
+        for (ConfigurationType c : values()) {
             CONSTANTS.put(c.name(), c);
         }
     }
 
     static {
-        for (ConfigurationType c: values()) {
+        for (ConfigurationType c : values()) {
             INTCONSTANTS.put(c.intValue, c);
         }
     }

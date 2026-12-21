@@ -54,5 +54,5 @@ public class StoreConfigurationResourceImplTest {
             h.destroy();
         }
     }
-
+    
 }

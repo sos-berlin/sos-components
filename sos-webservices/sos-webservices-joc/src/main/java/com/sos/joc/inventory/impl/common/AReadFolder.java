@@ -32,6 +32,7 @@ import com.sos.joc.model.common.Folder;
 import com.sos.joc.model.inventory.common.ConfigurationType;
 import com.sos.joc.model.inventory.common.RequestFolder;
 import com.sos.joc.model.inventory.common.ResponseFolder;
+import com.sos.joc.model.inventory.common.ResponseFolderFileTransfer;
 import com.sos.joc.model.inventory.common.ResponseFolderItem;
 
 import io.vavr.control.Either;
@@ -56,14 +57,16 @@ public abstract class AReadFolder extends JOCResourceImpl {
             }
 
             boolean forTrash = INVENTORY_TRASH_IMPL_PATH.equals(action) || DESCRIPTOR_TRASH_IMPL_PATH.equals(action);
-            List<InventoryTreeFolderItem> items = dbLayer.getConfigurationsByFolder(in.getPath(), in.getRecursive() == Boolean.TRUE, configTypes, in
-                    .getOnlyValidObjects(), forTrash);
+            List<InventoryTreeFolderItem> items = dbLayer
+                .getConfigurationsByFolder(in.getPath(), in.getRecursive() == Boolean.TRUE, configTypes, in.getOnlyValidObjects(), forTrash);
 
             ResponseFolder folder = new ResponseFolder();
             folder.setDeliveryDate(Date.from(Instant.now()));
             folder.setPath(in.getPath());
 
+
             if (items != null && !items.isEmpty()) {
+                
                 boolean withSync = action.equals(INVENTORY_IMPL_PATH) && in.getControllerId() != null && !in.getControllerId().isEmpty();
                 JControllerState currentstate = null;
                 Map<Integer, Map<Long, String>> deloyedNames = Collections.emptyMap();
@@ -83,7 +86,7 @@ public abstract class AReadFolder extends JOCResourceImpl {
                         ProblemHelper.postExceptionEventIfExist(Either.left(e), null, getJocError(), null);
                     }
                 }
-
+                
                 Map<String, Set<String>> workflowsPerSchedule = Collections.emptyMap();
                 if (!in.getForInventory()) {
                     Set<String> scheduleNames = items.stream()
@@ -92,7 +95,8 @@ public abstract class AReadFolder extends JOCResourceImpl {
                         .collect(Collectors.toSet());
                     workflowsPerSchedule = dbLayer.getWorkflowsPerReleasedSchedules(scheduleNames);
                 }
-
+                
+                ResponseFolderFileTransfer fileTransfer = new ResponseFolderFileTransfer();
                 for (InventoryTreeFolderItem item : items) {
                     ResponseFolderItem config = item.toResponseFolderItem();
                     if (config == null) {// e.g. unknown type
@@ -136,7 +140,6 @@ public abstract class AReadFolder extends JOCResourceImpl {
                         }
                     }
                     
-                    config.setWorkflowNames(null);
                     if (type != null) {
                         switch (type) {
                         case WORKFLOW:
@@ -185,6 +188,45 @@ public abstract class AReadFolder extends JOCResourceImpl {
                         case FOLDER:
                             // folder.getFolders().add(config);
                             break;
+                        case FT_FRAGMENT_CREDENTIAL_STORE:
+                            fileTransfer.getCredentialStoreFragments().add(config);
+                            break;
+                        case FT_FRAGMENT_DECRYPTION:
+                            fileTransfer.getDecryptionFragments().add(config);
+                            break;
+                        case FT_FRAGMENT_MAIL:
+                            fileTransfer.getMailFragments().add(config);
+                            break;
+                        case FT_FRAGMENT_HTTP_PROXY:
+                            fileTransfer.getHttpProxyFragments().add(config);
+                            break;
+                        case FT_FRAGMENT_SOCKS_PROXY:
+                            fileTransfer.getSocksProxyFragments().add(config);
+                            break;
+                        case FT_FRAGMENT_AZURE_BLOB_STORAGE:
+                            fileTransfer.getAzureBlobStorageFragments().add(config);
+                            break;
+                        case FT_FRAGMENT_FTP:
+                            fileTransfer.getFtpFragments().add(config);
+                            break;
+                        case FT_FRAGMENT_HTTP:
+                            fileTransfer.getHttpFragments().add(config);
+                            break;
+                        case FT_FRAGMENT_JUMP:
+                            fileTransfer.getJumpFragments().add(config);
+                            break;
+                        case FT_FRAGMENT_SFTP:
+                            fileTransfer.getSftpFragments().add(config);
+                            break;
+                        case FT_FRAGMENT_SMB:
+                            fileTransfer.getSmbFragments().add(config);
+                            break;
+                        case FT_FRAGMENT_WEBDAV:
+                            fileTransfer.getWebdavFragments().add(config);
+                            break;
+                        case FT_PROFILE:
+                            fileTransfer.getProfiles().add(config);
+                            break;
                         default:
                             break;
                         }
@@ -204,7 +246,8 @@ public abstract class AReadFolder extends JOCResourceImpl {
                     folder.setCalendars(null);
                     folder.setReports(null);
                     folder.setDeploymentDescriptors(null);
-                    
+                    folder.setFileTransfer(null);
+
                 } else {
 
                     folder.setWorkflows(sort(folder.getWorkflows()));
@@ -219,6 +262,7 @@ public abstract class AReadFolder extends JOCResourceImpl {
                     folder.setCalendars(sort(folder.getCalendars()));
                     folder.setReports(sort(folder.getReports()));
                     folder.setDeploymentDescriptors(sort(folder.getDeploymentDescriptors()));
+                    folder.setFileTransfer(sort(fileTransfer));
                     // folder.setFolders(sort(folder.getFolders()));
                 }
             }
@@ -248,6 +292,25 @@ public abstract class AReadFolder extends JOCResourceImpl {
             return set;
         }
         return set.stream().sorted(Comparator.comparing(ResponseFolderItem::getPath)).collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    private ResponseFolderFileTransfer sort(ResponseFolderFileTransfer fileTransfer) {
+        fileTransfer.setCredentialStoreFragments(sort(fileTransfer.getCredentialStoreFragments()));
+        fileTransfer.setDecryptionFragments(sort(fileTransfer.getDecryptionFragments()));
+        fileTransfer.setMailFragments(sort(fileTransfer.getMailFragments()));
+        fileTransfer.setHttpProxyFragments(sort(fileTransfer.getHttpProxyFragments()));
+        fileTransfer.setSocksProxyFragments(sort(fileTransfer.getSocksProxyFragments()));
+
+        fileTransfer.setAzureBlobStorageFragments(sort(fileTransfer.getAzureBlobStorageFragments()));
+        fileTransfer.setFtpFragments(sort(fileTransfer.getFtpFragments()));
+        fileTransfer.setHttpFragments(sort(fileTransfer.getHttpFragments()));
+        fileTransfer.setJumpFragments(sort(fileTransfer.getJumpFragments()));
+        fileTransfer.setSftpFragments(sort(fileTransfer.getSftpFragments()));
+        fileTransfer.setSmbFragments(sort(fileTransfer.getSmbFragments()));
+        fileTransfer.setWebdavFragments(sort(fileTransfer.getWebdavFragments()));
+
+        fileTransfer.setProfiles(sort(fileTransfer.getProfiles()));
+        return fileTransfer;
     }
 
     public JOCDefaultResponse checkPermissions(final RequestFolder in, boolean permission, AuthFolders authFolders) throws Exception {

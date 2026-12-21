@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Set;
 
 import com.sos.commons.util.SOSCLIArgumentsParser;
-import com.sos.commons.util.SOSPath;
 import com.sos.commons.util.SOSString;
 import com.sos.commons.util.arguments.base.SOSArgument;
 import com.sos.commons.util.loggers.base.ISOSLogger;
@@ -26,7 +25,6 @@ import com.sos.yade.engine.commons.YADEReturnCode;
 import com.sos.yade.engine.commons.arguments.YADEArguments;
 import com.sos.yade.engine.commons.arguments.YADESourceArguments;
 import com.sos.yade.engine.commons.arguments.loaders.AYADEArgumentsLoader;
-import com.sos.yade.engine.commons.arguments.loaders.xml.YADEXMLArgumentsLoader;
 import com.sos.yade.engine.exceptions.YADEEngineException;
 import com.sos.yade.engine.exceptions.YADEEngineSettingsLoadException;
 
@@ -63,7 +61,7 @@ public class YADEEngineMain {
         logger = new Slf4jLogger();
 
         String historyReturnValuesFile = null;
-        YADEXMLArgumentsLoader argsLoader = null;
+        AYADEArgumentsLoader argsLoader = null;
         List<ProviderFile> files = null;
         Throwable exception = null;
         try {
@@ -80,20 +78,31 @@ public class YADEEngineMain {
 
             historyReturnValuesFile = normalizedArgs.get(STARTUP_ARG_RETURN_VALUES);
 
-            Path settings = SOSPath.toAbsoluteNormalizedPath(getRequiredArgumentValue(normalizedArgs, YADEArguments.STARTUP_ARG_SETTINGS));
+            Path settings = Paths.get(getRequiredArgumentValue(normalizedArgs, YADEArguments.STARTUP_ARG_SETTINGS));
             String profile = getRequiredArgumentValue(normalizedArgs, YADEArguments.STARTUP_ARG_PROFILE);
             String alternativeProfile = normalizedArgs.get(YADEArguments.STARTUP_ARG_ALTERNATIVE_PROFILE);
-            Boolean settingsReplacerCaseSensitive = getBooleanValue(normalizedArgs, YADEArguments.STARTUP_ARG_SETTINGS_REPLACER_CASE_SENSITIVE,
-                    YADEArguments.STARTUP_ARG_SETTINGS_REPLACER_CASE_SENSITIVE_DEFAULT);
-            Boolean settingsReplacerKeepUnresolved = getBooleanValue(normalizedArgs, YADEArguments.STARTUP_ARG_SETTINGS_REPLACER_KEEP_UNRESOLVED,
-                    YADEArguments.STARTUP_ARG_SETTINGS_REPLACER_KEEP_UNRESOLVED_DEFAULT);
+            Boolean settingsReplacerCaseSensitive = getBooleanValue(
+                normalizedArgs,
+                YADEArguments.STARTUP_ARG_SETTINGS_REPLACER_CASE_SENSITIVE,
+                YADEArguments.STARTUP_ARG_SETTINGS_REPLACER_CASE_SENSITIVE_DEFAULT);
+            Boolean settingsReplacerKeepUnresolved = getBooleanValue(
+                normalizedArgs,
+                YADEArguments.STARTUP_ARG_SETTINGS_REPLACER_KEEP_UNRESOLVED,
+                YADEArguments.STARTUP_ARG_SETTINGS_REPLACER_KEEP_UNRESOLVED_DEFAULT);
 
-            // Load XML Settings file configuration
-            argsLoader = new YADEXMLArgumentsLoader().load(logger, settings, profile, alternativeProfile, System.getenv(),
-                    settingsReplacerCaseSensitive, settingsReplacerKeepUnresolved);
+            // Load settings file configuration
+            argsLoader = AYADEArgumentsLoader
+                .createInstance(settings, System.getenv(), settingsReplacerCaseSensitive, settingsReplacerKeepUnresolved)
+                .load(logger, profile, alternativeProfile);
 
-            argsLoader.getArgs().getParallelism().setValue(getIntegerValue(normalizedArgs, YADEArguments.STARTUP_ARG_PARALLELISM, String.valueOf(
-                    YADEArguments.STARTUP_ARG_PARALLELISM_DEFAULT)));
+            argsLoader
+                .getArgs()
+                .getParallelism()
+                .setValue(
+                    getIntegerValue(
+                        normalizedArgs,
+                        YADEArguments.STARTUP_ARG_PARALLELISM,
+                        String.valueOf(YADEArguments.STARTUP_ARG_PARALLELISM_DEFAULT)));
             // Overrides some settings with the CLI Arguments
             applyOverrides(argsLoader, normalizedArgs);
 
@@ -202,10 +211,19 @@ public class YADEEngineMain {
                 logger.debug("[writeHistoryToReturnValuesFile][%s]...", historyReturnValuesFile);
             }
             String serialized = YADEOutcomeHistory.get(argsLoader, files, exception);
-            try (BufferedWriter writer = Files.newBufferedWriter(Paths.get(historyReturnValuesFile), StandardCharsets.UTF_8,
-                    StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
-                writer.write(new StringBuilder(Yade.JOB_ARGUMENT_NAME_RETURN_VALUES).append("=").append(serialized).append(System.lineSeparator())
-                        .toString());
+            try (BufferedWriter writer = Files
+                .newBufferedWriter(
+                    Paths.get(historyReturnValuesFile),
+                    StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND)) {
+                writer
+                    .write(
+                        new StringBuilder(Yade.JOB_ARGUMENT_NAME_RETURN_VALUES)
+                            .append("=")
+                            .append(serialized)
+                            .append(System.lineSeparator())
+                            .toString());
                 writer.flush();
             }
         } catch (Exception e) {
@@ -232,21 +250,33 @@ public class YADEEngineMain {
         printArgumentUsage(YADEArguments.STARTUP_ARG_PROXY_SOCKS_RESOLVE_HOSTNAME, "<true|false>", null);
 
         System.out.println("    Processing Options:");
-        printArgumentUsage(YADEArguments.STARTUP_ARG_SETTINGS_REPLACER_CASE_SENSITIVE, "<boolean>", "default: "
-                + YADEArguments.STARTUP_ARG_SETTINGS_REPLACER_CASE_SENSITIVE_DEFAULT);
-        printArgumentUsage(YADEArguments.STARTUP_ARG_SETTINGS_REPLACER_KEEP_UNRESOLVED, "<boolean>", "default: "
-                + YADEArguments.STARTUP_ARG_SETTINGS_REPLACER_KEEP_UNRESOLVED_DEFAULT);
+        printArgumentUsage(
+            YADEArguments.STARTUP_ARG_SETTINGS_REPLACER_CASE_SENSITIVE,
+            "<boolean>",
+            "default: " + YADEArguments.STARTUP_ARG_SETTINGS_REPLACER_CASE_SENSITIVE_DEFAULT);
+        printArgumentUsage(
+            YADEArguments.STARTUP_ARG_SETTINGS_REPLACER_KEEP_UNRESOLVED,
+            "<boolean>",
+            "default: " + YADEArguments.STARTUP_ARG_SETTINGS_REPLACER_KEEP_UNRESOLVED_DEFAULT);
         printArgumentUsage(YADEArguments.STARTUP_ARG_PARALLELISM, "<integer>", "default: " + YADEArguments.STARTUP_ARG_PARALLELISM_DEFAULT);
 
         System.out.println("    Simulation Options (connectivity fault injection for testing purposes):");
-        printArgumentUsage(YADEArguments.STARTUP_ARG_SOURCE_SIM_CONN_FAULTS, "<seconds>", "default: none" + "\n" + String.format("%-54s%s", "",
-                "<seconds> supports integer or float values, decimal separator: '.' or ',', e.g.:") + "\n" + String.format("%-60s%s", "",
-                        "1 - inject one connectivity fault on the Source after 1s") + "\n" + String.format("%-60s%s", "",
-                                "0.5;2.5;3 - inject connectivity faults 3 times on the Source (after 0.5s, then 2.5s, then 3s)"));
-        printArgumentUsage(YADEArguments.STARTUP_ARG_TARGET_SIM_CONN_FAULTS, "<seconds>", "default: none" + "\n" + String.format("%-54s%s", "",
-                "<seconds> - same format as --source-sim-conn-faults, applied to the Target provider"));
-        printArgumentUsage(YADEArguments.STARTUP_ARG_SIM_CONN_FAULTS, "<seconds>", "shorthand for source AND target connectivity faults, e.g.:" + "\n"
-                + String.format("%-60s%s", "", "0.2;2 - inject faults for both providers at the same intervals"));
+        printArgumentUsage(
+            YADEArguments.STARTUP_ARG_SOURCE_SIM_CONN_FAULTS,
+            "<seconds>",
+            "default: none" + "\n" + String.format("%-54s%s", "", "<seconds> supports integer or float values, decimal separator: '.' or ',', e.g.:")
+                    + "\n" + String.format("%-60s%s", "", "1 - inject one connectivity fault on the Source after 1s") + "\n" + String
+                        .format("%-60s%s", "", "0.5;2.5;3 - inject connectivity faults 3 times on the Source (after 0.5s, then 2.5s, then 3s)"));
+        printArgumentUsage(
+            YADEArguments.STARTUP_ARG_TARGET_SIM_CONN_FAULTS,
+            "<seconds>",
+            "default: none" + "\n" + String
+                .format("%-54s%s", "", "<seconds> - same format as --source-sim-conn-faults, applied to the Target provider"));
+        printArgumentUsage(
+            YADEArguments.STARTUP_ARG_SIM_CONN_FAULTS,
+            "<seconds>",
+            "shorthand for source AND target connectivity faults, e.g.:" + "\n" + String
+                .format("%-60s%s", "", "0.2;2 - inject faults for both providers at the same intervals"));
 
         System.out.println("    Switches:");
         printArgumentUsage("-" + STARTUP_SWITCH_HELP_1 + " | --" + STARTUP_SWITCH_HELP_2, null, "displays usage", false);

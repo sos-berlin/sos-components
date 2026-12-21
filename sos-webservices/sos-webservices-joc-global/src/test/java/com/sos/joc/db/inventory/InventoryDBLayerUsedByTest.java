@@ -14,6 +14,7 @@ import com.sos.commons.hibernate.SOSHibernate;
 import com.sos.commons.hibernate.SOSHibernateFactory;
 import com.sos.commons.hibernate.SOSHibernateSession;
 import com.sos.joc.db.DBLayer;
+import com.sos.joc.model.inventory.common.ConfigurationType;
 
 public class InventoryDBLayerUsedByTest {
 
@@ -85,6 +86,41 @@ public class InventoryDBLayerUsedByTest {
             wn.add("workflow2");
             items = dbLayer.getUsedSchedulesByWorkflowNames(wn);
             LOGGER.info(String.format("[getUsedSchedulesByWorkflowNames]found=%s", items.size()));
+            for (DBItemInventoryConfiguration item : items) {
+                LOGGER.info("---" + SOSHibernate.toString(item));
+            }
+
+            session.commit();
+        } catch (Exception e) {
+            try {
+                session.rollback();
+            } catch (Throwable ex) {
+            }
+            throw e;
+        } finally {
+            if (session != null) {
+                session.close();
+            }
+            if (factory != null) {
+                factory.close();
+            }
+        }
+    }
+
+    @Ignore
+    @Test
+    public void testUsedFileTransferAlternatives() throws Exception {
+        SOSHibernateFactory factory = null;
+        SOSHibernateSession session = null;
+        String name = "my_sftp_fragment_1";
+        try {
+            factory = createFactory();
+            session = factory.openStatelessSession();
+            InventoryDBLayer dbLayer = new InventoryDBLayer(session);
+            session.beginTransaction();
+
+            List<DBItemInventoryConfiguration> items = dbLayer.getUsedFileTransferAlternatives(ConfigurationType.FT_FRAGMENT_SFTP, name);
+            LOGGER.info(String.format("[testUsedFileTransferAlternatives][name=%s]found=%s", name, items.size()));
             for (DBItemInventoryConfiguration item : items) {
                 LOGGER.info("---" + SOSHibernate.toString(item));
             }

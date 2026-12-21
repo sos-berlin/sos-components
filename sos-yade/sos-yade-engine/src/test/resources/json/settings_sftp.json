@@ -1,0 +1,52 @@
+{
+	"settings": {
+		"profileName": "ft_jr_profile",
+		"sftpFragments": {
+			"my_sftp_fragment_2": {
+				"connection": {
+					"hostname": "sftp_host"
+				},
+				"authentication": {
+					"account": "my_user",
+					"publicKey": {
+						"file": "pk.file"
+					}
+				}
+			}
+		}
+	},
+	"profile": {
+		"source": {
+			"fragment": {
+				"local": {
+					"processing": {
+						"postProcessing": {
+							"commandAfterFile": {
+								"command": "command after file"
+							}
+						}
+					}
+				}
+			},
+			"selection": {
+				"fileSpec": {
+					"fileSpec": ".*",
+					"directory": "src/test/resources"
+				}
+			},
+			"options": {}
+		},
+		"target": {
+			"fragment": {
+				"sftp": {
+					"name": "my_sftp_fragment_2"
+				}
+			},
+			"directory": "my target dir",
+			"options": {
+				"appendFiles": "true"
+			}
+		},
+		"operation": "COPY"
+	}
+}

@@ -9,7 +9,6 @@ import org.w3c.dom.NodeList;
 import com.sos.commons.util.loggers.base.ISOSLogger;
 import com.sos.commons.vfs.ssh.commons.SSHProviderArguments;
 import com.sos.yade.engine.commons.arguments.YADEJumpHostArguments;
-import com.sos.yade.engine.commons.arguments.YADESourceTargetArguments;
 
 public class YADEXMLFragmentsProtocolFragmentJumpHelper {
 
@@ -20,11 +19,15 @@ public class YADEXMLFragmentsProtocolFragmentJumpHelper {
 
         argsLoader.initializeJumpHostArgsIfNull();
         argsLoader.getJumpHostArgs().getConfiguredOnSource().setValue(isSource);
-        setSourceOrTargetLabel(logger, argsLoader, isSource);
+        argsLoader.setSourceOrTargetLabel(logger, isSource);
 
         // YADE1 - compatibility
         // Parse before Pre/Post-Processing because this value is used to split commands
-        YADEXMLProfileHelper.parseProcessingCommandDelimiter(argsLoader, fragment, argsLoader.getJumpHostArgs().getCommands().getCommandDelimiter(),
+        YADEXMLProfileHelper
+            .parseProcessingCommandDelimiter(
+                argsLoader,
+                fragment,
+                argsLoader.getJumpHostArgs().getCommands().getCommandDelimiter(),
                 "JumpCommandDelimiter");
 
         NodeList nl = fragment.getChildNodes();
@@ -82,8 +85,8 @@ public class YADEXMLFragmentsProtocolFragmentJumpHelper {
                     YADEXMLFragmentsProtocolFragmentHelper.parseBasicConnection(logger, argsLoader, argsLoader.getJumpHostArgs().getProvider(), n);
                     break;
                 case "SSHAuthentication":
-                    YADEXMLFragmentsProtocolFragmentHelper.parseSFTPSSHAuthentication(logger, argsLoader, argsLoader.getJumpHostArgs().getProvider(),
-                            n);
+                    YADEXMLFragmentsProtocolFragmentHelper
+                        .parseSFTPSSHAuthentication(logger, argsLoader, argsLoader.getJumpHostArgs().getProvider(), n);
                     break;
 
                 case "YADEClientCommand": // JS7 - YADE-626
@@ -126,8 +129,8 @@ public class YADEXMLFragmentsProtocolFragmentJumpHelper {
     private static void parseSFTPProcessing(ISOSLogger logger, YADEXMLArgumentsLoader argsLoader, YADEJumpHostArguments args, Node sftpProcessing)
             throws Exception {
         // Parse before Pre/Post-Processing because this value is used to split commands
-        YADEXMLProfileHelper.parseProcessingCommandDelimiter(argsLoader, sftpProcessing, args.getCommands().getCommandDelimiter(),
-                "ProcessingCommandDelimiter");
+        YADEXMLProfileHelper
+            .parseProcessingCommandDelimiter(argsLoader, sftpProcessing, args.getCommands().getCommandDelimiter(), "ProcessingCommandDelimiter");
 
         NodeList nl = sftpProcessing.getChildNodes();
         for (int i = 0; i < nl.getLength(); i++) {
@@ -148,13 +151,6 @@ public class YADEXMLFragmentsProtocolFragmentJumpHelper {
         }
     }
 
-    private static void setSourceOrTargetLabel(ISOSLogger logger, YADEXMLArgumentsLoader argsLoader, boolean isSource) {
-        YADESourceTargetArguments args = isSource ? argsLoader.getSourceArgs() : argsLoader.getTargetArgs();
-        if (args != null) {
-            args.getLabel().setValue(args.getLabel().getValue() + " (via " + YADEJumpHostArguments.LABEL + ")");
-        }
-    }
-
     private static void parseAlternativeSFTPFragments(ISOSLogger logger, YADEXMLArgumentsLoader argsLoader, YADEJumpHostArguments args, Node fragment,
             Node alternativeFragmentRef, boolean isSource) throws Exception {
 
@@ -167,15 +163,19 @@ public class YADEXMLFragmentsProtocolFragmentJumpHelper {
 
                 if (args.getProvider().keyEquals(refId)) {
                     if (logger.isDebugEnabled()) {
-                        logger.debug("[jump][parseAlternativeSFTPFragments][" + args.getProvider().getKey().getValue() + "][skip " + refId
-                                + "]same fragment/alternative");
+                        logger
+                            .debug(
+                                "[jump][parseAlternativeSFTPFragments][" + args.getProvider().getKey().getValue() + "][skip " + refId
+                                        + "]same fragment/alternative");
                     }
                     continue;
                 }
                 if (!VISITED_ALTERNATIVES.add(refId)) {
                     if (logger.isDebugEnabled()) {
-                        logger.debug("[jump][parseAlternativeSFTPFragments][" + args.getProvider().getKey().getValue() + "][skip " + refId
-                                + "][already visited]" + args.getProvider().getAlternativesAsString());
+                        logger
+                            .debug(
+                                "[jump][parseAlternativeSFTPFragments][" + args.getProvider().getKey().getValue() + "][skip " + refId
+                                        + "][already visited]" + args.getProvider().getAlternativesAsString());
                     }
                     continue;
                 }
@@ -192,8 +192,11 @@ public class YADEXMLFragmentsProtocolFragmentJumpHelper {
                     args.getProvider().mergeNestedAlternatives(alternative);
 
                     if (logger.isDebugEnabled()) {
-                        logger.debug("[jump][parseAlternativeSFTPFragments][" + args.getProvider().getKey().getValue() + "][merge " + alternative
-                                .getKey().getValue() + "]" + args.getProvider().getAlternativesAsString());
+                        logger
+                            .debug(
+                                "[jump][parseAlternativeSFTPFragments][" + args.getProvider().getKey().getValue() + "][merge " + alternative
+                                    .getKey()
+                                    .getValue() + "]" + args.getProvider().getAlternativesAsString());
                     }
                 }
             }

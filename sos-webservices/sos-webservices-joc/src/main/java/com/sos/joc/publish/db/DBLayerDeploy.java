@@ -60,10 +60,10 @@ import com.sos.joc.model.publish.ShowDepHistoryFilter;
 import com.sos.joc.model.publish.repository.CopyToFilter;
 import com.sos.joc.model.sign.SignaturePath;
 import com.sos.joc.publish.mapper.FilterAttributesMapper;
+import com.sos.joc.publish.util.FileTransferPublishUtils;
 import com.sos.joc.publish.util.PublishUtils;
 
 import jakarta.persistence.NoResultException;
-import jakarta.persistence.TemporalType;
 
 public class DBLayerDeploy {
 
@@ -137,7 +137,7 @@ public class DBLayerDeploy {
         Query<DBItemDeploymentHistory> query = session.createQuery(sql.toString());
         query.setParameter("inventoryConfigurationIds", inventoryConfigurationIds);
         List<DBItemDeploymentHistory> results = session.getResultList(query);
-        if(results == null) {
+        if (results == null) {
             return Collections.emptyList();
         }
         return results;
@@ -699,8 +699,10 @@ public class DBLayerDeploy {
             List<DBItemInventoryConfiguration> result = session.getResultList(query);
             Date getDraftInventoryConfigurationsByFolderFinished = Date.from(Instant.now());
             LOGGER.trace("*** call getDraftInventoryConfigurationsByFolder finished ***" + getDraftInventoryConfigurationsByFolderFinished);
-            LOGGER.trace("call getDraftInventoryConfigurationsByFolder took: " + (getDraftInventoryConfigurationsByFolderFinished.getTime()
-                    - getDraftInventoryConfigurationsByFolderStarted.getTime()) + " ms");
+            LOGGER
+                .trace(
+                    "call getDraftInventoryConfigurationsByFolder took: " + (getDraftInventoryConfigurationsByFolderFinished.getTime()
+                            - getDraftInventoryConfigurationsByFolderStarted.getTime()) + " ms");
             if (result == null) {
                 return Collections.emptyList();
             }
@@ -751,7 +753,11 @@ public class DBLayerDeploy {
                     query.setParameter("type", cfg.getObjectType().intValue());
                     query.setMaxResults(1);
                     try {
-                        results.add(query.getSingleResult());
+                        DBItemInventoryConfiguration invItem = query.getSingleResult();
+                        if (invItem != null && ConfigurationType.FT_PROFILE.equals(invItem.getTypeAsEnum())) {
+                            invItem.setContent(FileTransferPublishUtils.validateAndPrepareForDeploy(this, invItem));
+                        }
+                        results.add(invItem);
                     } catch (NoResultException e) {
                         LOGGER.trace("no result found in db!");
                     }
@@ -848,8 +854,8 @@ public class DBLayerDeploy {
                 List<DBItemDeploymentHistory> dbItemsByConfId = new ArrayList<DBItemDeploymentHistory>();
                 deployConfigurations.stream().forEach(item -> {
                     try {
-                        DBItemDeploymentHistory d = getLatestActiveDepHistoryItem(getConfigurationByName(Paths.get(item.getPath()).getFileName()
-                                .toString(), item.getObjectType()).getId());
+                        DBItemDeploymentHistory d = getLatestActiveDepHistoryItem(
+                            getConfigurationByName(Paths.get(item.getPath()).getFileName().toString(), item.getObjectType()).getId());
                         if (d != null && OperationType.UPDATE.value().equals(d.getOperation())) {
                             dbItemsByConfId.add(d);
                         }
@@ -921,8 +927,13 @@ public class DBLayerDeploy {
         List<Configuration> configurations = Collections.emptyList();
         // TODO: check local configurations as configured, as JOBRESOURCES may not be the only item
         if (filter.getLocal() != null) {
-            configurations = filter.getLocal().getDraftConfigurations().stream().filter(item -> !ConfigurationType.JOBRESOURCE.equals(item
-                    .getConfiguration().getObjectType())).map(Config::getConfiguration).collect(Collectors.toList());
+            configurations = filter
+                .getLocal()
+                .getDraftConfigurations()
+                .stream()
+                .filter(item -> !ConfigurationType.JOBRESOURCE.equals(item.getConfiguration().getObjectType()))
+                .map(Config::getConfiguration)
+                .collect(Collectors.toList());
         }
         if (!configurations.isEmpty()) {
             return getFilteredInventoryConfiguration(configurations);
@@ -946,8 +957,13 @@ public class DBLayerDeploy {
         // TODO: check local configurations as configured, as JOBRESOURCES may not be the only item
         List<Configuration> configurations = Collections.emptyList();
         if (filter.getLocal() != null) {
-            configurations = filter.getLocal().getReleasedConfigurations().stream().filter(item -> !ConfigurationType.JOBRESOURCE.equals(item
-                    .getConfiguration().getObjectType())).map(item -> item.getConfiguration()).collect(Collectors.toList());
+            configurations = filter
+                .getLocal()
+                .getReleasedConfigurations()
+                .stream()
+                .filter(item -> !ConfigurationType.JOBRESOURCE.equals(item.getConfiguration().getObjectType()))
+                .map(item -> item.getConfiguration())
+                .collect(Collectors.toList());
         }
         if (!configurations.isEmpty()) {
             return getFilteredReleasedConfiguration(configurations);
@@ -968,8 +984,12 @@ public class DBLayerDeploy {
 
     public List<DBItemDeploymentHistory> getFilteredDeployments(DeployablesFilter filter) throws DBConnectionRefusedException,
             DBInvalidDataException {
-        List<Configuration> configurations = filter.getDeployConfigurations().stream().filter(item -> !item.getConfiguration().getObjectType().equals(
-                ConfigurationType.FOLDER)).map(Config::getConfiguration).collect(Collectors.toList());
+        List<Configuration> configurations = filter
+            .getDeployConfigurations()
+            .stream()
+            .filter(item -> !item.getConfiguration().getObjectType().equals(ConfigurationType.FOLDER))
+            .map(Config::getConfiguration)
+            .collect(Collectors.toList());
         if (!configurations.isEmpty()) {
             return getFilteredDeploymentHistory(configurations);
         } else {
@@ -981,12 +1001,24 @@ public class DBLayerDeploy {
         // TODO: check rollout and local configurations as configured, as JOBRESOURCES may not be the only item
         List<Configuration> configurations = new ArrayList<Configuration>();
         if (filter.getRollout() != null) {
-            configurations = filter.getRollout().getDeployConfigurations().stream().filter(item -> !item.getConfiguration().getObjectType().equals(
-                    ConfigurationType.FOLDER)).map(Config::getConfiguration).collect(Collectors.toList());
+            configurations = filter
+                .getRollout()
+                .getDeployConfigurations()
+                .stream()
+                .filter(item -> !item.getConfiguration().getObjectType().equals(ConfigurationType.FOLDER))
+                .map(Config::getConfiguration)
+                .collect(Collectors.toList());
         }
         if (filter.getLocal() != null) {
-            configurations.addAll(filter.getLocal().getDeployConfigurations().stream().filter(item -> ConfigurationType.JOBRESOURCE.equals(item
-                    .getConfiguration().getObjectType())).map(Config::getConfiguration).collect(Collectors.toList()));
+            configurations
+                .addAll(
+                    filter
+                        .getLocal()
+                        .getDeployConfigurations()
+                        .stream()
+                        .filter(item -> ConfigurationType.JOBRESOURCE.equals(item.getConfiguration().getObjectType()))
+                        .map(Config::getConfiguration)
+                        .collect(Collectors.toList()));
         }
         if (!configurations.isEmpty()) {
             return getFilteredDeploymentHistory(configurations);
@@ -997,8 +1029,12 @@ public class DBLayerDeploy {
 
     public List<DBItemDeploymentHistory> getFilteredDeployments(DeployablesValidFilter filter) throws DBConnectionRefusedException,
             DBInvalidDataException {
-        List<Configuration> configurations = filter.getDeployConfigurations().stream().filter(item -> !item.getConfiguration().getObjectType().equals(
-                ConfigurationType.FOLDER)).map(Config::getConfiguration).collect(Collectors.toList());
+        List<Configuration> configurations = filter
+            .getDeployConfigurations()
+            .stream()
+            .filter(item -> !item.getConfiguration().getObjectType().equals(ConfigurationType.FOLDER))
+            .map(Config::getConfiguration)
+            .collect(Collectors.toList());
         if (!configurations.isEmpty()) {
             return getFilteredDeploymentHistory(configurations);
         } else {
@@ -1012,8 +1048,8 @@ public class DBLayerDeploy {
 
     public List<DBItemDeploymentHistory> getFilteredDeployments(SetVersionsFilter filter) throws DBConnectionRefusedException,
             DBInvalidDataException {
-        return getFilteredDeploymentHistory(filter.getDeployConfigurations().stream().map(item -> item.getConfiguration()).collect(Collectors
-                .toList()));
+        return getFilteredDeploymentHistory(
+            filter.getDeployConfigurations().stream().map(item -> item.getConfiguration()).collect(Collectors.toList()));
     }
 
     public DBItemInventoryConfiguration saveInventoryConfiguration(ConfigurationObject configuration, String account, Long auditLogId,
@@ -1023,7 +1059,13 @@ public class DBLayerDeploy {
         try {
             boolean valid = false;
             try {
-                Validator.validate(configuration.getObjectType(), configuration.getConfiguration(), new InventoryDBLayer(session), agentNames);
+                Validator
+                    .validate(
+                        configuration.getObjectType(),
+                        configuration.getPath(),
+                        configuration.getConfiguration(),
+                        new InventoryDBLayer(session),
+                        agentNames);
                 valid = true;
             } catch (Throwable e) {
                 valid = false;
@@ -1052,15 +1094,21 @@ public class DBLayerDeploy {
             DBItemInventoryConfiguration existingConfiguration, String account, Long auditLogId, Set<String> agentNames) {
         return updateInventoryConfiguration(configuration, existingConfiguration, account, auditLogId, agentNames, true);
     }
-    
-    public DBItemInventoryConfiguration updateInventoryConfiguration(ConfigurationObject configuration, DBItemInventoryConfiguration existingConfiguration, 
-            String account, Long auditLogId, Set<String> agentNames, boolean updatePublishState) {
+
+    public DBItemInventoryConfiguration updateInventoryConfiguration(ConfigurationObject configuration,
+            DBItemInventoryConfiguration existingConfiguration, String account, Long auditLogId, Set<String> agentNames, boolean updatePublishState) {
         String configPath = configuration.getPath();
         ConfigurationType configType = configuration.getObjectType();
         try {
             boolean valid = false;
             try {
-                Validator.validate(configuration.getObjectType(), configuration.getConfiguration(), new InventoryDBLayer(session), agentNames);
+                Validator
+                    .validate(
+                        configuration.getObjectType(),
+                        configuration.getPath(),
+                        configuration.getConfiguration(),
+                        new InventoryDBLayer(session),
+                        agentNames);
                 valid = true;
             } catch (Throwable e) {
                 valid = false;
@@ -1076,7 +1124,7 @@ public class DBLayerDeploy {
                 }
                 existingConfiguration.setAuditLogId(auditLogId);
                 existingConfiguration.setValid(valid);
-                if(updatePublishState) {
+                if (updatePublishState) {
                     existingConfiguration.setDeployed(false);
                     existingConfiguration.setReleased(false);
                 }
@@ -1464,8 +1512,10 @@ public class DBLayerDeploy {
         try {
             for (DBItemDeploymentHistory failedDeploy : failedDeployments) {
                 // check if item with same constraint exists
-                DBItemDeploymentSubmission submission = getDepSubmission(failedDeploy.getControllerId(), failedDeploy.getCommitId(), failedDeploy
-                        .getPath());
+                DBItemDeploymentSubmission submission = getDepSubmission(
+                    failedDeploy.getControllerId(),
+                    failedDeploy.getCommitId(),
+                    failedDeploy.getPath());
                 if (submission == null) {
                     submission = new DBItemDeploymentSubmission();
                     submission.setId(null);
@@ -1664,8 +1714,8 @@ public class DBLayerDeploy {
                     return FROM_DEP_DATE;
                 } else if ("to".equals(item)) {
                     return TO_DEP_DATE;
-//                } else if ("limit".equals(item)) {
-//                    return null;
+                    // } else if ("limit".equals(item)) {
+                    // return null;
                 } else if ("controllerId".equals(item)) {
                     return "controllerId in (:controllerIds)";
                 } else {
@@ -1755,22 +1805,33 @@ public class DBLayerDeploy {
         if (agentName != null) {
             try {
                 StringBuilder hql = new StringBuilder("select instance.agentId from ");
-                hql.append(DBLayer.DBITEM_INV_AGENT_INSTANCES).append(" as instance ").append(" left join ").append(DBLayer.DBITEM_INV_AGENT_NAMES)
-                        .append(" as aliases").append(" on instance.agentId = aliases.agentId").append(
-                                " where instance.controllerId = :controllerId and (").append(" instance.agentName = :agentName or ").append(
-                                        " aliases.agentName = :agentName)").append(" group by instance.agentId");
+                hql
+                    .append(DBLayer.DBITEM_INV_AGENT_INSTANCES)
+                    .append(" as instance ")
+                    .append(" left join ")
+                    .append(DBLayer.DBITEM_INV_AGENT_NAMES)
+                    .append(" as aliases")
+                    .append(" on instance.agentId = aliases.agentId")
+                    .append(" where instance.controllerId = :controllerId and (")
+                    .append(" instance.agentName = :agentName or ")
+                    .append(" aliases.agentName = :agentName)")
+                    .append(" group by instance.agentId");
                 Query<String> query = getSession().createQuery(hql.toString());
                 query.setParameter("agentName", agentName);
                 query.setParameter("controllerId", controllerId);
                 return query.getSingleResult();
             } catch (NoResultException e) {
                 if (workflowPath != null && jobname != null) {
-                    throw new JocSosHibernateException(String.format(
-                            "No agentId found for agentName=\"%1$s\" and controllerId=\"%2$s\" in Workflow \"%3$s\" and Job \"%4$s\"!", agentName,
-                            controllerId, workflowPath, jobname), e);
+                    throw new JocSosHibernateException(String
+                        .format(
+                            "No agentId found for agentName=\"%1$s\" and controllerId=\"%2$s\" in Workflow \"%3$s\" and Job \"%4$s\"!",
+                            agentName,
+                            controllerId,
+                            workflowPath,
+                            jobname), e);
                 } else {
-                    throw new JocSosHibernateException(String.format("No agentId found for agentName=\"%1$s\" and controllerId=\"%2$s\"!", agentName,
-                            controllerId), e);
+                    throw new JocSosHibernateException(String
+                        .format("No agentId found for agentName=\"%1$s\" and controllerId=\"%2$s\"!", agentName, controllerId), e);
                 }
 
             } catch (SOSHibernateException e) {
@@ -1985,8 +2046,11 @@ public class DBLayerDeploy {
         if (result == null) {
             return Collections.emptyMap();
         }
-        return result.stream().collect(Collectors.toMap(DBItemInventoryReleasedConfiguration::getName,
-                DBItemInventoryReleasedConfiguration::getContent, (name, content) -> name));
+        return result
+            .stream()
+            .collect(
+                Collectors
+                    .toMap(DBItemInventoryReleasedConfiguration::getName, DBItemInventoryReleasedConfiguration::getContent, (name, content) -> name));
     }
 
     public void insertSignaturesInBatch(List<DBItemDepSignatures> signatures) {

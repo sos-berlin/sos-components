@@ -17,7 +17,7 @@ import com.sos.yade.engine.commons.arguments.YADEClientArguments;
 import com.sos.yade.engine.commons.arguments.YADEJumpHostArguments;
 import com.sos.yade.engine.commons.arguments.YADESourceArguments;
 import com.sos.yade.engine.commons.arguments.YADETargetArguments;
-import com.sos.yade.engine.commons.arguments.loaders.xml.YADEXMLArgumentsLoader;
+import com.sos.yade.engine.commons.arguments.loaders.AYADEArgumentsLoader;
 import com.sos.yade.engine.commons.helpers.YADEArgumentsHelper;
 
 public class YADEEngineJumpHostAddonTest {
@@ -34,8 +34,8 @@ public class YADEEngineJumpHostAddonTest {
             String alternativeProfile = "";
 
             Instant start = Instant.now();
-            YADEXMLArgumentsLoader argsLoader = new YADEXMLArgumentsLoader();
-            argsLoader.load(new Slf4jLogger(), Path.of(settingsFile), profile, alternativeProfile, System.getenv(), true, true);
+            AYADEArgumentsLoader argsLoader = AYADEArgumentsLoader.createInstance(Path.of(settingsFile), System.getenv(), true, true);
+            argsLoader.load(new Slf4jLogger(), profile, alternativeProfile);
             LOGGER.info("[duration]" + SOSDate.getDuration(start, Instant.now()));
 
             ISOSLogger logger = new Slf4jLogger();

@@ -42,14 +42,19 @@ public class YADEArgumentsChecker {
             // check source provider
             if (argsLoader.getSourceArgs().getProvider().isFTP()) { // not supported - if source or target
                 argsLoader.getArgs().getParallelism().setValue(Integer.valueOf(1));
-                logger.info("[%s][%s]due to the source/target provider being an FTP-based provider, transferring files in parallel is not supported",
-                        YADETargetArguments.LABEL, YADEArgumentsHelper.toStringWithCapitalizedName(argsLoader.getArgs().getParallelism()));
+                logger
+                    .info(
+                        "[%s][%s]due to the source/target provider being an FTP-based provider, transferring files in parallel is not supported",
+                        YADETargetArguments.LABEL,
+                        YADEArgumentsHelper.toStringWithCapitalizedName(argsLoader.getArgs().getParallelism()));
             } else if (needTargetProvider) {
                 if (argsLoader.getTargetArgs().getProvider().isFTP()) { // not supported - if source or target
                     argsLoader.getArgs().getParallelism().setValue(Integer.valueOf(1));
-                    logger.info(
+                    logger
+                        .info(
                             "[%s][%s]due to the source/target provider being an FTP-based provider, transferring files in parallel is not supported",
-                            YADETargetArguments.LABEL, YADEArgumentsHelper.toStringWithCapitalizedName(argsLoader.getArgs().getParallelism()));
+                            YADETargetArguments.LABEL,
+                            YADEArgumentsHelper.toStringWithCapitalizedName(argsLoader.getArgs().getParallelism()));
                 }
             }
         }
@@ -79,16 +84,21 @@ public class YADEArgumentsChecker {
         if (sourceArgs.isPollingEnabled() || sourceArgs.getPolling() != null) {
             if (sourceArgs.isPollingEnabled()) {
                 if (sourceArgs.getPolling().getWaitForSourceFolder().isTrue() && sourceArgs.getDirectory() == null) {
-                    throw new YADEEngineInitializationException("[" + YADESourceArguments.LABEL + "]" + sourceArgs.getPolling()
-                            .getWaitForSourceFolder().getName() + "=true, but \"" + sourceArgs.getDirectory().getName() + "\" is not set");
+                    throw new YADEEngineInitializationException("[" + YADESourceArguments.LABEL + "]" + sourceArgs
+                        .getPolling()
+                        .getWaitForSourceFolder()
+                        .getName() + "=true, but \"" + sourceArgs.getDirectory().getName() + "\" is not set");
                 }
             } else {
                 if (sourceArgs.getPolling().getPollTimeoutAsSeconds().getValue() <= 0) {
                     if (sourceArgs.getPolling().getPollTimeoutValue() == null) {
                         logger.info("[%s]Polling ignored because PollTimeout is not set", YADESourceArguments.LABEL);
                     } else {
-                        logger.info("[%s]Polling ignored because PollTimeout is %s", YADESourceArguments.LABEL, sourceArgs.getPolling()
-                                .getPollTimeoutValue());
+                        logger
+                            .info(
+                                "[%s]Polling ignored because PollTimeout is %s",
+                                YADESourceArguments.LABEL,
+                                sourceArgs.getPolling().getPollTimeoutValue());
                     }
                 }
             }
@@ -100,18 +110,26 @@ public class YADEArgumentsChecker {
             }
         } else {
             if (sourceArgs.getDirectory().isEmpty()) {
-                throw new YADEEngineInitializationException(String.format("[%s]The \"%s\" argument is missing but is required if %s is set",
-                        YADESourceArguments.LABEL, sourceArgs.getDirectory().getName(), YADEArgumentsHelper.toString(sourceArgs.getFileSpec())));
+                throw new YADEEngineInitializationException(String
+                    .format(
+                        "[%s]The \"%s\" argument is missing but is required if %s is set",
+                        YADESourceArguments.LABEL,
+                        sourceArgs.getDirectory().getName(),
+                        YADEArgumentsHelper.toString(sourceArgs.getFileSpec())));
             }
             replaceExpressions(null, YADESourceArguments.LABEL, sourceArgs.getFileSpec());
         }
 
         if (ZeroByteTransfer.RELAXED.equals(sourceArgs.getZeroByteTransfer().getValue())) {
             try {
-                if (sourceArgs.getMinFileSize().getValue() == null || ProviderFileSelectionConfig.toFileSize(sourceArgs.getMinFileSize()
-                        .getValue()) <= 0L) {
-                    logger.info("[%s][%s=1]ZeroByteTransfer.RELAXED is active, setting %s=1", YADESourceArguments.LABEL, sourceArgs.getMinFileSize()
-                            .getName(), sourceArgs.getMinFileSize().getName());
+                if (sourceArgs.getMinFileSize().getValue() == null || ProviderFileSelectionConfig
+                    .toFileSize(sourceArgs.getMinFileSize().getValue()) <= 0L) {
+                    logger
+                        .info(
+                            "[%s][%s=1]ZeroByteTransfer.RELAXED is active, setting %s=1",
+                            YADESourceArguments.LABEL,
+                            sourceArgs.getMinFileSize().getName(),
+                            sourceArgs.getMinFileSize().getName());
                     sourceArgs.getMinFileSize().setValue("1");
                 }
             } catch (Exception e) {
@@ -139,15 +157,22 @@ public class YADEArgumentsChecker {
         if (targetArgs.isCumulateFilesEnabled()) {
             if (targetArgs.getProvider().isHTTP()) {
                 targetArgs.getCumulativeFileName().setValue(null);
-                logger.warn("[%s][%s]due to the target provider being an HTTP-based provider, appending to existing files is not supported",
-                        YADETargetArguments.LABEL, YADEArgumentsHelper.toString(targetArgs.getCumulativeFileName()));
+                logger
+                    .warn(
+                        "[%s][%s]due to the target provider being an HTTP-based provider, appending to existing files is not supported",
+                        YADETargetArguments.LABEL,
+                        YADEArgumentsHelper.toString(targetArgs.getCumulativeFileName()));
             } else {
                 replaceExpressions(logger, YADETargetArguments.LABEL, targetArgs.getCumulativeFileName());
 
                 if (args.isParallelismEnabled()) {
                     args.getParallelism().setValue(Integer.valueOf(1));
-                    logger.info("[%s][%s]due to %s", YADEArguments.LABEL, YADEArgumentsHelper.toString(args.getParallelism()), YADEArgumentsHelper
-                            .toString(targetArgs.getCumulativeFileName()));
+                    logger
+                        .info(
+                            "[%s][%s]due to %s",
+                            YADEArguments.LABEL,
+                            YADEArgumentsHelper.toString(args.getParallelism()),
+                            YADEArgumentsHelper.toString(targetArgs.getCumulativeFileName()));
                 }
             }
         }
@@ -155,14 +180,22 @@ public class YADEArgumentsChecker {
         if (!sourceArgs.isSingleFilesSelection() && targetArgs.getDirectory().isEmpty()) {
             targetArgs.getDirectory().setValue(".");
 
-            logger.info("[%s][configured \"%s\" is missing, using '%s' as the default]%s", YADETargetArguments.LABEL, targetArgs.getDirectory()
-                    .getName(), targetArgs.getDirectory().getValue(), YADEArgumentsHelper.toString(targetArgs.getDirectory()));
+            logger
+                .info(
+                    "[%s][configured \"%s\" is missing, using '%s' as the default]%s",
+                    YADETargetArguments.LABEL,
+                    targetArgs.getDirectory().getName(),
+                    targetArgs.getDirectory().getValue(),
+                    YADEArgumentsHelper.toString(targetArgs.getDirectory()));
         }
         if (targetArgs.getAppendFiles().isTrue()) {
             if (targetArgs.getProvider().isHTTP()) {
                 targetArgs.getAppendFiles().setValue(Boolean.valueOf(false));
-                logger.warn("[%s][%s]due to the target provider being an HTTP-based provider, appending to existing files is not supported",
-                        YADETargetArguments.LABEL, YADEArgumentsHelper.toString(targetArgs.getAppendFiles()));
+                logger
+                    .warn(
+                        "[%s][%s]due to the target provider being an HTTP-based provider, appending to existing files is not supported",
+                        YADETargetArguments.LABEL,
+                        YADEArgumentsHelper.toString(targetArgs.getAppendFiles()));
             } else {
                 if (args.getTransactional().isTrue() || targetArgs.isAtomicityEnabled()) {
                     String startPart = "[" + YADETargetArguments.LABEL + "]" + YADEArgumentsHelper.toString(targetArgs.getAppendFiles())
@@ -184,26 +217,41 @@ public class YADEArgumentsChecker {
 
                 if (!targetArgs.getOverwriteFiles().isTrue()) {
                     targetArgs.getOverwriteFiles().setValue(Boolean.valueOf(true));
-                    logger.info("[%s][%s]due to %s", YADETargetArguments.LABEL, YADEArgumentsHelper.toStringAsOppositeValue(targetArgs
-                            .getOverwriteFiles()), YADEArgumentsHelper.toString(targetArgs.getAppendFiles()));
+                    logger
+                        .info(
+                            "[%s][%s]due to %s",
+                            YADETargetArguments.LABEL,
+                            YADEArgumentsHelper.toStringAsOppositeValue(targetArgs.getOverwriteFiles()),
+                            YADEArgumentsHelper.toString(targetArgs.getAppendFiles()));
                 }
             }
         }
         if (targetArgs.isCompressFilesEnabled()) {
             if (targetArgs.getProvider().isHTTP()) {
                 targetArgs.getCompressedFileExtension().setValue(null);
-                logger.warn("[%s][%s]due to the target provider being an HTTP-based provider, compression is not supported",
-                        YADETargetArguments.LABEL, YADEArgumentsHelper.toString(targetArgs.getCompressedFileExtension()));
+                logger
+                    .warn(
+                        "[%s][%s]due to the target provider being an HTTP-based provider, compression is not supported",
+                        YADETargetArguments.LABEL,
+                        YADEArgumentsHelper.toString(targetArgs.getCompressedFileExtension()));
             } else {
                 if (targetArgs.getAppendFiles().isTrue()) {
                     targetArgs.getAppendFiles().setValue(Boolean.valueOf(false));
-                    logger.info("[%s][%s]due to %s", YADEArguments.LABEL, YADEArgumentsHelper.toString(targetArgs.getAppendFiles()),
+                    logger
+                        .info(
+                            "[%s][%s]due to %s",
+                            YADEArguments.LABEL,
+                            YADEArgumentsHelper.toString(targetArgs.getAppendFiles()),
                             YADEArgumentsHelper.toString(targetArgs.getCompressedFileExtension()));
                 }
                 if (targetArgs.getCheckSize().isTrue()) {
                     targetArgs.getCheckSize().setValue(Boolean.valueOf(false));
-                    logger.info("[%s][%s]due to %s", YADEArguments.LABEL, YADEArgumentsHelper.toString(targetArgs.getCheckSize()), YADEArgumentsHelper
-                            .toString(targetArgs.getCompressedFileExtension()));
+                    logger
+                        .info(
+                            "[%s][%s]due to %s",
+                            YADEArguments.LABEL,
+                            YADEArgumentsHelper.toString(targetArgs.getCheckSize()),
+                            YADEArgumentsHelper.toString(targetArgs.getCompressedFileExtension()));
                 }
             }
         }
@@ -211,16 +259,26 @@ public class YADEArgumentsChecker {
         if (targetArgs.getResumeFiles().isTrue()) {
             if (!args.getRetryOnConnectionError().isEnabled()) {
                 targetArgs.getResumeFiles().setValue(Boolean.valueOf(false));
-                logger.info("[%s][%s]due to RetryOnConnectionError is not configured", YADETargetArguments.LABEL, YADEArgumentsHelper.toString(
-                        targetArgs.getResumeFiles()));
+                logger
+                    .info(
+                        "[%s][%s]due to RetryOnConnectionError is not configured",
+                        YADETargetArguments.LABEL,
+                        YADEArgumentsHelper.toString(targetArgs.getResumeFiles()));
             } else if (targetArgs.isCompressFilesEnabled()) {
                 targetArgs.getResumeFiles().setValue(Boolean.valueOf(false));
-                logger.info("[%s][%s]due to %s", YADETargetArguments.LABEL, YADEArgumentsHelper.toString(targetArgs.getResumeFiles()),
+                logger
+                    .info(
+                        "[%s][%s]due to %s",
+                        YADETargetArguments.LABEL,
+                        YADEArgumentsHelper.toString(targetArgs.getResumeFiles()),
                         YADEArgumentsHelper.toString(targetArgs.getCompressedFileExtension()));
             } else {
                 if (targetArgs.getProvider().isHTTP()) {
                     targetArgs.getResumeFiles().setValue(Boolean.valueOf(false));
-                    logger.info("[%s][%s]due to the target provider being an HTTP-based provider, resume is not supported", YADETargetArguments.LABEL,
+                    logger
+                        .info(
+                            "[%s][%s]due to the target provider being an HTTP-based provider, resume is not supported",
+                            YADETargetArguments.LABEL,
                             YADEArgumentsHelper.toString(targetArgs.getResumeFiles()));
                 }
             }
