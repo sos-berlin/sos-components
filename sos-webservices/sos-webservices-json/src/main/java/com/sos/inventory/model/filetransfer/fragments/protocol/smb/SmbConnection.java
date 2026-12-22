@@ -41,6 +41,7 @@ public class SmbConnection {
     private String port;
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
+     * (Required)
      * 
      */
     @JsonProperty("sharename")
@@ -107,6 +108,7 @@ public class SmbConnection {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
+     * (Required)
      * 
      */
     @JsonProperty("sharename")
@@ -116,6 +118,7 @@ public class SmbConnection {
 
     /**
      * Any non-empty string. May contain variable references such as ${VAR} that are resolved at runtime.
+     * (Required)
      * 
      */
     @JsonProperty("sharename")
