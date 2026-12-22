@@ -913,7 +913,7 @@
       </dependency>
       <dependency>
           <groupId>net.thisptr</groupId>
-          <artifactId>jackson-jq-cli</artifactId>
+          <artifactId>jackson-jq</artifactId>
           <version>${jq.version}</version>
       </dependency>
       <dependency>

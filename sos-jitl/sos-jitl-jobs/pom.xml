@@ -72,7 +72,7 @@
 		</dependency>
       <dependency>
           <groupId>net.thisptr</groupId>
-          <artifactId>jackson-jq-cli</artifactId>
+          <artifactId>jackson-jq</artifactId>
       </dependency>
 
 		<!-- for tests -->
